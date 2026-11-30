@@ -11,6 +11,7 @@
  */
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { PDFDocument } from "npm:pdf-lib@1.17.1";
 import {
   type FlightRow,
   type StayRow,
@@ -22,6 +23,7 @@ import {
   tripDays,
 } from "./bookings.ts";
 import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
+import { agendaPdfError } from "./pdf-pages.ts";
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
@@ -598,7 +600,8 @@ Deno.serve(async (req) => {
       }
       // Hold an estimate of this request's cost (above the measured averages)
       // until the real numbers are logged.
-      const estimateUsd = body.kind === "suggestions" || body.kind === "itinerary" ? 0.06 : 0.03;
+      const estimateUsd =
+        body.kind === "agenda" ? 0.1 : body.kind === "suggestions" || body.kind === "itinerary" ? 0.06 : 0.03;
       const { data: held } = (await adminDb()
         ?.from("agent_runs")
         .insert({ trip_id: body.trip_id ?? null, user_id: auth.user.id, kind: `generate_${body.kind}`, cost_usd: estimateUsd, status: "pending" })
@@ -720,6 +723,13 @@ Deno.serve(async (req) => {
       const images = (body.images ?? []).slice(0, 8);
       if (!images.length) {
         return new Response(JSON.stringify({ error: "no_images", ok: false, items: [] }), {
+          status: 400,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
+      const pdfError = await agendaPdfError(images, PDFDocument);
+      if (pdfError) {
+        return new Response(JSON.stringify({ error: pdfError, ok: false, items: [] }), {
           status: 400,
           headers: { ...cors, "Content-Type": "application/json" },
         });

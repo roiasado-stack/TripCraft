@@ -130,7 +130,7 @@ export function ImportItinerary({
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
             הדבק מסלול מ-Excel / Google Sheets, או העלה קובץ ‎.xlsx‎ / CSV / JSON. אפשר כותרות
-            בעברית או באנגלית — נזהה אותן אוטומטית. תוכנית טיול ב-PDF או בתמונה נקראת בעזרת AI.
+            בעברית או באנגלית — נזהה אותן אוטומטית. תוכנית טיול ב-PDF (עד 20 עמודים) או בתמונה נקראת בעזרת AI.
           </p>
 
           <Textarea
