@@ -598,7 +598,8 @@ Deno.serve(async (req) => {
       }
       // Hold an estimate of this request's cost (above the measured averages)
       // until the real numbers are logged.
-      const estimateUsd = body.kind === "suggestions" || body.kind === "itinerary" ? 0.06 : 0.03;
+      const estimateUsd =
+        body.kind === "agenda" ? 0.1 : body.kind === "suggestions" || body.kind === "itinerary" ? 0.06 : 0.03;
       const { data: held } = (await adminDb()
         ?.from("agent_runs")
         .insert({ trip_id: body.trip_id ?? null, user_id: auth.user.id, kind: `generate_${body.kind}`, cost_usd: estimateUsd, status: "pending" })
