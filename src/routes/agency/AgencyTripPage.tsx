@@ -13,6 +13,7 @@ import { sortItinerary } from "@/lib/itinerary-order";
 import { useTrip } from "@/routes/trip/TripLayout";
 import TransportTab from "@/routes/trip/TransportTab";
 import DocumentsTab from "@/routes/trip/DocumentsTab";
+import PeopleTab from "@/routes/trip/PeopleTab";
 
 type DaySummary = { day: string; titles: string[] };
 
@@ -21,7 +22,7 @@ type DaySummary = { day: string; titles: string[] };
  * Desktop: the trip — details, bookings, documents, a short itinerary — in the
  * main column, and sending to the client in a side column that stays in view.
  * Phone: one column, with sending right after the details.
- * Bookings and documents are the traveller tabs' own editors (same rows, same
+ * Travellers, bookings and documents are the traveller tabs' own editors (same rows, same
  * RLS); "open in the trip app" opens the traveller screen (as the owner) in a new tab.
  */
 export default function AgencyTripPage() {
@@ -112,11 +113,15 @@ export default function AgencyTripPage() {
         </section>
 
         {/* Sending: the side column on desktop (stays in view), right after the details on a phone. */}
-        <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+        <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <Card className="p-4">
             <AgentSendPanel tripId={trip.id} embedded onTripChange={reloadTrip} onClientChange={reloadClient} />
           </Card>
         </aside>
+
+        <section className="lg:col-start-1">
+          <PeopleTab embedded />
+        </section>
 
         <section className="lg:col-start-1">
           <TransportTab embedded />
