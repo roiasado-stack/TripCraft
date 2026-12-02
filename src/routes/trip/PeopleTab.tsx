@@ -21,7 +21,8 @@ type Draft = {
 
 const blank: Draft = { name: "", ageMode: "age", age: "", age_range: AGE_RANGES[5], preferences: [] };
 
-export default function PeopleTab() {
+/** `embedded`: shown inside another screen (the agency trip screen) — no trip header, no side padding. */
+export default function PeopleTab({ embedded = false }: { embedded?: boolean } = {}) {
   const { trip, role, participants, reloadParticipants } = useTrip();
   const canEdit = can(role, "edit");
   const toast = useToast();
@@ -92,11 +93,11 @@ export default function PeopleTab() {
     );
 
   return (
-    <div className="px-4">
-      <TripHeader trip={trip} subtitle="משתתפים" />
+    <div className={embedded ? undefined : "px-4"}>
+      {!embedded && <TripHeader trip={trip} subtitle="משתתפים" />}
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="type-title">
-          משתתפים
+          {embedded ? "נוסעים" : "משתתפים"}
           {participants.length > 0 && <span className="type-headline ms-2 text-muted-foreground">{participants.length}</span>}
         </h2>
         {canEdit && (

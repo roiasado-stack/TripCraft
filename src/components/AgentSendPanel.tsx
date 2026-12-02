@@ -270,11 +270,15 @@ export function AgentSendPanel({
     }
   };
 
-  /** Keeps the client's details if the agent changed them here. Best effort, after the send. */
-  const saveClient = async () => {
+  /**
+   * Keeps the client's details if the agent changed them here: when a field loses
+   * focus (announced), and again after a send (quiet). An email that isn't valid yet
+   * keeps the stored one, so the name and phone still save.
+   */
+  const saveClient = async (announce = false) => {
     const name = clientName.trim();
     const phone = clientPhone.trim();
-    const email = emailNow ?? "";
+    const email = emailInvalid ? (normalizeEmail(saved.current.email) ?? "") : (emailNow ?? "");
     if (
       name === saved.current.name.trim() &&
       phone === saved.current.phone.trim() &&
@@ -290,6 +294,7 @@ export function AgentSendPanel({
       return;
     }
     saved.current = { name, phone, email, exists: true };
+    if (announce) toast.success("פרטי הלקוח נשמרו");
     onClientChange?.();
   };
 
@@ -421,6 +426,7 @@ export function AgentSendPanel({
             <input
               value={clientName}
               onChange={(e) => setClientName(e.target.value)}
+              onBlur={() => void saveClient(true)}
               placeholder="לדוגמה: משפחת כהן"
               maxLength={120}
               className={fieldInput}
@@ -434,6 +440,7 @@ export function AgentSendPanel({
               inputMode="tel"
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
+              onBlur={() => void saveClient(true)}
               placeholder="050-1234567"
               maxLength={40}
               className={`${fieldInput} text-end`}
@@ -452,6 +459,7 @@ export function AgentSendPanel({
                 setClientEmail(e.target.value);
                 preparing.current = null; // a link prepared for another address must not be reused
               }}
+              onBlur={() => void saveClient(true)}
               placeholder="client@gmail.com"
               maxLength={254}
               className={`${fieldInput} text-end`}
