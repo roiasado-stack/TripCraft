@@ -44,3 +44,32 @@ from the eng-security findings on PR #76.
 
 Touches: Edge Functions `generate`, `ask`, `demo-request`; `src/lib/ai.ts`, scan UI. Roles: all.
 Production steps (Roi only): merge, release with the queue, deploy `generate`, `ask`, `demo-request`.
+
+## Phase 2 — cost hold that matches real cost (Roi approved 2026-12-03, in chat: "fix in the same PR")
+From eng-security's FAIL on phase 1 (pre-existing, but it defeats goal 1).
+
+- **Race:** in `generate`, insert the caller's cost hold *before* `overDailyCap`, so concurrent requests
+  see each other's holds. Over the cap → delete the hold, 429 (existing over-cap response/message).
+  Apply to every kind that takes a hold, not only scans. Same ordering in `ask` if it has the same
+  check-then-insert pattern.
+- **Realistic hold:** after `refuseIfTooLong` passes, raise the hold to
+  `input_tokens × input price + max output tokens × output price` for that call, then re-run
+  `overDailyCap` before the paid call; over → zero-cost error row, 429. Photo-only scans (no count)
+  hold the worst case for their image count + max output (≈ $0.20 for 8 images) instead of $0.03.
+  Prices: reuse the constants the function already uses for `costUsd`; no new hardcoded duplicates.
+- **Refusal loop:** a user with more than 5 length refusals (`too_long` / `file_unreadable`) in the last
+  10 minutes gets 429 before the counter is called (count their own `agent_runs` rows server-side with
+  the service client; no new RPC, no migration).
+- **Paid call timeout:** `AbortSignal.timeout(~120s)` on the paid Anthropic calls in `generate`; on
+  timeout the existing error path turns the hold into a $0 row.
+- **Memory:** `generate` body cap 32 → 24 MiB (8×20 MiB can never fit Anthropic anyway; keep the
+  client-fit test honest), release `chunks` after concatenation in `readJsonCapped`.
+- Out of scope (separate item): `notify` uncapped `req.text()`.
+
+### Acceptance criteria
+1. `npm run check` green; pure logic (hold estimate, refusal-window decision) unit-tested in `src/lib`.
+2. Reviewer confirms by reading: hold inserted before the cap check on every path; every refusal /
+   error / timeout path ends in a $0 row or a deleted hold (no stranded hold); agenda/voucher/passports
+   success paths still log the real cost.
+3. A normal user's first scans of the day are not refused by the bigger hold (the hold is released to
+   the real cost when the call finishes).
