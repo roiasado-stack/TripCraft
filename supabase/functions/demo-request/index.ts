@@ -20,6 +20,7 @@
  */
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { DEMO_REQUEST_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -76,12 +77,11 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return json(500, { error: "not_configured" });
 
-  let body: Record<string, unknown>;
-  try {
-    body = await req.json();
-  } catch {
-    return json(400, { error: "bad_json" });
-  }
+  // Size cap (#78): see _shared/body-limit.ts.
+  const read = await readJsonCapped(req, DEMO_REQUEST_MAX_BODY_BYTES);
+  if (!read.ok) return json(read.error === "request_too_large" ? 413 : 400, { error: read.error });
+  if (!read.value || typeof read.value !== "object" || Array.isArray(read.value)) return json(400, { error: "bad_json" });
+  const body = read.value as Record<string, unknown>;
 
   // Honeypot: a real visitor never sees this field.
   if (str(body.website, 200) !== "") return json(200, { ok: true });

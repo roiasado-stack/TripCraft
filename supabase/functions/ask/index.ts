@@ -38,6 +38,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ANTHROPIC_URL, buildSnapshot, INSTRUCTIONS, matchKnowledgeDestination, MODEL, todayLine, TOOLS, type Participant } from "./prompt.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
+import { ASK_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import {
   type CuratedItem,
   geocodeDestination,
@@ -487,7 +488,10 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const body = (await req.json()) as Body;
+    // Size cap (#78) before anything is parsed or held: see _shared/body-limit.ts.
+    const read = await readJsonCapped(req, ASK_MAX_BODY_BYTES);
+    if (!read.ok) return json({ error: read.error }, read.error === "request_too_large" ? 413 : 400);
+    const body = read.value as Body;
 
     // Role check, shared by the branches below (migration 015). Viewers can
     // read the trip but not use the agent; RLS would also refuse their writes,

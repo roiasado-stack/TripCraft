@@ -22,11 +22,12 @@ import {
   tripDays,
 } from "./bookings.ts";
 import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
-import { AGENDA_COUNT_TIMEOUT_MS, agendaLengthVerdict, needsLengthCheck } from "./agenda-length.ts";
+import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCheckedKind } from "./agenda-length.ts";
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
+import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 
 const MODEL = "claude-sonnet-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
@@ -533,7 +534,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = (await req.json()) as Body;
+    // Size cap (#78) before anything is parsed or held: see _shared/body-limit.ts.
+    const read = await readJsonCapped(req, GENERATE_MAX_BODY_BYTES);
+    if (!read.ok) {
+      return new Response(JSON.stringify({ error: read.error }), {
+        status: read.error === "request_too_large" ? 413 : 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    const body = read.value as Body;
 
     const logRun = async (fields: {
       kind: string;
@@ -569,6 +578,56 @@ Deno.serve(async (req) => {
       } catch {
         // Monitoring must never break generation.
       }
+    };
+
+    // Length limit (#72 for agenda, #78 for voucher and passports): Anthropic
+    // counts the exact request - we never parse the PDF here. Only PDFs are
+    // counted. A refusal is logged at cost 0 (turning the hold into a zero row,
+    // so the thresholds can be tuned from agent_runs) and answered with
+    // `refusal` plus the error code; null means the paid call may go ahead.
+    const refuseIfTooLong = async (
+      kind: LengthCheckedKind,
+      tripId: string | null,
+      images: { media_type: string }[],
+      content: unknown[],
+      refusal: Record<string, unknown>,
+    ): Promise<Response | null> => {
+      if (!needsLengthCheck(images)) return null;
+      const countStart = Date.now();
+      let countStatus: number | null = null;
+      let countBody: unknown = null;
+      try {
+        const countRes = await fetch(`${ANTHROPIC_URL}/count_tokens`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }] }),
+          signal: AbortSignal.timeout(LENGTH_COUNT_TIMEOUT_MS),
+        });
+        countStatus = countRes.status;
+        countBody = countRes.ok ? await countRes.json() : await countRes.text();
+      } catch (err) {
+        countBody = String(err);
+      }
+      const verdict = lengthVerdict(kind, countStatus, countBody);
+      if (verdict.ok) return null;
+      await logRun({
+        kind: `generate_${kind}`,
+        tripId,
+        inputTokens: verdict.tokens ?? 0,
+        outputTokens: 0,
+        costUsd: 0,
+        latencyMs: Date.now() - countStart,
+        status: "error",
+        errorMessage: `${verdict.error}: status=${countStatus} tokens=${verdict.tokens ?? "?"}${typeof countBody === "string" ? ` ${countBody}` : ""}`,
+      });
+      return new Response(JSON.stringify({ error: verdict.error, ...refusal }), {
+        status: verdict.error === "length_check_failed" ? 503 : 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
     };
 
     // The daily cap tracks Anthropic token spend (agent_runs) — every kind
@@ -642,6 +701,9 @@ Deno.serve(async (req) => {
 - אם לא ניתן לקרוא את תאריך הלידה בבירור — החזר age: null, אל תנחש.
 - אל תמציא פרטים. אל תחזיר מספרי דרכון או כל מידע אחר.`,
       });
+
+      const tooLong = await refuseIfTooLong("passports", null, images, content, { items: [] });
+      if (tooLong) return tooLong;
 
       const runStart = Date.now();
       const visionRes = await fetch(ANTHROPIC_URL, {
@@ -741,47 +803,8 @@ Deno.serve(async (req) => {
 ${AGENDA_RULES}`,
       });
 
-      // Length limit (#72): Anthropic counts the exact request - we never parse
-      // the PDF here. Refusals are logged at cost 0 (turning the hold into a
-      // zero row, so the threshold can be tuned from agent_runs).
-      if (needsLengthCheck(images)) {
-        const countStart = Date.now();
-        let countStatus: number | null = null;
-        let countBody: unknown = null;
-        try {
-          const countRes = await fetch(`${ANTHROPIC_URL}/count_tokens`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": apiKey,
-              "anthropic-version": "2023-06-01",
-            },
-            body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }] }),
-            signal: AbortSignal.timeout(AGENDA_COUNT_TIMEOUT_MS),
-          });
-          countStatus = countRes.status;
-          countBody = countRes.ok ? await countRes.json() : await countRes.text();
-        } catch (err) {
-          countBody = String(err);
-        }
-        const verdict = agendaLengthVerdict(countStatus, countBody);
-        if (!verdict.ok) {
-          await logRun({
-            kind: "generate_agenda",
-            tripId: body.trip_id ?? null,
-            inputTokens: verdict.tokens ?? 0,
-            outputTokens: 0,
-            costUsd: 0,
-            latencyMs: Date.now() - countStart,
-            status: "error",
-            errorMessage: `${verdict.error}: status=${countStatus} tokens=${verdict.tokens ?? "?"}${typeof countBody === "string" ? ` ${countBody}` : ""}`,
-          });
-          return new Response(JSON.stringify({ error: verdict.error, ok: false, items: [] }), {
-            status: verdict.error === "length_check_failed" ? 503 : 400,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
-        }
-      }
+      const tooLong = await refuseIfTooLong("agenda", body.trip_id ?? null, images, content, { ok: false, items: [] });
+      if (tooLong) return tooLong;
 
       const runStart = Date.now();
       const agendaRes = await fetch(ANTHROPIC_URL, {
@@ -920,6 +943,9 @@ itinerary (התוכנית היומית — רק אם המסמך כולל תוכ�
 כל פריט: ${AGENDA_ITEM_SHAPE}
 ${AGENDA_RULES}`,
       });
+
+      const tooLong = await refuseIfTooLong("voucher", body.trip_id ?? null, images, content, { ok: false });
+      if (tooLong) return tooLong;
 
       const runStart = Date.now();
       const visionRes = await fetch(ANTHROPIC_URL, {
