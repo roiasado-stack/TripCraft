@@ -40,11 +40,13 @@ import { ANTHROPIC_URL, buildSnapshot, INSTRUCTIONS, matchKnowledgeDestination, 
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { ASK_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
+import { failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { askMessageVerdict, clampHistory } from "../_shared/prompt-limits.ts";
 import {
   ASK_MAX_OUTPUT_TOKENS,
   askCallCostUsd,
   askHoldUsd,
+  askIterationWorstCaseUsd,
   MAX_TOOL_ITERATIONS,
   PRICE_PER_MTOK_INPUT_USD,
   PRICE_PER_MTOK_OUTPUT_USD,
@@ -741,6 +743,8 @@ Deno.serve(async (req) => {
     let totalOutputTokens = 0;
     const runStart = Date.now();
     let llmError: string | null = null;
+    // Set when a call's fetch threw: that call's worst case (see the catch below).
+    let threwWorstCaseUsd = 0;
 
     for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
       // Each call ends by the request's deadline (_shared/deadline.ts). Too little
@@ -784,8 +788,11 @@ Deno.serve(async (req) => {
           signal: AbortSignal.timeout(budgetMs),
         });
       } catch (err) {
-        // Timeout or network failure: the earlier calls' cost is still logged below.
-        llmError = `model_call_failed: ${String(err).slice(0, 200)}`;
+        // Timeout or network failure: the request already reached Anthropic and is
+        // billed, but its usage never came back, so this call's worst case is added
+        // to the earlier calls' cost logged below (_shared/model-call.ts).
+        llmError = modelCallFailureMessage(err);
+        threwWorstCaseUsd = askIterationWorstCaseUsd(system.length + JSON.stringify(convo).length);
         break;
       }
 
@@ -869,7 +876,11 @@ Deno.serve(async (req) => {
     }
 
     const latencyMs = Date.now() - runStart;
-    const costUsd = askCallCostUsd(totalInputTokens, totalOutputTokens);
+    const costUsd = failedCallCostUsd({
+      threw: threwWorstCaseUsd > 0,
+      worstCaseUsd: threwWorstCaseUsd,
+      usageCostUsd: askCallCostUsd(totalInputTokens, totalOutputTokens),
+    });
 
     if (llmError) {
       await logRun({ kind: "ask", inputTokens: totalInputTokens, outputTokens: totalOutputTokens, costUsd, latencyMs, status: "error", errorMessage: llmError });

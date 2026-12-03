@@ -42,7 +42,10 @@ export function initialHoldUsd(kind: string): number {
   // Photo title / geocode translate: a short prompt (~1k tokens) and SHORT_ANSWER_MAX_TOKENS of
   // output, so the hold covers the worst case (~$0.017) without crowding a demo visitor's $0.10.
   if (kind === "photo" || kind === "geocode") return callCostUsd(SHORT_PROMPT_MAX_INPUT_TOKENS, SHORT_ANSWER_MAX_TOKENS);
-  return 0.03;
+  // The other scans start low: guardScan raises the hold to scanHoldUsd before the paid call.
+  if (kind === "voucher" || kind === "passports") return 0.03;
+  // Anything else (a kind added later) holds the full Sonnet worst case, so it can't default low.
+  return callCostUsd(NON_SCAN_MAX_INPUT_TOKENS, MAX_TOKENS);
 }
 
 /** The photo-title / geocode-translate prompt, with the query clamped to 300 characters. */

@@ -38,6 +38,16 @@ export function askCallCostUsd(inputTokens: number, outputTokens: number): numbe
  */
 export const ASK_TOOLS_OVERHEAD_TOKENS = 4000;
 export function askHoldUsd(promptChars: number): number {
+  return Math.max(ASK_MIN_HOLD_USD, MAX_TOOL_ITERATIONS * askIterationWorstCaseUsd(promptChars));
+}
+
+/**
+ * The most one model call of the loop can cost when its prompt (system + conversation so far)
+ * is `promptChars` characters: the estimated input (same upper bound as askHoldUsd) plus a full
+ * ASK_MAX_OUTPUT_TOKENS of output. Logged for a call whose fetch threw (timeout / network):
+ * Anthropic billed it but its usage never came back.
+ */
+export function askIterationWorstCaseUsd(promptChars: number): number {
   const input = Math.max(0, Number.isFinite(promptChars) ? promptChars : 0) + ASK_TOOLS_OVERHEAD_TOKENS;
-  return Math.max(ASK_MIN_HOLD_USD, MAX_TOOL_ITERATIONS * askCallCostUsd(input, ASK_MAX_OUTPUT_TOKENS));
+  return askCallCostUsd(input, ASK_MAX_OUTPUT_TOKENS);
 }

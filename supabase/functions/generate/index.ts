@@ -26,6 +26,7 @@ import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCh
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
+import { type GenerateKind, isGenerateKind } from "./kinds.ts";
 import {
   LENGTH_CHECKED_RUN_KINDS,
   MAX_TOKENS,
@@ -40,6 +41,7 @@ import {
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
+import { MODEL_CALL_THREW_HEADER, failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
 
 const MODEL = "claude-sonnet-5";
@@ -97,7 +99,8 @@ type PassportImage = { media_type: string; data: string };
 
 type Body = {
   trip_id: string;
-  kind: "suggestions" | "itinerary" | "checklist" | "passports" | "photo" | "geocode" | "voucher" | "agenda" | "place_resolve" | "place_photo";
+  /** Checked against GENERATE_KINDS (kinds.ts) before anything is held. */
+  kind: GenerateKind;
   /** For kind: "place_resolve" — optional location bias (the item's coordinates). */
   lat?: number | null;
   lng?: number | null;
@@ -513,7 +516,7 @@ Deno.serve(async (req) => {
   // if neither happened, finally deletes it. `settled`: the real cost is
   // already on the row (settleCost), so finally keeps it even if the work
   // after the paid call throws.
-  let reservation: { id: string; kind: string; settled?: boolean } | null = null;
+  let reservation: { id: string; kind: string; heldUsd: number; settled?: boolean } | null = null;
 
   try {
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
@@ -559,6 +562,14 @@ Deno.serve(async (req) => {
     // Only the scans carry files; every other kind is a few KB (#78 phase 3).
     if (!body || typeof body !== "object") {
       return new Response(JSON.stringify({ error: "bad_json" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    // Only the kinds this function serves (kinds.ts): an unknown one would take a
+    // hold and fall through buildPrompt to a full-length model call.
+    if (!isGenerateKind(body.kind)) {
+      return new Response(JSON.stringify({ error: "bad_kind" }), {
         status: 400,
         headers: { ...cors, "Content-Type": "application/json" },
       });
@@ -649,7 +660,7 @@ Deno.serve(async (req) => {
           .select("id")
           .single();
         if (error || !data) return null;
-        reservation = { id: (data as { id: string }).id, kind };
+        reservation = { id: (data as { id: string }).id, kind, heldUsd: costUsd };
         return costUsd;
       } catch {
         return null;
@@ -664,9 +675,10 @@ Deno.serve(async (req) => {
 
     // Every paid model call goes through here: cut off at min(PAID_CALL_TIMEOUT_MS,
     // the request's deadline) (#78). A timeout or network failure comes back as a
-    // non-OK response, so the caller's existing error path turns the hold into a
-    // $0 error row. Too little time left → DeadlineError, answered 503 below with
-    // the hold dropped, and no call made.
+    // non-OK response marked with MODEL_CALL_THREW_HEADER: the request already
+    // reached Anthropic and is billed, so logCallFailure keeps the hold as its
+    // cost; a real HTTP error from Anthropic is logged at $0. Too little time
+    // left → DeadlineError, answered 503 below with the hold dropped, and no call made.
     const callModel = async (request: Record<string, unknown>): Promise<Response> => {
       const budgetMs = paidCallBudgetMs(requestStart, Date.now(), PAID_CALL_TIMEOUT_MS);
       if (budgetMs === null) throw new DeadlineError("deadline");
@@ -682,8 +694,28 @@ Deno.serve(async (req) => {
           signal: AbortSignal.timeout(budgetMs),
         });
       } catch (err) {
-        return new Response(`model_call_failed: ${String(err).slice(0, 200)}`, { status: 504 });
+        return new Response(modelCallFailureMessage(err), { status: 504, headers: { [MODEL_CALL_THREW_HEADER]: "1" } });
       }
+    };
+
+    // The error row for a non-OK callModel response; returns its detail text.
+    // Thrown (timeout / network): the call was billed, so the row keeps this
+    // kind's hold. Anthropic's own HTTP error: $0.
+    const logCallFailure = async (kind: string, tripId: string | null, res: Response, latencyMs: number): Promise<string> => {
+      const detail = await res.text().catch(() => "");
+      const threw = res.headers.get(MODEL_CALL_THREW_HEADER) !== null;
+      const heldUsd = reservation && reservation.kind === kind ? reservation.heldUsd : 0;
+      await logRun({
+        kind,
+        tripId,
+        inputTokens: 0,
+        outputTokens: 0,
+        costUsd: failedCallCostUsd({ threw, worstCaseUsd: heldUsd }),
+        latencyMs,
+        status: "error",
+        errorMessage: detail,
+      });
+      return detail;
     };
 
     const capResponse = (cap: "day" | "month", extra: Record<string, unknown> = {}) =>
@@ -789,6 +821,7 @@ Deno.serve(async (req) => {
             .eq("id", reservation.id)
             .select("id")) ?? { data: null, error: "no_service_client" };
           raised = !raiseError && Array.isArray(raisedRows) && raisedRows.length === 1;
+          if (raised) reservation.heldUsd = raisedHold;
         } catch {
           raised = false;
         }
@@ -899,8 +932,7 @@ Deno.serve(async (req) => {
       const latencyMs = Date.now() - runStart;
 
       if (!visionRes.ok) {
-        const detail = await visionRes.text();
-        await logRun({ kind: "generate_passports", tripId: null, inputTokens: 0, outputTokens: 0, costUsd: 0, latencyMs, status: "error", errorMessage: detail });
+        const detail = await logCallFailure("generate_passports", null, visionRes, latencyMs);
         return new Response(JSON.stringify({ error: "llm_failed", detail, items: [] }), {
           status: 502,
           headers: { ...cors, "Content-Type": "application/json" },
@@ -990,8 +1022,7 @@ ${AGENDA_RULES}`,
       });
       const latencyMs = Date.now() - runStart;
       if (!agendaRes.ok) {
-        const detail = await agendaRes.text();
-        await logRun({ kind: "generate_agenda", tripId: body.trip_id ?? null, inputTokens: 0, outputTokens: 0, costUsd: 0, latencyMs, status: "error", errorMessage: detail });
+        await logCallFailure("generate_agenda", body.trip_id ?? null, agendaRes, latencyMs);
         // The provider's error stays in the log; the client gets only the code.
         return new Response(JSON.stringify({ error: "llm_failed", ok: false, items: [] }), {
           status: 502,
@@ -1123,8 +1154,7 @@ ${AGENDA_RULES}`,
       const latencyMs = Date.now() - runStart;
 
       if (!visionRes.ok) {
-        const detail = await visionRes.text();
-        await logRun({ kind: "generate_voucher", tripId: body.trip_id ?? null, inputTokens: 0, outputTokens: 0, costUsd: 0, latencyMs, status: "error", errorMessage: detail });
+        const detail = await logCallFailure("generate_voucher", body.trip_id ?? null, visionRes, latencyMs);
         return new Response(JSON.stringify({ error: "llm_failed", detail, ok: false }), {
           status: 502,
           headers: { ...cors, "Content-Type": "application/json" },
@@ -1414,6 +1444,7 @@ ${AGENDA_RULES}`,
         const tLatency = Date.now() - start;
         if (!tRes.ok) {
           console.error("Query translation failed", tRes.status);
+          await logCallFailure(logKind, body.trip_id ?? null, tRes, tLatency);
           return query;
         }
         const tPayload = await tRes.json();
@@ -1573,9 +1604,8 @@ Never answer with the article of the surrounding city, region or country — e.g
         });
         const tLatency = Date.now() - start;
         if (!tRes.ok) {
-          const detail = await tRes.text().catch(() => "");
           console.error("Wikipedia title lookup failed", tRes.status);
-          await logRun({ kind: "generate_photo_title", tripId: body.trip_id, inputTokens: 0, outputTokens: 0, costUsd: 0, latencyMs: tLatency, status: "error", errorMessage: detail });
+          await logCallFailure("generate_photo_title", body.trip_id ?? null, tRes, tLatency);
           return photoResponse(null, "unavailable");
         }
         const tPayload = await tRes.json();
@@ -1685,8 +1715,7 @@ Never answer with the article of the surrounding city, region or country — e.g
     const latencyMs = Date.now() - runStart;
 
     if (!llm.ok) {
-      const detail = await llm.text();
-      await logRun({ kind: `generate_${body.kind}`, tripId: body.trip_id, inputTokens: 0, outputTokens: 0, costUsd: 0, latencyMs, status: "error", errorMessage: detail });
+      const detail = await logCallFailure(`generate_${body.kind}`, body.trip_id, llm, latencyMs);
       return new Response(JSON.stringify({ error: "llm_failed", detail }), {
         status: 502,
         headers: { ...cors, "Content-Type": "application/json" },
