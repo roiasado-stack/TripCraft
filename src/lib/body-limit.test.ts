@@ -79,8 +79,18 @@ describe("readJsonCapped", () => {
 });
 
 describe("body caps fit what the client sends", () => {
-  it("lets generate take the largest document the app keeps, base64-encoded", () => {
-    expect(Math.ceil(MAX_DOC_BYTES / 3) * 4 + 1024).toBeLessThan(GENERATE_MAX_BODY_BYTES);
+  it("lets generate take 17 MiB of scan files, base64-encoded, with room for the JSON", () => {
+    expect(Math.ceil((17 * 1024 * 1024) / 3) * 4 + 64 * 1024).toBeLessThan(GENERATE_MAX_BODY_BYTES);
+  });
+
+  it("stays under Anthropic's 32 MB request limit, so no body it takes is bound to fail upstream for size", () => {
+    expect(GENERATE_MAX_BODY_BYTES).toBeLessThanOrEqual(32_000_000);
+  });
+
+  // Honest about the trade-off (#78 phase 2): one document at the app's own upload limit no
+  // longer fits a scan; the client shows "file too long, split it" for the 413.
+  it("refuses a scan of one document at the app's 20 MiB upload limit", () => {
+    expect(Math.ceil(MAX_DOC_BYTES / 3) * 4).toBeGreaterThan(GENERATE_MAX_BODY_BYTES);
   });
 
   it("lets ask take a full replayed history of long answers", () => {

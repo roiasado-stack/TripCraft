@@ -26,26 +26,28 @@ import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCh
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
+import {
+  LENGTH_CHECKED_RUN_KINDS,
+  MAX_TOKENS,
+  PAID_CALL_TIMEOUT_MS,
+  REFUSAL_WINDOW_MS,
+  callCostUsd,
+  initialHoldUsd,
+  scanHoldUsd,
+  tooManyLengthRefusals,
+} from "./cost-hold.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 
 const MODEL = "claude-sonnet-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 
-// Output ceiling for every call. claude-sonnet-5 runs adaptive thinking by
-// default and thinking tokens count against max_tokens, so tight caps (the
-// old 1500/2000/4000) cut the JSON off mid-answer - agent_runs showed 4 of 7
-// itinerary runs and every truncated voucher scan stopping at the cap. Billing
-// is per token actually generated, so a high ceiling costs nothing extra.
-const MAX_TOKENS = 16000;
 // Simple extraction/translation calls: less thinking, same answer, faster.
 const EXTRACTION_OUTPUT_CONFIG = { effort: "low" } as const;
 // Voucher scans: multi-page family e-tickets need every page read; low effort skimmed and dropped passengers/segments.
 const VOUCHER_OUTPUT_CONFIG = { effort: "medium" } as const;
 
-// claude-sonnet-5 pricing (Anthropic API).
-const PRICE_PER_MTOK_INPUT_USD = 2.0;
-const PRICE_PER_MTOK_OUTPUT_USD = 10.0;
+// Prices, MAX_TOKENS and the cost hold's sizing live in cost-hold.ts (pure, unit-tested).
 
 // The daily caps (per user, app-wide, demo, private pool, an agent's own budget)
 // live in _shared/ai-caps.ts, shared with `ask` — both write to the same
@@ -496,10 +498,10 @@ async function geocodeWithNominatim(query: string): Promise<{ lat: number; lng: 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
-  // A usage row inserted before the model call with an estimated cost, so
-  // requests running in parallel count against the caps while in flight.
-  // logRun turns it into the real row; if no model call happened, finally
-  // deletes it.
+  // A usage row inserted before the caps are read, with an estimated cost
+  // (cost-hold.ts), so requests running in parallel count against the caps
+  // while in flight. logRun turns it into the real row (or a $0 error row);
+  // if neither happened, finally deletes it.
   let reservation: { id: string; kind: string } | null = null;
 
   try {
@@ -580,54 +582,135 @@ Deno.serve(async (req) => {
       }
     };
 
-    // Length limit (#72 for agenda, #78 for voucher and passports): Anthropic
-    // counts the exact request - we never parse the PDF here. Only PDFs are
-    // counted. A refusal is logged at cost 0 (turning the hold into a zero row,
-    // so the thresholds can be tuned from agent_runs) and answered with
-    // `refusal` plus the error code; null means the paid call may go ahead.
-    const refuseIfTooLong = async (
-      kind: LengthCheckedKind,
-      tripId: string | null,
-      images: { media_type: string }[],
-      content: unknown[],
-      refusal: Record<string, unknown>,
-    ): Promise<Response | null> => {
-      if (!needsLengthCheck(images)) return null;
-      const countStart = Date.now();
-      let countStatus: number | null = null;
-      let countBody: unknown = null;
+    // Every paid model call goes through here: cut off after PAID_CALL_TIMEOUT_MS
+    // (#78). A timeout or network failure comes back as a non-OK response, so the
+    // caller's existing error path turns the hold into a $0 error row.
+    const callModel = async (request: Record<string, unknown>): Promise<Response> => {
       try {
-        const countRes = await fetch(`${ANTHROPIC_URL}/count_tokens`, {
+        return await fetch(ANTHROPIC_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "x-api-key": apiKey,
             "anthropic-version": "2023-06-01",
           },
-          body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }] }),
-          signal: AbortSignal.timeout(LENGTH_COUNT_TIMEOUT_MS),
+          body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, ...request }),
+          signal: AbortSignal.timeout(PAID_CALL_TIMEOUT_MS),
         });
-        countStatus = countRes.status;
-        countBody = countRes.ok ? await countRes.json() : await countRes.text();
       } catch (err) {
-        countBody = String(err);
+        return new Response(`model_call_failed: ${String(err).slice(0, 200)}`, { status: 504 });
       }
-      const verdict = lengthVerdict(kind, countStatus, countBody);
-      if (verdict.ok) return null;
-      await logRun({
-        kind: `generate_${kind}`,
-        tripId,
-        inputTokens: verdict.tokens ?? 0,
-        outputTokens: 0,
-        costUsd: 0,
-        latencyMs: Date.now() - countStart,
-        status: "error",
-        errorMessage: `${verdict.error}: status=${countStatus} tokens=${verdict.tokens ?? "?"}${typeof countBody === "string" ? ` ${countBody}` : ""}`,
-      });
-      return new Response(JSON.stringify({ error: verdict.error, ...refusal }), {
-        status: verdict.error === "length_check_failed" ? 503 : 400,
+    };
+
+    const capResponse = (cap: "day" | "month", extra: Record<string, unknown> = {}) =>
+      new Response(JSON.stringify({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached", ...extra }), {
+        status: 429,
         headers: { ...cors, "Content-Type": "application/json" },
       });
+
+    // The guard every document scan passes before its paid call (#72, #78).
+    // null means the call may go ahead; otherwise the response to send, with
+    // `refusal` added to its body.
+    //  1. A user with more than MAX_LENGTH_REFUSALS length refusals in the last
+    //     REFUSAL_WINDOW_MS gets 429 before the counter is called (the hold is
+    //     deleted in finally).
+    //  2. Length limit: Anthropic counts the exact request - we never parse the
+    //     PDF here. Only PDFs are counted. A refusal is logged at cost 0 (turning
+    //     the hold into a zero row, so the thresholds can be tuned from agent_runs).
+    //  3. The hold is raised to the most this call can cost (scanHoldUsd) and the
+    //     caps are read again; over a cap → a $0 error row and 429.
+    const guardScan = async (
+      kind: LengthCheckedKind,
+      tripId: string | null,
+      images: { media_type: string }[],
+      content: unknown[],
+      refusal: Record<string, unknown>,
+    ): Promise<Response | null> => {
+      let countedTokens: number | null = null;
+      if (needsLengthCheck(images)) {
+        const db = adminDb();
+        if (db) {
+          // Service role, the caller's own rows only. An unreadable count lets the
+          // scan through: the counter below still fails closed and costs nothing.
+          const { data: recent, error: recentError } = await db
+            .from("agent_runs")
+            .select("error_message")
+            .eq("user_id", auth.user.id)
+            .eq("status", "error")
+            .in("kind", [...LENGTH_CHECKED_RUN_KINDS])
+            .gte("created_at", new Date(Date.now() - REFUSAL_WINDOW_MS).toISOString())
+            .order("created_at", { ascending: false })
+            .limit(50);
+          if (recentError) console.error("Refusal count failed", recentError);
+          const messages = ((recent ?? []) as { error_message: string | null }[]).map((r) => r.error_message);
+          if (tooManyLengthRefusals(messages)) {
+            return new Response(JSON.stringify({ error: "length_check_failed", ...refusal }), {
+              status: 429,
+              headers: { ...cors, "Content-Type": "application/json" },
+            });
+          }
+        }
+
+        const countStart = Date.now();
+        let countStatus: number | null = null;
+        let countBody: unknown = null;
+        try {
+          const countRes = await fetch(`${ANTHROPIC_URL}/count_tokens`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+            },
+            body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }] }),
+            signal: AbortSignal.timeout(LENGTH_COUNT_TIMEOUT_MS),
+          });
+          countStatus = countRes.status;
+          countBody = countRes.ok ? await countRes.json() : await countRes.text();
+        } catch (err) {
+          countBody = String(err);
+        }
+        const verdict = lengthVerdict(kind, countStatus, countBody);
+        if (!verdict.ok) {
+          await logRun({
+            kind: `generate_${kind}`,
+            tripId,
+            inputTokens: verdict.tokens ?? 0,
+            outputTokens: 0,
+            costUsd: 0,
+            latencyMs: Date.now() - countStart,
+            status: "error",
+            errorMessage: `${verdict.error}: status=${countStatus} tokens=${verdict.tokens ?? "?"}${typeof countBody === "string" ? ` ${countBody}` : ""}`,
+          });
+          return new Response(JSON.stringify({ error: verdict.error, ...refusal }), {
+            status: verdict.error === "length_check_failed" ? 503 : 400,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
+        countedTokens = verdict.tokens;
+      }
+
+      if (reservation) {
+        await adminDb()
+          ?.from("agent_runs")
+          .update({ cost_usd: scanHoldUsd(countedTokens, images.length) })
+          .eq("id", reservation.id);
+      }
+      const cap = await overDailyCap(supabase, isAnonymous);
+      if (cap) {
+        await logRun({
+          kind: `generate_${kind}`,
+          tripId,
+          inputTokens: countedTokens ?? 0,
+          outputTokens: 0,
+          costUsd: 0,
+          latencyMs: 0,
+          status: "error",
+          errorMessage: `cap_after_hold: ${cap} tokens=${countedTokens ?? "?"} images=${images.length}`,
+        });
+        return capResponse(cap, refusal);
+      }
+      return null;
     };
 
     // The daily cap tracks Anthropic token spend (agent_runs) — every kind
@@ -649,23 +732,17 @@ Deno.serve(async (req) => {
     // Google Places kinds spend Google quota, not Anthropic tokens: they're
     // bounded by the daily quota caps set in Google Cloud, not by agent_runs.
     if (body.kind !== "photo" && body.kind !== "geocode" && body.kind !== "place_resolve" && body.kind !== "place_photo") {
-      const cap = await overDailyCap(supabase, isAnonymous);
-      if (cap) {
-        return new Response(JSON.stringify({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }), {
-          status: 429,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
-      }
-      // Hold an estimate of this request's cost (above the measured averages)
-      // until the real numbers are logged.
-      const estimateUsd =
-        body.kind === "agenda" ? 0.1 : body.kind === "suggestions" || body.kind === "itinerary" ? 0.06 : 0.03;
+      // Hold an estimate of this request's cost BEFORE reading the caps, so
+      // requests running in parallel see each other's holds (#78). Over a cap:
+      // 429, and finally deletes the hold. The scans raise it in guardScan.
       const { data: held } = (await adminDb()
         ?.from("agent_runs")
-        .insert({ trip_id: body.trip_id ?? null, user_id: auth.user.id, kind: `generate_${body.kind}`, cost_usd: estimateUsd, status: "pending" })
+        .insert({ trip_id: body.trip_id ?? null, user_id: auth.user.id, kind: `generate_${body.kind}`, cost_usd: initialHoldUsd(body.kind), status: "pending" })
         .select("id")
         .single()) ?? { data: null };
       if (held) reservation = { id: (held as { id: string }).id, kind: `generate_${body.kind}` };
+      const cap = await overDailyCap(supabase, isAnonymous);
+      if (cap) return capResponse(cap);
     }
 
     // Passport scanning returns parsed travellers to the client for review and
@@ -702,23 +779,13 @@ Deno.serve(async (req) => {
 - אל תמציא פרטים. אל תחזיר מספרי דרכון או כל מידע אחר.`,
       });
 
-      const tooLong = await refuseIfTooLong("passports", null, images, content, { items: [] });
-      if (tooLong) return tooLong;
+      const refused = await guardScan("passports", null, images, content, { items: [] });
+      if (refused) return refused;
 
       const runStart = Date.now();
-      const visionRes = await fetch(ANTHROPIC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: MAX_TOKENS,
-          output_config: EXTRACTION_OUTPUT_CONFIG,
-          messages: [{ role: "user", content }],
-        }),
+      const visionRes = await callModel({
+        output_config: EXTRACTION_OUTPUT_CONFIG,
+        messages: [{ role: "user", content }],
       });
       const latencyMs = Date.now() - runStart;
 
@@ -736,7 +803,7 @@ Deno.serve(async (req) => {
       const visionInputTokens = Number(visionUsage.input_tokens ?? 0);
       const visionOutputTokens = Number(visionUsage.output_tokens ?? 0);
       const visionCostUsd =
-        (visionInputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (visionOutputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+        callCostUsd(visionInputTokens, visionOutputTokens);
 
       const visionText = extractText(visionPayload);
       const parsedVision = extractJson(visionText);
@@ -803,23 +870,13 @@ Deno.serve(async (req) => {
 ${AGENDA_RULES}`,
       });
 
-      const tooLong = await refuseIfTooLong("agenda", body.trip_id ?? null, images, content, { ok: false, items: [] });
-      if (tooLong) return tooLong;
+      const refused = await guardScan("agenda", body.trip_id ?? null, images, content, { ok: false, items: [] });
+      if (refused) return refused;
 
       const runStart = Date.now();
-      const agendaRes = await fetch(ANTHROPIC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: MAX_TOKENS,
-          output_config: EXTRACTION_OUTPUT_CONFIG,
-          messages: [{ role: "user", content }],
-        }),
+      const agendaRes = await callModel({
+        output_config: EXTRACTION_OUTPUT_CONFIG,
+        messages: [{ role: "user", content }],
       });
       const latencyMs = Date.now() - runStart;
       if (!agendaRes.ok) {
@@ -841,7 +898,7 @@ ${AGENDA_RULES}`,
         tripId: body.trip_id ?? null,
         inputTokens,
         outputTokens,
-        costUsd: (inputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (outputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD,
+        costUsd: callCostUsd(inputTokens, outputTokens),
         latencyMs,
         status: "ok",
         errorMessage: items.length ? undefined : `empty_agenda: stop=${payload?.stop_reason}`,
@@ -944,23 +1001,13 @@ itinerary (התוכנית היומית — רק אם המסמך כולל תוכ�
 ${AGENDA_RULES}`,
       });
 
-      const tooLong = await refuseIfTooLong("voucher", body.trip_id ?? null, images, content, { ok: false });
-      if (tooLong) return tooLong;
+      const refused = await guardScan("voucher", body.trip_id ?? null, images, content, { ok: false });
+      if (refused) return refused;
 
       const runStart = Date.now();
-      const visionRes = await fetch(ANTHROPIC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: MAX_TOKENS,
-          output_config: VOUCHER_OUTPUT_CONFIG,
-          messages: [{ role: "user", content }],
-        }),
+      const visionRes = await callModel({
+        output_config: VOUCHER_OUTPUT_CONFIG,
+        messages: [{ role: "user", content }],
       });
       const latencyMs = Date.now() - runStart;
 
@@ -978,7 +1025,7 @@ ${AGENDA_RULES}`,
       const visionInputTokens = Number(visionUsage.input_tokens ?? 0);
       const visionOutputTokens = Number(visionUsage.output_tokens ?? 0);
       const visionCostUsd =
-        (visionInputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (visionOutputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+        callCostUsd(visionInputTokens, visionOutputTokens);
 
       const visionText = extractText(visionPayload);
       const parsedVision = extractJson(visionText);
@@ -1239,18 +1286,12 @@ ${AGENDA_RULES}`,
       if (await overDailyCap(supabase, isAnonymous)) return query;
       try {
         const start = Date.now();
-        const tRes = await fetch(ANTHROPIC_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-          body: JSON.stringify({
-            model: MODEL,
-            max_tokens: MAX_TOKENS,
-            output_config: EXTRACTION_OUTPUT_CONFIG,
-            messages: [{
-              role: "user",
-              content: `Translate this Hebrew place/activity name to a short English search phrase (2-5 words, no punctuation, no explanation — just the phrase): "${query}"`,
-            }],
-          }),
+        const tRes = await callModel({
+          output_config: EXTRACTION_OUTPUT_CONFIG,
+          messages: [{
+            role: "user",
+            content: `Translate this Hebrew place/activity name to a short English search phrase (2-5 words, no punctuation, no explanation — just the phrase): "${query}"`,
+          }],
         });
         const tLatency = Date.now() - start;
         if (!tRes.ok) {
@@ -1261,7 +1302,7 @@ ${AGENDA_RULES}`,
         const usage = tPayload?.usage ?? {};
         const inputTokens = Number(usage.input_tokens ?? 0);
         const outputTokens = Number(usage.output_tokens ?? 0);
-        const costUsd = (inputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (outputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+        const costUsd = callCostUsd(inputTokens, outputTokens);
         const translated = extractText(tPayload).trim();
         await logRun({ kind: logKind, tripId: body.trip_id, inputTokens, outputTokens, costUsd, latencyMs: tLatency, status: "ok" });
         return translated || query;
@@ -1388,30 +1429,24 @@ ${AGENDA_RULES}`,
       const isDestination = body.scope === "destination";
       try {
         const start = Date.now();
-        const tRes = await fetch(ANTHROPIC_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-          body: JSON.stringify({
-            model: MODEL,
-            max_tokens: MAX_TOKENS,
-            output_config: EXTRACTION_OUTPUT_CONFIG,
-            messages: [{
-              role: "user",
-              content: isDestination
-                ? `Trip destination (may be in Hebrew, may list several places): "${query}"
+        const tRes = await callModel({
+          output_config: EXTRACTION_OUTPUT_CONFIG,
+          messages: [{
+            role: "user",
+            content: isDestination
+              ? `Trip destination (may be in Hebrew, may list several places): "${query}"
 
 Reply with ONLY the exact title of one English Wikipedia article whose lead image is a photograph that shows this destination — no explanation, no quotes, no URL.
 - A city or town: the city's own article (e.g. "Rome").
 - Several places: the first one.
 - A country, island group or large region: its most iconic landmark or city (e.g. "Mount Fuji" for Japan, "Santorini" for Greece) — never the country's own article, whose lead image is a flag or a map.
 Reply with the single word NONE only if you cannot tell which place this is.`
-                : `Place (may be in Hebrew, usually followed by the trip destination): "${query}"
+              : `Place (may be in Hebrew, usually followed by the trip destination): "${query}"
 
 Reply with ONLY the exact title of the English Wikipedia article about this specific place — no explanation, no quotes, no URL.
 Reply with the single word NONE if you are not confident an English Wikipedia article exists for exactly this place (most restaurants, cafes, shops, hotels, tours and generic activities have none).
 Never answer with the article of the surrounding city, region or country — e.g. not "Paphos" for a restaurant in Paphos. In that case answer NONE.`,
-            }],
-          }),
+          }],
         });
         const tLatency = Date.now() - start;
         if (!tRes.ok) {
@@ -1424,7 +1459,7 @@ Never answer with the article of the surrounding city, region or country — e.g
         const usage = tPayload?.usage ?? {};
         const inputTokens = Number(usage.input_tokens ?? 0);
         const outputTokens = Number(usage.output_tokens ?? 0);
-        const costUsd = (inputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (outputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+        const costUsd = callCostUsd(inputTokens, outputTokens);
         const title = parseWikipediaTitle(extractText(tPayload));
         const photo: { url: string | null; fail?: string; cached?: boolean } = title
           ? await wikipediaPhoto(title)
@@ -1521,18 +1556,8 @@ Never answer with the article of the surrounding city, region or country — e.g
     }
 
     const runStart = Date.now();
-    const llm = await fetch(ANTHROPIC_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: MAX_TOKENS,
-        messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow) }],
-      }),
+    const llm = await callModel({
+      messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow) }],
     });
     const latencyMs = Date.now() - runStart;
 
@@ -1549,7 +1574,7 @@ Never answer with the article of the surrounding city, region or country — e.g
     const usage = payload?.usage ?? {};
     const inputTokens = Number(usage.input_tokens ?? 0);
     const outputTokens = Number(usage.output_tokens ?? 0);
-    const costUsd = (inputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (outputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+    const costUsd = callCostUsd(inputTokens, outputTokens);
 
     const text = extractText(payload);
     const parsed = extractJson(text);

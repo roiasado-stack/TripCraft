@@ -663,17 +663,19 @@ Deno.serve(async (req) => {
     const message = (body.message ?? "").trim();
     if (!message) return json({ error: "empty_message" }, 400);
 
-    const cap = await overDailyCap(supabase, isAnonymous);
-    if (cap) {
-      return json({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }, 429);
-    }
     // Held estimate (about 4x the measured average question) until the real cost is logged.
+    // Taken BEFORE the caps are read, so questions running in parallel see each other's
+    // holds (#78); over a cap → 429 and finally deletes the hold.
     const { data: held } = (await adminDb()
       ?.from("agent_runs")
       .insert({ trip_id: body.trip_id, user_id: auth.user.id, kind: "ask", cost_usd: 0.02, status: "pending" })
       .select("id")
       .single()) ?? { data: null };
     if (held) reservation = (held as { id: string }).id;
+    const cap = await overDailyCap(supabase, isAnonymous);
+    if (cap) {
+      return json({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }, 429);
+    }
 
     const [participants, itinerary, stays, flights, suggestions, checklist] = await Promise.all([
       supabase.from("participants").select("name, age, age_range, preferences").eq("trip_id", body.trip_id),

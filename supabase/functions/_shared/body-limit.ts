@@ -12,14 +12,16 @@
  */
 
 /**
- * `generate`: the scans send files as base64 (4/3 of the file). The largest
- * file the app keeps is MAX_DOC_BYTES = 20 MiB (src/lib/documents.ts), whose
- * base64 is ~26.7 MiB, and up to 8 files go in one voucher/passport request.
- * Anthropic refuses any request over 32 MB, so a body above 32 MiB can never
- * succeed upstream anyway - that is the cap. Everything else `generate` gets
- * (trip fields, a query, a place id) is a few KB.
+ * `generate`: the scans send files as base64 (4/3 of the file), up to 8 in one
+ * voucher/passport request. Anthropic refuses any request over 32 MB, so
+ * 8 x 20 MiB (MAX_DOC_BYTES, src/lib/documents.ts) could never go through
+ * anyway. 24 MiB (#78 phase 2) keeps the worker's memory down - the body is
+ * held as bytes, then as text, then parsed - and still takes ~17.9 MiB of
+ * files in one scan, far above any real voucher, passport photo or programme.
+ * A bigger file gets 413, shown as "file too long, split it". Everything else
+ * `generate` gets (trip fields, a query, a place id) is a few KB.
  */
-export const GENERATE_MAX_BODY_BYTES = 32 * 1024 * 1024;
+export const GENERATE_MAX_BODY_BYTES = 24 * 1024 * 1024;
 
 /**
  * `ask`: a question plus the replayed conversation. The client sends at most
@@ -88,6 +90,8 @@ export async function readJsonCapped(
     bytes.set(c, offset);
     offset += c.byteLength;
   }
+  // Drop the chunks now: otherwise the body sits in memory twice while it is decoded and parsed.
+  chunks.length = 0;
   try {
     return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) };
   } catch {

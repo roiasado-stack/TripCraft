@@ -1,0 +1,88 @@
+/**
+ * The cost hold `generate` keeps in agent_runs while a paid model call runs (#78 phase 2).
+ *
+ * The hold is inserted BEFORE the cap check, so requests running in parallel see each other.
+ * For the document scans it is then raised to the most the call can cost - the counted input
+ * plus a full MAX_TOKENS of output - and the caps are read again before the paid call. Once the
+ * call returns, the row is rewritten with the real cost (or turned into a $0 error row).
+ *
+ * Pure (no Deno imports): unit-tested from src/lib/generate-cost-hold.test.ts.
+ */
+
+// claude-sonnet-5 pricing (Anthropic API).
+export const PRICE_PER_MTOK_INPUT_USD = 2.0;
+export const PRICE_PER_MTOK_OUTPUT_USD = 10.0;
+
+// Output ceiling for every call. claude-sonnet-5 runs adaptive thinking by
+// default and thinking tokens count against max_tokens, so tight caps (the
+// old 1500/2000/4000) cut the JSON off mid-answer - agent_runs showed 4 of 7
+// itinerary runs and every truncated voucher scan stopping at the cap. Billing
+// is per token actually generated, so a high ceiling costs nothing extra.
+export const MAX_TOKENS = 16000;
+
+/** What a call with these token counts costs, in USD. */
+export function callCostUsd(inputTokens: number, outputTokens: number): number {
+  return (inputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (outputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+}
+
+/**
+ * The first hold, taken before the caps are read (above the measured averages). The scans
+ * raise it with scanHoldUsd once they know how long the request is.
+ */
+export function initialHoldUsd(kind: string): number {
+  if (kind === "agenda") return 0.1;
+  if (kind === "suggestions" || kind === "itinerary") return 0.06;
+  return 0.03;
+}
+
+/**
+ * An uncounted photo (scans count only PDFs): Anthropic scales any image down to about
+ * 1.15 megapixels, which is ~1,600 input tokens at most.
+ */
+export const IMAGE_MAX_INPUT_TOKENS = 1_600;
+/** The longest scan prompt (the voucher instructions plus the agenda rules) is ~4k tokens. */
+export const SCAN_PROMPT_MAX_INPUT_TOKENS = 5_000;
+
+/**
+ * The most one scan call can cost: its input tokens (the counter's exact number, or, for
+ * photos only, the worst case for that many photos plus the prompt) and a full MAX_TOKENS of
+ * output. 8 photos: (8 x 1,600 + 5,000) x $2/M + 16,000 x $10/M = ~$0.20. A voucher at its 90k
+ * limit: ~$0.34.
+ */
+export function scanHoldUsd(countedInputTokens: number | null, imageCount: number): number {
+  const input =
+    countedInputTokens !== null && Number.isFinite(countedInputTokens) && countedInputTokens > 0
+      ? countedInputTokens
+      : Math.max(0, imageCount) * IMAGE_MAX_INPUT_TOKENS + SCAN_PROMPT_MAX_INPUT_TOKENS;
+  return callCostUsd(input, MAX_TOKENS);
+}
+
+/**
+ * Paid model calls are cut off after this long; the error path then turns the hold into a $0
+ * row, so a hung call can't keep its hold until UTC midnight.
+ */
+export const PAID_CALL_TIMEOUT_MS = 120_000;
+
+/** Length refusals a user may collect in REFUSAL_WINDOW_MS before the scans answer 429. */
+export const MAX_LENGTH_REFUSALS = 5;
+export const REFUSAL_WINDOW_MS = 10 * 60 * 1000;
+
+/** The agent_runs kinds whose refusals count (the length-checked scans). */
+export const LENGTH_CHECKED_RUN_KINDS = ["generate_agenda", "generate_voucher", "generate_passports"] as const;
+
+/**
+ * A length refusal row as guardScan (generate/index.ts) logs it: error_message starts with "too_long:" or
+ * "file_unreadable:". length_check_failed (our counter's own trouble) is not the user's doing.
+ */
+export function isLengthRefusal(errorMessage: string | null | undefined): boolean {
+  return typeof errorMessage === "string" && /^(too_long|file_unreadable):/.test(errorMessage);
+}
+
+/**
+ * True when the user's recent error rows (their error_message, newest first, from the last
+ * REFUSAL_WINDOW_MS) hold more than MAX_LENGTH_REFUSALS length refusals: the next scan is
+ * refused before the counter is called.
+ */
+export function tooManyLengthRefusals(recentErrorMessages: (string | null | undefined)[]): boolean {
+  return recentErrorMessages.filter(isLengthRefusal).length > MAX_LENGTH_REFUSALS;
+}
