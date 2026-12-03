@@ -52,6 +52,8 @@ export async function mapInvokeError(error: unknown): Promise<string> {
     }
   }
   if (status === 401 || status === 403) return "forbidden";
+  // Over a function's body cap (#78) without our JSON body (a platform 413).
+  if (status === 413) return "request_too_large";
   return e?.message || "unknown";
 }
 
@@ -69,6 +71,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "מכסת ה-AI החודשית של החשבון נוצלה. פנו אלינו להגדלה — כל שאר הטיול עובד כרגיל.";
     case "not_deployed":
     case "llm_failed":
+    // The usage row couldn't be written, or too little time was left (#78): no AI call was made.
+    case "hold_failed":
+    case "deadline":
       return "ה-AI לא זמין כרגע. כל שאר הטיול עובד כרגיל — נסו שוב מאוחר יותר.";
     // Itinerary import length limit (#72), measured by Anthropic's token counter.
     case "too_long":
@@ -77,6 +82,12 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "לא הצלחנו לקרוא את הקובץ. שמרו אותו מחדש כ-PDF או העלו תמונה של העמודים.";
     case "length_check_failed":
       return "לא הצלחנו לבדוק את אורך הקובץ. נסו שוב בעוד רגע.";
+    // A question over ASK_MAX_MESSAGE_CHARS (#78).
+    case "message_too_long":
+      return "ההודעה ארוכה מדי — עד 4,000 תווים";
+    // Over the function's request size cap (#78): 413.
+    case "request_too_large":
+      return "הקובץ או ההודעה גדולים מדי. קצרו אותם ונסו שוב.";
     case "demo_not_allowed":
       return "האפשרות הזו לא זמינה במצב הדגמה. הירשמו כדי להשתמש בה.";
     case "forbidden":
@@ -85,6 +96,19 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
     default:
       return fallback;
   }
+}
+
+/** A voucher or passport scan refused for its length (#78) or size: the file must shrink. */
+export const SCAN_TOO_LONG_MESSAGE = "הקובץ ארוך מדי — נסו לפצל אותו או לצלם רק את העמודים הרלוונטיים";
+
+/**
+ * aiErrorMessage for the voucher and passport scans. Their files are often a
+ * phone photo or a few pages of e-tickets, so a refusal asks for a split or
+ * for just the relevant pages, not the itinerary import's "about 20 pages".
+ */
+export function scanErrorMessage(error: string | undefined, fallback: string): string {
+  if (error === "too_long" || error === "request_too_large") return SCAN_TOO_LONG_MESSAGE;
+  return aiErrorMessage(error, fallback);
 }
 
 export type AiResult = {
@@ -298,6 +322,26 @@ export async function searchCoordinates(tripId: string, query: string): Promise<
 
 export type AskTurn = { role: "user" | "assistant"; content: string };
 
+/** Turns of the conversation the `ask` function replays (its MAX_HISTORY). */
+export const ASK_MAX_HISTORY = 12;
+
+/** The longest question the agent takes (the function refuses longer: message_too_long). */
+export const ASK_MAX_MESSAGE_CHARS = 4000;
+/** Each replayed turn is cut to this by the function, so nothing longer is worth sending. */
+export const ASK_MAX_TURN_CHARS = 4000;
+
+/**
+ * The turns worth sending: the function only reads the last ASK_MAX_HISTORY
+ * non-empty ones, each cut to ASK_MAX_TURN_CHARS, and sending more would let a
+ * long conversation outgrow the function's request size cap (#78).
+ */
+export function recentHistory(history: AskTurn[]): AskTurn[] {
+  return history
+    .filter((t) => t.content?.trim())
+    .slice(-ASK_MAX_HISTORY)
+    .map((t) => ({ role: t.role, content: t.content.slice(0, ASK_MAX_TURN_CHARS) }));
+}
+
 export type AskResult = {
   ok: boolean;
   error?: string;
@@ -316,7 +360,12 @@ export async function askAgent(trip: Trip, message: string, history: AskTurn[]):
   try {
     const { data, error } = await supabase.functions.invoke("ask", {
       // The agent quotes times in the zone the app displays them in (the browser's).
-      body: { trip_id: trip.id, message, history, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      body: {
+        trip_id: trip.id,
+        message,
+        history: recentHistory(history),
+        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
     });
     if (error) return { ok: false, error: await mapInvokeError(error) };
     const res = data as { answer?: string; cards?: AgentCard[]; pendingActions?: PendingAction[] };

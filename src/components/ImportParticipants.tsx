@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, FileUp, IdCard, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { aiErrorMessage, mapInvokeError } from "@/lib/ai";
+import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Modal, Textarea } from "@/components/ui";
 import { parseParticipants, type ParsedParticipant } from "@/lib/import-participants";
@@ -104,7 +104,7 @@ export function ImportParticipants({
         body: { kind: "passports", images },
       });
       if (error) {
-        toast.error(aiErrorMessage(await mapInvokeError(error), "קריאת הקובץ נכשלה. נסו שוב."));
+        toast.error(scanErrorMessage(await mapInvokeError(error), "קריאת הקובץ נכשלה. נסו שוב."));
         return;
       }
       const items = (data as { items?: ParsedParticipant[] })?.items ?? [];

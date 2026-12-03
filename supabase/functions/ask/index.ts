@@ -38,6 +38,19 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ANTHROPIC_URL, buildSnapshot, INSTRUCTIONS, matchKnowledgeDestination, MODEL, todayLine, TOOLS, type Participant } from "./prompt.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
+import { ASK_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
+import { paidCallBudgetMs } from "../_shared/deadline.ts";
+import { failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
+import { askMessageVerdict, clampHistory } from "../_shared/prompt-limits.ts";
+import {
+  ASK_MAX_OUTPUT_TOKENS,
+  askCallCostUsd,
+  askHoldUsd,
+  askIterationWorstCaseUsd,
+  MAX_TOOL_ITERATIONS,
+  PRICE_PER_MTOK_INPUT_USD,
+  PRICE_PER_MTOK_OUTPUT_USD,
+} from "./ask-hold.ts";
 import {
   type CuratedItem,
   geocodeDestination,
@@ -63,16 +76,11 @@ const VOYAGE_PRICE_PER_MTOK_USD = 0.02;
 
 /** How many past turns of the conversation we replay to the model. */
 const MAX_HISTORY = 12;
-/** Bounds worst-case cost/latency of one question — find_kosher can chain a
- *  couple of times, but the loop must not run indefinitely. */
-const MAX_TOOL_ITERATIONS = 4;
+/** The longest one model call in the loop may run (haiku answers in seconds). */
+const ASK_CALL_TIMEOUT_MS = 140_000;
 
-// claude-haiku-5-5 pricing (Anthropic API, prompts up to 100k tokens — ours are
-// far below). Update alongside evals/run.ts's copy of the same numbers if
-// pricing changes — they're two different runtimes (Deno vs Node) so this
-// isn't shared as one constant.
-const PRICE_PER_MTOK_INPUT_USD = 0.1;
-const PRICE_PER_MTOK_OUTPUT_USD = 0.5;
+// MAX_TOOL_ITERATIONS, max_tokens and the claude-haiku-5-5 prices live in
+// ask-hold.ts (pure, unit-tested), with the hold they size.
 
 // The daily caps (per user, app-wide, demo, private pool, an agent's own budget)
 // live in _shared/ai-caps.ts, shared with `generate` — both read the same
@@ -115,8 +123,9 @@ async function reserveGoogleCall(userId: string, tripId: string): Promise<boolea
  * has hit: "month" for an agent's own monthly budget, "day" for every other
  * (and every unreadable) case, null when the call may go ahead. Truthy = stop.
  */
+/** `ownHold`: this request's own pending hold, left out of the personal caps (ai-caps.ts). */
 // deno-lint-ignore no-explicit-any
-async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" | "month" | null> {
+async function overDailyCap(supabase: any, isAnonymous: boolean, ownHold = 0): Promise<"day" | "month" | null> {
   const [mine, app, demo, privatePool, agent] = await Promise.all([
     supabase.rpc("my_agent_daily_cost_usd"),
     supabase.rpc("app_agent_daily_cost_usd"),
@@ -126,7 +135,7 @@ async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" 
     // An active travel agent (migration 022): their own day and month caps, or NULL.
     isAnonymous ? Promise.resolve({ data: null, error: null }) : supabase.rpc("my_agent_limits"),
   ]);
-  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent });
+  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent, ownHold });
 }
 
 // Service-role client for agent_runs writes, which users can't do themselves (018).
@@ -463,6 +472,8 @@ function mapUrlFor(location: unknown, destination: string): string | null {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // The model calls' deadline counts from here (_shared/deadline.ts).
+  const requestStart = Date.now();
 
   // Estimated usage row held while the model runs, so parallel questions count
   // against the caps in flight (see generate/index.ts). logRun replaces it with
@@ -487,7 +498,10 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } },
     );
 
-    const body = (await req.json()) as Body;
+    // Size cap (#78) before anything is parsed or held: see _shared/body-limit.ts.
+    const read = await readJsonCapped(req, ASK_MAX_BODY_BYTES);
+    if (!read.ok) return json({ error: read.error }, read.error === "request_too_large" ? 413 : 400);
+    const body = read.value as Body;
 
     // Role check, shared by the branches below (migration 015). Viewers can
     // read the trip but not use the agent; RLS would also refuse their writes,
@@ -656,20 +670,12 @@ Deno.serve(async (req) => {
     }
 
     // --- Branch 2: conversation turn (may call tools) ------------------------
-    const message = (body.message ?? "").trim();
-    if (!message) return json({ error: "empty_message" }, 400);
-
-    const cap = await overDailyCap(supabase, isAnonymous);
-    if (cap) {
-      return json({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }, 429);
-    }
-    // Held estimate (about 4x the measured average question) until the real cost is logged.
-    const { data: held } = (await adminDb()
-      ?.from("agent_runs")
-      .insert({ trip_id: body.trip_id, user_id: auth.user.id, kind: "ask", cost_usd: 0.02, status: "pending" })
-      .select("id")
-      .single()) ?? { data: null };
-    if (held) reservation = (held as { id: string }).id;
+    // The question and the replayed turns are bounded before anything is held
+    // (_shared/prompt-limits.ts, #78 phase 3).
+    const verdict = askMessageVerdict(body.message);
+    if (!verdict.ok) return json({ error: verdict.error }, 400);
+    const message = verdict.message;
+    const history = clampHistory(body.history, MAX_HISTORY);
 
     const [participants, itinerary, stays, flights, suggestions, checklist] = await Promise.all([
       supabase.from("participants").select("name, age, age_range, preferences").eq("trip_id", body.trip_id),
@@ -704,10 +710,30 @@ Deno.serve(async (req) => {
       body.time_zone,
     );
 
-    const history = (body.history ?? [])
-      .filter((t) => (t.role === "user" || t.role === "assistant") && t.content?.trim())
-      .slice(-MAX_HISTORY)
-      .map((t) => ({ role: t.role, content: t.content }));
+    const system = `${INSTRUCTIONS}\n\n--- פרטי הטיול ---\n${snapshot}`;
+
+    // Held until the real cost is logged, sized from the prompt just built
+    // (ask-hold.ts; never below the old flat $0.02). Taken BEFORE the caps are
+    // read, so questions running in parallel see each other's holds (#78); over
+    // a cap → 429 and finally deletes the hold. No hold row → 503, no model call.
+    const holdUsd = askHoldUsd(system.length + message.length + history.reduce((n, t) => n + t.content.length, 0));
+    let held: { id: string } | null = null;
+    try {
+      const { data, error } = (await adminDb()
+        ?.from("agent_runs")
+        .insert({ trip_id: body.trip_id, user_id: auth.user.id, kind: "ask", cost_usd: holdUsd, status: "pending" })
+        .select("id")
+        .single()) ?? { data: null, error: "no_service_client" };
+      if (!error && data) held = data as { id: string };
+    } catch {
+      held = null;
+    }
+    if (!held) return json({ error: "hold_failed" }, 503);
+    reservation = held.id;
+    const cap = await overDailyCap(supabase, isAnonymous, holdUsd);
+    if (cap) {
+      return json({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }, 429);
+    }
 
     // deno-lint-ignore no-explicit-any
     const convo: any[] = [...history, { role: "user", content: message }];
@@ -717,36 +743,58 @@ Deno.serve(async (req) => {
     let totalOutputTokens = 0;
     const runStart = Date.now();
     let llmError: string | null = null;
+    // Set when a call's fetch threw: that call's worst case (see the catch below).
+    let threwWorstCaseUsd = 0;
 
     for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
-      const llm = await fetch(ANTHROPIC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: 2000,
-          // The snapshot is stable for the whole conversation, so cache it: on
-          // follow-up turns the cached prefix costs ~10%. Snapshots shorter than
-          // the minimum cacheable prefix simply won't cache — that is harmless.
-          system: [
-            {
-              type: "text",
-              text: `${INSTRUCTIONS}\n\n--- פרטי הטיול ---\n${snapshot}`,
-              cache_control: { type: "ephemeral" },
-            },
-            // After the cached block, so the date changing at midnight doesn't break the cache.
-            { type: "text", text: todayLine(new Date(), body.time_zone) },
-          ],
-          // Participants can't write the itinerary, so the agent isn't offered
-          // a card they could never approve.
-          tools: canEditItinerary ? TOOLS : TOOLS.filter((t) => t.name !== "add_to_itinerary"),
-          messages: convo,
-        }),
-      });
+      // Each call ends by the request's deadline (_shared/deadline.ts). Too little
+      // time before the first one → 503 with the hold dropped (nothing was spent);
+      // before a later one → stop, and the calls already made are logged below.
+      const budgetMs = paidCallBudgetMs(requestStart, Date.now(), ASK_CALL_TIMEOUT_MS);
+      if (budgetMs === null) {
+        if (iteration === 0) return json({ error: "deadline" }, 503);
+        llmError = "deadline";
+        break;
+      }
+      let llm: Response;
+      try {
+        llm = await fetch(ANTHROPIC_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            max_tokens: ASK_MAX_OUTPUT_TOKENS,
+            // The snapshot is stable for the whole conversation, so cache it: on
+            // follow-up turns the cached prefix costs ~10%. Snapshots shorter than
+            // the minimum cacheable prefix simply won't cache — that is harmless.
+            system: [
+              {
+                type: "text",
+                text: system,
+                cache_control: { type: "ephemeral" },
+              },
+              // After the cached block, so the date changing at midnight doesn't break the cache.
+              { type: "text", text: todayLine(new Date(), body.time_zone) },
+            ],
+            // Participants can't write the itinerary, so the agent isn't offered
+            // a card they could never approve.
+            tools: canEditItinerary ? TOOLS : TOOLS.filter((t) => t.name !== "add_to_itinerary"),
+            messages: convo,
+          }),
+          signal: AbortSignal.timeout(budgetMs),
+        });
+      } catch (err) {
+        // Timeout or network failure: the request already reached Anthropic and is
+        // billed, but its usage never came back, so this call's worst case is added
+        // to the earlier calls' cost logged below (_shared/model-call.ts).
+        llmError = modelCallFailureMessage(err);
+        threwWorstCaseUsd = askIterationWorstCaseUsd(system.length + JSON.stringify(convo).length);
+        break;
+      }
 
       if (!llm.ok) {
         llmError = await llm.text();
@@ -828,8 +876,11 @@ Deno.serve(async (req) => {
     }
 
     const latencyMs = Date.now() - runStart;
-    const costUsd =
-      (totalInputTokens / 1_000_000) * PRICE_PER_MTOK_INPUT_USD + (totalOutputTokens / 1_000_000) * PRICE_PER_MTOK_OUTPUT_USD;
+    const costUsd = failedCallCostUsd({
+      threw: threwWorstCaseUsd > 0,
+      worstCaseUsd: threwWorstCaseUsd,
+      usageCostUsd: askCallCostUsd(totalInputTokens, totalOutputTokens),
+    });
 
     if (llmError) {
       await logRun({ kind: "ask", inputTokens: totalInputTokens, outputTokens: totalOutputTokens, costUsd, latencyMs, status: "error", errorMessage: llmError });

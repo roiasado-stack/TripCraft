@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, Clock, FilePlus, Loader2, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { aiErrorMessage, mapInvokeError } from "@/lib/ai";
+import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
 import { useToast } from "@/hooks/use-toast";
 import { Badge, Button, Card, Field, Input, Modal } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -396,9 +396,9 @@ export function ImportBookings({
 
     const recognized = results.filter((r) => r.recognized).length;
     const errors = results.map((r) => r.error).filter(Boolean);
-    const aiError = errors.find((e) => aiErrorMessage(e, "") !== "");
+    const aiError = errors.find((e) => scanErrorMessage(e, "") !== "");
     if (aiError) {
-      toast.error(aiErrorMessage(aiError, ""));
+      toast.error(scanErrorMessage(aiError, ""));
     } else if (recognized === 0) {
       toast.error("לא זוהו הזמנות בקבצים שנבחרו — נסה קבצים ברורים יותר.");
     } else if (recognized < batch.length) {

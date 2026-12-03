@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, FileUp, Sparkles, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { aiErrorMessage, mapInvokeError } from "@/lib/ai";
+import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Chip, Field, Input, Modal, Segmented } from "@/components/ui";
 import { wallOf } from "@/lib/flight-form";
@@ -455,7 +455,7 @@ export function ImportVoucher({
         body: { kind: "voucher", images, hint: hint === "other" ? undefined : hint },
       });
       if (error) {
-        toast.error(aiErrorMessage(await mapInvokeError(error), "סריקת השובר נכשלה. נסו שוב."));
+        toast.error(scanErrorMessage(await mapInvokeError(error), "סריקת השובר נכשלה. נסו שוב."));
         return;
       }
       const res = data as { ok?: boolean; doc_type?: string; data?: Record<string, unknown> | null; segments?: unknown };

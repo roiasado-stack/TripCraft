@@ -12,6 +12,7 @@ import { forgetSuggestionPlace, useSuggestionPhoto } from "@/lib/photos";
 import { parseTags, tagsToText } from "@/lib/suggestion-tags";
 import { FillPhotos } from "@/components/FillPhotos";
 import { aiErrorMessage, generateContent, searchCoordinates, searchPhoto, type TuneOption } from "@/lib/ai";
+import { mapSettledWithLimit } from "@/lib/concurrency";
 import { cn } from "@/lib/utils";
 import { SUGGESTION_KINDS } from "@/lib/trip-options";
 import { destinationPicks, pickToRow } from "@/lib/destinations";
@@ -79,8 +80,9 @@ export default function SuggestionsTab() {
         toast.toast("כל ההמלצות המובילות כבר קיימות");
         return;
       }
-      const photoResults = await Promise.allSettled(
-        baseRows.map((r) => searchPhoto(trip.id, `${r.title} ${trip.destination}`)),
+      // Two at a time: each lookup holds its cost before the caps are read (#78).
+      const photoResults = await mapSettledWithLimit(baseRows, 2, (r) =>
+        searchPhoto(trip.id, `${r.title} ${trip.destination}`),
       );
       const rows = baseRows.map((r, idx) => {
         const photo = photoResults[idx];
