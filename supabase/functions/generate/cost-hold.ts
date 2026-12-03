@@ -9,6 +9,8 @@
  * Pure (no Deno imports): unit-tested from src/lib/generate-cost-hold.test.ts.
  */
 
+import type { GenerateKind } from "./kinds.ts";
+
 // claude-sonnet-5 pricing (Anthropic API).
 export const PRICE_PER_MTOK_INPUT_USD = 2.0;
 export const PRICE_PER_MTOK_OUTPUT_USD = 10.0;
@@ -116,3 +118,27 @@ export function isLengthRefusal(errorMessage: string | null | undefined): boolea
 export function tooManyLengthRefusals(recentErrorMessages: (string | null | undefined)[]): boolean {
   return recentErrorMessages.filter(isLengthRefusal).length > MAX_LENGTH_REFUSALS;
 }
+
+/**
+ * The most each `generate` kind's paid call can consume, in tokens, after every clamp and length
+ * limit. "google" = no Anthropic call (Google Places quota instead). Every kind must be listed:
+ * src/lib/cost-hold-coverage.test.ts fails for a kind missing here, and checks that the hold
+ * taken before the paid call covers this worst case. That is the check that would have caught
+ * #78 in its first round instead of its third - add a kind here before it ships.
+ */
+export const PAID_CALL_WORST_CASE: Record<
+  GenerateKind,
+  { inputTokens: number; outputTokens: number; raisedByGuardScan: boolean } | "google"
+> = {
+  suggestions: { inputTokens: NON_SCAN_MAX_INPUT_TOKENS, outputTokens: MAX_TOKENS, raisedByGuardScan: false },
+  itinerary: { inputTokens: NON_SCAN_MAX_INPUT_TOKENS, outputTokens: MAX_TOKENS, raisedByGuardScan: false },
+  checklist: { inputTokens: NON_SCAN_MAX_INPUT_TOKENS, outputTokens: MAX_TOKENS, raisedByGuardScan: false },
+  photo: { inputTokens: SHORT_PROMPT_MAX_INPUT_TOKENS, outputTokens: SHORT_ANSWER_MAX_TOKENS, raisedByGuardScan: false },
+  geocode: { inputTokens: SHORT_PROMPT_MAX_INPUT_TOKENS, outputTokens: SHORT_ANSWER_MAX_TOKENS, raisedByGuardScan: false },
+  // Scans: the counted limit (agenda-length.ts MAX_INPUT_TOKENS) is checked in the test.
+  voucher: { inputTokens: 0, outputTokens: MAX_TOKENS, raisedByGuardScan: true },
+  passports: { inputTokens: 0, outputTokens: MAX_TOKENS, raisedByGuardScan: true },
+  agenda: { inputTokens: 0, outputTokens: MAX_TOKENS, raisedByGuardScan: true },
+  place_resolve: "google",
+  place_photo: "google",
+};

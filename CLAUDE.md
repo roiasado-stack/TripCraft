@@ -37,6 +37,11 @@ runs Vite on :5174 against it via `.env.localstack`. Test accounts belong there,
   exempt thing, and gets a case where the *limited* user creates it themselves. The private one-trip
   limit (029) exempted showcase copies, but any owner can switch "try it yourself" on, so a private
   user could copy their own trip without end (caught only in security review, #59).
+- Every paid AI call holds its **worst-case** cost in `agent_runs` *before* the caps are read
+  (input after every clamp/length limit + its full `max_tokens` of output). A new `generate` kind
+  goes into `PAID_CALL_WORST_CASE` (`generate/cost-hold.ts`); `src/lib/cost-hold-coverage.test.ts`
+  fails until it is there and its hold covers it. Holds below the real cost let one account outspend
+  the daily caps with parallel requests — security review found it one route at a time (#78).
 - Unit tests only for pure logic in `src/lib` (parsers, permissions, URL builders). No component tests,
   no mocking Supabase — RLS is tested against the real database instead.
 - Logic that reads flights or trip days (`supabase/functions/generate/bookings.ts`, the itinerary, the
