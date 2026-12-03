@@ -73,3 +73,33 @@ From eng-security's FAIL on phase 1 (pre-existing, but it defeats goal 1).
    success paths still log the real cost.
 3. A normal user's first scans of the day are not refused by the bigger hold (the hold is released to
    the real cost when the call finishes).
+
+## Phase 3 — bound every prompt, fail closed on holds (Roi approved 2026-12-03, in chat: "yes, same PR")
+From eng-security's second FAIL (pre-existing; same class: hold far below real cost, on `ask` and the
+non-scan `generate` kinds).
+
+- **Clamp request-supplied prompt text on the server** (pure helper in `_shared/`, unit-tested in `src/lib`):
+  `generate` suggestions/itinerary/checklist — `trip.destination`, `trip_type`, `budget_level` ≤ ~200 chars;
+  participants ≤ 30, name ≤ 120, preferences ≤ 10 × 50. A non-scan `generate` body over 64 KiB → 413.
+- **`ask`:** `message` > 4,000 chars → 400 `message_too_long` (Hebrew: "ההודעה ארוכה מדי — עד 4,000 תווים");
+  each replayed history turn truncated to 4,000 chars; `ASK_MAX_BODY_BYTES` 1 MiB → 128 KiB. Client: the
+  ask input gets `maxLength={4000}` and a counter near the limit (Hebrew, RTL, logical utilities).
+  Optionally size the ask hold as `MAX_TOOL_ITERATIONS × (estimated input × input price + 2000 × output price)`
+  — only if it doesn't refuse a normal user's ordinary chat day; say which you chose.
+- **Deadline from request start:** a per-request deadline (start + ~145 s); paid-call timeout =
+  `min(140 s, deadline − now)`; under ~60 s left → 503 before any paid call (the hold becomes $0). Fix the
+  comment that over-claimed.
+- **Fail closed on holds:** no hold row (insert failed / no service client) → 503, no paid call. A failed
+  raise in `guardScan` → $0 row, 503. `ownHold` passed to the caps = the value actually stored.
+- **Log cost before post-processing:** where a success path does work between reading `usage` and
+  `logRun` (voucher post-processing, itinerary inserts), log the real cost right after `usage` is read.
+- **DB tests:** append eng-security's cases to `supabase/tests/16_private_ai_pool.sql` (pending holds
+  count in every cap; users can't delete/shrink holds or erase refusal rows; demo pool counts a demo hold).
+- Accept + document (code comment): the refusal limiter is per account and fails open; it only spares the
+  free counter.
+
+### Acceptance criteria
+1. `npm run check` and `npm run test:db` green.
+2. Unit tests: oversized destination / participants / ask message are clamped or refused before any hold.
+3. Reviewer: every paid call has a hold row first, or doesn't happen; no path logs an un-held paid call.
+4. A normal chat message (a few hundred chars) and a normal suggestions call behave exactly as before.
