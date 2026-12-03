@@ -71,6 +71,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "מכסת ה-AI החודשית של החשבון נוצלה. פנו אלינו להגדלה — כל שאר הטיול עובד כרגיל.";
     case "not_deployed":
     case "llm_failed":
+    // The usage row couldn't be written, or too little time was left (#78): no AI call was made.
+    case "hold_failed":
+    case "deadline":
       return "ה-AI לא זמין כרגע. כל שאר הטיול עובד כרגיל — נסו שוב מאוחר יותר.";
     // Itinerary import length limit (#72), measured by Anthropic's token counter.
     case "too_long":
@@ -79,6 +82,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "לא הצלחנו לקרוא את הקובץ. שמרו אותו מחדש כ-PDF או העלו תמונה של העמודים.";
     case "length_check_failed":
       return "לא הצלחנו לבדוק את אורך הקובץ. נסו שוב בעוד רגע.";
+    // A question over ASK_MAX_MESSAGE_CHARS (#78).
+    case "message_too_long":
+      return "ההודעה ארוכה מדי — עד 4,000 תווים";
     // Over the function's request size cap (#78): 413.
     case "request_too_large":
       return "הקובץ או ההודעה גדולים מדי. קצרו אותם ונסו שוב.";
@@ -319,13 +325,21 @@ export type AskTurn = { role: "user" | "assistant"; content: string };
 /** Turns of the conversation the `ask` function replays (its MAX_HISTORY). */
 export const ASK_MAX_HISTORY = 12;
 
+/** The longest question the agent takes (the function refuses longer: message_too_long). */
+export const ASK_MAX_MESSAGE_CHARS = 4000;
+/** Each replayed turn is cut to this by the function, so nothing longer is worth sending. */
+export const ASK_MAX_TURN_CHARS = 4000;
+
 /**
  * The turns worth sending: the function only reads the last ASK_MAX_HISTORY
- * non-empty ones, and sending the whole chat would let a long conversation
- * outgrow the function's request size cap (#78).
+ * non-empty ones, each cut to ASK_MAX_TURN_CHARS, and sending more would let a
+ * long conversation outgrow the function's request size cap (#78).
  */
 export function recentHistory(history: AskTurn[]): AskTurn[] {
-  return history.filter((t) => t.content?.trim()).slice(-ASK_MAX_HISTORY);
+  return history
+    .filter((t) => t.content?.trim())
+    .slice(-ASK_MAX_HISTORY)
+    .map((t) => ({ role: t.role, content: t.content.slice(0, ASK_MAX_TURN_CHARS) }));
 }
 
 export type AskResult = {

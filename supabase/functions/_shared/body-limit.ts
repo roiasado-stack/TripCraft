@@ -26,11 +26,12 @@ export const GENERATE_MAX_BODY_BYTES = 28 * 1024 * 1024;
 
 /**
  * `ask`: a question plus the replayed conversation. The client sends at most
- * the last ASK_MAX_HISTORY turns (src/lib/ai.ts; the function uses no more),
- * each an answer of a few KB, so a normal body is under 100 KB. 1 MiB leaves
- * room for a very long pasted question.
+ * the last ASK_MAX_HISTORY turns, each cut to 4,000 characters, and a question
+ * of at most 4,000 (src/lib/ai.ts, _shared/prompt-limits.ts): 13 x 4,000
+ * Hebrew characters is ~104 KB as UTF-8. 128 KiB fits that and nothing much
+ * bigger (#78 phase 3; was 1 MiB).
  */
-export const ASK_MAX_BODY_BYTES = 1024 * 1024;
+export const ASK_MAX_BODY_BYTES = 128 * 1024;
 
 /**
  * `demo-request`: six short form fields, cut server-side to 724 characters in
@@ -39,7 +40,8 @@ export const ASK_MAX_BODY_BYTES = 1024 * 1024;
 export const DEMO_REQUEST_MAX_BODY_BYTES = 64 * 1024;
 
 export type CappedJson =
-  | { ok: true; value: unknown }
+  /** `bytes`: the body's size as read, for a cap that depends on what the body says (generate's kinds). */
+  | { ok: true; value: unknown; bytes: number }
   /** Over the cap (by header or by the bytes actually sent): answer 413. */
   | { ok: false; error: "request_too_large" }
   /** Within the cap but not JSON. */
@@ -94,7 +96,7 @@ export async function readJsonCapped(
   // Drop the chunks now: otherwise the body sits in memory twice while it is decoded and parsed.
   chunks.length = 0;
   try {
-    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) };
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)), bytes: total };
   } catch {
     return { ok: false, error: "bad_json" };
   }

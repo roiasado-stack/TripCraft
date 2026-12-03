@@ -58,10 +58,12 @@ export function scanHoldUsd(countedInputTokens: number | null, imageCount: numbe
 }
 
 /**
- * Paid model calls are cut off after this long; the error path then turns the hold into a $0
- * row, so a hung call can't keep its hold until UTC midnight. Just under the Edge Function's
- * 150 s wall clock (the limit PR #50 ran into), so it only cuts calls the platform would have
- * killed anyway - with no row written - and never a slow scan that would have finished.
+ * The longest a paid model call may run; the error path then turns the hold into a $0 row,
+ * so a hung call can't keep its hold until UTC midnight. This alone does not keep a call
+ * inside the Edge Function's 150 s wall clock (the limit PR #50 ran into): that clock starts
+ * with the request, and a scan spends some of it before the call (body, caps, token count).
+ * So the real timeout is min(this, the request's deadline - now) - see _shared/deadline.ts -
+ * and a call that would get under a minute is not started.
  */
 export const PAID_CALL_TIMEOUT_MS = 140_000;
 

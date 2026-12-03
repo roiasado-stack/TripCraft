@@ -38,6 +38,8 @@ import {
 } from "./cost-hold.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
+import { paidCallBudgetMs } from "../_shared/deadline.ts";
+import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
 
 const MODEL = "claude-sonnet-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
@@ -496,14 +498,21 @@ async function geocodeWithNominatim(query: string): Promise<{ lat: number; lng: 
   }
 }
 
+/** No time left before the request's deadline for a paid call (_shared/deadline.ts): 503, the hold is dropped. */
+class DeadlineError extends Error {}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // The paid calls' deadline counts from here (_shared/deadline.ts).
+  const requestStart = Date.now();
 
   // A usage row inserted before the caps are read, with an estimated cost
   // (cost-hold.ts), so requests running in parallel count against the caps
   // while in flight. logRun turns it into the real row (or a $0 error row);
-  // if neither happened, finally deletes it.
-  let reservation: { id: string; kind: string } | null = null;
+  // if neither happened, finally deletes it. `settled`: the real cost is
+  // already on the row (settleCost), so finally keeps it even if the work
+  // after the paid call throws.
+  let reservation: { id: string; kind: string; settled?: boolean } | null = null;
 
   try {
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
@@ -546,6 +555,25 @@ Deno.serve(async (req) => {
       });
     }
     const body = read.value as Body;
+    // Only the scans carry files; every other kind is a few KB (#78 phase 3).
+    if (!body || typeof body !== "object") {
+      return new Response(JSON.stringify({ error: "bad_json" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    if (read.bytes > generateBodyCap(body.kind, GENERATE_MAX_BODY_BYTES)) {
+      return new Response(JSON.stringify({ error: "request_too_large" }), {
+        status: 413,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    // Request-supplied prompt text is bounded here, before any hold is sized
+    // (_shared/prompt-limits.ts): the trip fields and participants feed
+    // buildPrompt, the query feeds the photo / geocode sub-calls.
+    body.trip = clampTrip(body.trip);
+    body.participants = clampParticipants(body.participants);
+    body.query = typeof body.query === "string" ? body.query.slice(0, PLACE_QUERY_MAX_CHARS) : undefined;
 
     const logRun = async (fields: {
       kind: string;
@@ -583,10 +611,64 @@ Deno.serve(async (req) => {
       }
     };
 
-    // Every paid model call goes through here: cut off after PAID_CALL_TIMEOUT_MS
-    // (#78). A timeout or network failure comes back as a non-OK response, so the
-    // caller's existing error path turns the hold into a $0 error row.
+    // The real cost goes on the hold as soon as `usage` is read (#78 phase 3),
+    // before any post-processing (parsing, photo lookups, inserts) that could
+    // throw: finally then keeps the row instead of deleting a paid call's only
+    // record. The closing logRun of the same kind still rewrites it with the
+    // diagnostics.
+    const settleCost = async (fields: { kind: string; inputTokens: number; outputTokens: number; costUsd: number; latencyMs: number }) => {
+      if (!reservation || reservation.kind !== fields.kind) return;
+      try {
+        const { error } = (await adminDb()
+          ?.from("agent_runs")
+          .update({
+            input_tokens: fields.inputTokens,
+            output_tokens: fields.outputTokens,
+            cost_usd: fields.costUsd,
+            latency_ms: fields.latencyMs,
+            status: "ok",
+          })
+          .eq("id", reservation.id)) ?? { error: "no_service_client" };
+        if (!error) reservation.settled = true;
+      } catch {
+        // The hold stays at its estimate, which is never below a call it allowed.
+      }
+    };
+
+    // A hold for a paid call, inserted before the caps are read. Returns the amount
+    // held, or null when no row could be written: the caller then makes no paid
+    // call (fail closed, #78 phase 3).
+    const takeHold = async (kind: string, costUsd: number, tripId: string | null): Promise<number | null> => {
+      const db = adminDb();
+      if (!db) return null;
+      try {
+        const { data, error } = await db
+          .from("agent_runs")
+          .insert({ trip_id: tripId, user_id: auth.user.id, kind, cost_usd: costUsd, status: "pending" })
+          .select("id")
+          .single();
+        if (error || !data) return null;
+        reservation = { id: (data as { id: string }).id, kind };
+        return costUsd;
+      } catch {
+        return null;
+      }
+    };
+
+    const holdFailedResponse = (extra: Record<string, unknown> = {}) =>
+      new Response(JSON.stringify({ error: "hold_failed", ...extra }), {
+        status: 503,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+
+    // Every paid model call goes through here: cut off at min(PAID_CALL_TIMEOUT_MS,
+    // the request's deadline) (#78). A timeout or network failure comes back as a
+    // non-OK response, so the caller's existing error path turns the hold into a
+    // $0 error row. Too little time left → DeadlineError, answered 503 below with
+    // the hold dropped, and no call made.
     const callModel = async (request: Record<string, unknown>): Promise<Response> => {
+      const budgetMs = paidCallBudgetMs(requestStart, Date.now(), PAID_CALL_TIMEOUT_MS);
+      if (budgetMs === null) throw new DeadlineError("deadline");
       try {
         return await fetch(ANTHROPIC_URL, {
           method: "POST",
@@ -596,7 +678,7 @@ Deno.serve(async (req) => {
             "anthropic-version": "2023-06-01",
           },
           body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, ...request }),
-          signal: AbortSignal.timeout(PAID_CALL_TIMEOUT_MS),
+          signal: AbortSignal.timeout(budgetMs),
         });
       } catch (err) {
         return new Response(`model_call_failed: ${String(err).slice(0, 200)}`, { status: 504 });
@@ -614,7 +696,10 @@ Deno.serve(async (req) => {
     // `refusal` added to its body.
     //  1. A user with more than MAX_LENGTH_REFUSALS length refusals in the last
     //     REFUSAL_WINDOW_MS gets 429 before the counter is called (the hold is
-    //     deleted in finally).
+    //     deleted in finally). Accepted limits (#78 phase 3): it is per account
+    //     (several accounts each get their own allowance) and it fails open (an
+    //     unreadable count lets the scan through). It only spares the counter,
+    //     which is free; a refused scan never reaches the paid call either way.
     //  2. Length limit: Anthropic counts the exact request - we never parse the
     //     PDF here. Only PDFs are counted. A refusal is logged at cost 0 (turning
     //     the hold into a zero row, so the thresholds can be tuned from agent_runs).
@@ -691,14 +776,37 @@ Deno.serve(async (req) => {
         countedTokens = verdict.tokens;
       }
 
+      // The raise must land, or the paid call would run under the small first hold
+      // (#78 phase 3): a failed update (or no hold at all) → a $0 row and 503.
       const raisedHold = scanHoldUsd(countedTokens, images.length);
+      let raised = false;
       if (reservation) {
-        await adminDb()
-          ?.from("agent_runs")
-          .update({ cost_usd: raisedHold })
-          .eq("id", reservation.id);
+        try {
+          const { data: raisedRows, error: raiseError } = (await adminDb()
+            ?.from("agent_runs")
+            .update({ cost_usd: raisedHold })
+            .eq("id", reservation.id)
+            .select("id")) ?? { data: null, error: "no_service_client" };
+          raised = !raiseError && Array.isArray(raisedRows) && raisedRows.length === 1;
+        } catch {
+          raised = false;
+        }
       }
-      const cap = await overDailyCap(supabase, isAnonymous, reservation ? raisedHold : 0);
+      if (!raised) {
+        await logRun({
+          kind: `generate_${kind}`,
+          tripId,
+          inputTokens: countedTokens ?? 0,
+          outputTokens: 0,
+          costUsd: 0,
+          latencyMs: 0,
+          status: "error",
+          errorMessage: `hold_raise_failed: tokens=${countedTokens ?? "?"} images=${images.length}`,
+        });
+        return holdFailedResponse(refusal);
+      }
+      // ownHold = what the row now holds, so the personal caps leave out exactly that.
+      const cap = await overDailyCap(supabase, isAnonymous, raisedHold);
       if (cap) {
         await logRun({
           kind: `generate_${kind}`,
@@ -737,13 +845,11 @@ Deno.serve(async (req) => {
       // Hold an estimate of this request's cost BEFORE reading the caps, so
       // requests running in parallel see each other's holds (#78). Over a cap:
       // 429, and finally deletes the hold. The scans raise it in guardScan.
-      const { data: held } = (await adminDb()
-        ?.from("agent_runs")
-        .insert({ trip_id: body.trip_id ?? null, user_id: auth.user.id, kind: `generate_${body.kind}`, cost_usd: initialHoldUsd(body.kind), status: "pending" })
-        .select("id")
-        .single()) ?? { data: null };
-      if (held) reservation = { id: (held as { id: string }).id, kind: `generate_${body.kind}` };
-      const cap = await overDailyCap(supabase, isAnonymous, held ? initialHoldUsd(body.kind) : 0);
+      // No hold row (no service client, insert failed) → 503 and no paid call:
+      // an un-held call would be invisible to every parallel request's caps.
+      const held = await takeHold(`generate_${body.kind}`, initialHoldUsd(body.kind), body.trip_id ?? null);
+      if (held === null) return holdFailedResponse();
+      const cap = await overDailyCap(supabase, isAnonymous, held);
       if (cap) return capResponse(cap);
     }
 
@@ -806,6 +912,7 @@ Deno.serve(async (req) => {
       const visionOutputTokens = Number(visionUsage.output_tokens ?? 0);
       const visionCostUsd =
         callCostUsd(visionInputTokens, visionOutputTokens);
+      await settleCost({ kind: "generate_passports", inputTokens: visionInputTokens, outputTokens: visionOutputTokens, costUsd: visionCostUsd, latencyMs });
 
       const visionText = extractText(visionPayload);
       const parsedVision = extractJson(visionText);
@@ -894,6 +1001,7 @@ ${AGENDA_RULES}`,
       const usage = payload?.usage ?? {};
       const inputTokens = Number(usage.input_tokens ?? 0);
       const outputTokens = Number(usage.output_tokens ?? 0);
+      await settleCost({ kind: "generate_agenda", inputTokens, outputTokens, costUsd: callCostUsd(inputTokens, outputTokens), latencyMs });
       const items = sanitizeAgenda(extractJson(extractText(payload))?.items);
       await logRun({
         kind: "generate_agenda",
@@ -1028,6 +1136,8 @@ ${AGENDA_RULES}`,
       const visionOutputTokens = Number(visionUsage.output_tokens ?? 0);
       const visionCostUsd =
         callCostUsd(visionInputTokens, visionOutputTokens);
+      // The real cost is on the row before the post-processing below runs (#78 phase 3).
+      await settleCost({ kind: "generate_voucher", inputTokens: visionInputTokens, outputTokens: visionOutputTokens, costUsd: visionCostUsd, latencyMs });
 
       const visionText = extractText(visionPayload);
       const parsedVision = extractJson(visionText);
@@ -1285,7 +1395,10 @@ ${AGENDA_RULES}`,
     // call, since unlike its caller this sub-call does cost money.
     const translateHebrewQuery = async (query: string, logKind: string): Promise<string> => {
       if (!/[֐-׿]/.test(query)) return query;
-      if (await overDailyCap(supabase, isAnonymous)) return query;
+      // Held like every other paid call (#78 phase 3); no hold → no call.
+      const held = await takeHold(logKind, initialHoldUsd("geocode"), body.trip_id ?? null);
+      if (held === null) return query;
+      if (await overDailyCap(supabase, isAnonymous, held)) return query;
       try {
         const start = Date.now();
         const tRes = await callModel({
@@ -1427,7 +1540,10 @@ ${AGENDA_RULES}`,
           headers: { ...cors, "Content-Type": "application/json" },
         });
       if (!query) return photoResponse(null);
-      if (await overDailyCap(supabase, isAnonymous)) return photoResponse(null, "unavailable");
+      // Held like every other paid call (#78 phase 3); no hold → no call.
+      const held = await takeHold("generate_photo_title", initialHoldUsd("photo"), body.trip_id ?? null);
+      if (held === null) return photoResponse(null, "unavailable");
+      if (await overDailyCap(supabase, isAnonymous, held)) return photoResponse(null, "unavailable");
       const isDestination = body.scope === "destination";
       try {
         const start = Date.now();
@@ -1577,6 +1693,9 @@ Never answer with the article of the surrounding city, region or country — e.g
     const inputTokens = Number(usage.input_tokens ?? 0);
     const outputTokens = Number(usage.output_tokens ?? 0);
     const costUsd = callCostUsd(inputTokens, outputTokens);
+    // The real cost is on the row before parsing, photo lookups and the inserts
+    // below, any of which may throw (#78 phase 3).
+    await settleCost({ kind: `generate_${body.kind}`, inputTokens, outputTokens, costUsd, latencyMs });
 
     const text = extractText(payload);
     const parsed = extractJson(text);
@@ -1818,11 +1937,20 @@ Never answer with the article of the surrounding city, region or country — e.g
       headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (e) {
+    // Too little time left for a paid call: none was made, finally drops the hold.
+    if (e instanceof DeadlineError) {
+      return new Response(JSON.stringify({ error: "deadline" }), {
+        status: 503,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "unknown" }), {
       status: 500,
       headers: { ...cors, "Content-Type": "application/json" },
     });
   } finally {
-    if (reservation) await adminDb()?.from("agent_runs").delete().eq("id", reservation.id);
+    // An unsettled hold had no paid call behind it (or one whose error path
+    // already rewrote it): drop it. A settled one carries a real cost: keep it.
+    if (reservation && !reservation.settled) await adminDb()?.from("agent_runs").delete().eq("id", reservation.id);
   }
 });

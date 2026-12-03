@@ -43,13 +43,13 @@ describe("declaredTooLarge", () => {
 describe("readJsonCapped", () => {
   it("parses a body within the cap", async () => {
     const { req } = fakeRequest([bytes('{"kind":'), bytes('"voucher"}')]);
-    expect(await readJsonCapped(req, 1000)).toEqual({ ok: true, value: { kind: "voucher" } });
+    expect(await readJsonCapped(req, 1000)).toEqual({ ok: true, value: { kind: "voucher" }, bytes: 18 });
   });
 
   it("parses Hebrew split across chunks mid-character", async () => {
     const all = bytes('{"name":"רועי"}');
     const { req } = fakeRequest([all.slice(0, 10), all.slice(10)]);
-    expect(await readJsonCapped(req, 1000)).toEqual({ ok: true, value: { name: "רועי" } });
+    expect(await readJsonCapped(req, 1000)).toEqual({ ok: true, value: { name: "רועי" }, bytes: all.byteLength });
   });
 
   it("refuses an oversized Content-Length without reading the body", async () => {
