@@ -116,8 +116,9 @@ async function reserveGoogleCall(userId: string, tripId: string): Promise<boolea
  * has hit: "month" for an agent's own monthly budget, "day" for every other
  * (and every unreadable) case, null when the call may go ahead. Truthy = stop.
  */
+/** `ownHold`: this request's own pending hold, left out of the personal caps (ai-caps.ts). */
 // deno-lint-ignore no-explicit-any
-async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" | "month" | null> {
+async function overDailyCap(supabase: any, isAnonymous: boolean, ownHold = 0): Promise<"day" | "month" | null> {
   const [mine, app, demo, privatePool, agent] = await Promise.all([
     supabase.rpc("my_agent_daily_cost_usd"),
     supabase.rpc("app_agent_daily_cost_usd"),
@@ -127,7 +128,7 @@ async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" 
     // An active travel agent (migration 022): their own day and month caps, or NULL.
     isAnonymous ? Promise.resolve({ data: null, error: null }) : supabase.rpc("my_agent_limits"),
   ]);
-  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent });
+  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent, ownHold });
 }
 
 // Service-role client for agent_runs writes, which users can't do themselves (018).
@@ -672,7 +673,7 @@ Deno.serve(async (req) => {
       .select("id")
       .single()) ?? { data: null };
     if (held) reservation = (held as { id: string }).id;
-    const cap = await overDailyCap(supabase, isAnonymous);
+    const cap = await overDailyCap(supabase, isAnonymous, held ? 0.02 : 0);
     if (cap) {
       return json({ error: cap === "month" ? "monthly_cap_reached" : "daily_cap_reached" }, 429);
     }

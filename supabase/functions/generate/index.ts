@@ -62,8 +62,9 @@ const PLACE_PHOTOS_PER_USER_PER_DAY = 30;
  * has hit: "month" for an agent's own monthly budget, "day" for every other
  * (and every unreadable) case, null when the call may go ahead. Truthy = stop.
  */
+/** `ownHold`: this request's own pending hold, left out of the personal caps (ai-caps.ts). */
 // deno-lint-ignore no-explicit-any
-async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" | "month" | null> {
+async function overDailyCap(supabase: any, isAnonymous: boolean, ownHold = 0): Promise<"day" | "month" | null> {
   const [mine, app, demo, privatePool, agent] = await Promise.all([
     supabase.rpc("my_agent_daily_cost_usd"),
     supabase.rpc("app_agent_daily_cost_usd"),
@@ -73,7 +74,7 @@ async function overDailyCap(supabase: any, isAnonymous: boolean): Promise<"day" 
     // An active travel agent (migration 022): their own day and month caps, or NULL.
     isAnonymous ? Promise.resolve({ data: null, error: null }) : supabase.rpc("my_agent_limits"),
   ]);
-  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent });
+  return capVerdict({ isAnonymous, mine, app, demo, privatePool, agent, ownHold });
 }
 
 const cors = {
@@ -690,13 +691,14 @@ Deno.serve(async (req) => {
         countedTokens = verdict.tokens;
       }
 
+      const raisedHold = scanHoldUsd(countedTokens, images.length);
       if (reservation) {
         await adminDb()
           ?.from("agent_runs")
-          .update({ cost_usd: scanHoldUsd(countedTokens, images.length) })
+          .update({ cost_usd: raisedHold })
           .eq("id", reservation.id);
       }
-      const cap = await overDailyCap(supabase, isAnonymous);
+      const cap = await overDailyCap(supabase, isAnonymous, reservation ? raisedHold : 0);
       if (cap) {
         await logRun({
           kind: `generate_${kind}`,
@@ -741,7 +743,7 @@ Deno.serve(async (req) => {
         .select("id")
         .single()) ?? { data: null };
       if (held) reservation = { id: (held as { id: string }).id, kind: `generate_${body.kind}` };
-      const cap = await overDailyCap(supabase, isAnonymous);
+      const cap = await overDailyCap(supabase, isAnonymous, held ? initialHoldUsd(body.kind) : 0);
       if (cap) return capResponse(cap);
     }
 
