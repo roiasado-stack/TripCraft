@@ -22,6 +22,7 @@ import {
   tripDays,
 } from "./bookings.ts";
 import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
+import { AGENDA_COUNT_TIMEOUT_MS, agendaLengthVerdict, needsLengthCheck } from "./agenda-length.ts";
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
@@ -739,6 +740,48 @@ Deno.serve(async (req) => {
 
 ${AGENDA_RULES}`,
       });
+
+      // Length limit (#72): Anthropic counts the exact request - we never parse
+      // the PDF here. Refusals are logged at cost 0 (turning the hold into a
+      // zero row, so the threshold can be tuned from agent_runs).
+      if (needsLengthCheck(images)) {
+        const countStart = Date.now();
+        let countStatus: number | null = null;
+        let countBody: unknown = null;
+        try {
+          const countRes = await fetch(`${ANTHROPIC_URL}/count_tokens`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+            },
+            body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }] }),
+            signal: AbortSignal.timeout(AGENDA_COUNT_TIMEOUT_MS),
+          });
+          countStatus = countRes.status;
+          countBody = countRes.ok ? await countRes.json() : await countRes.text();
+        } catch (err) {
+          countBody = String(err);
+        }
+        const verdict = agendaLengthVerdict(countStatus, countBody);
+        if (!verdict.ok) {
+          await logRun({
+            kind: "generate_agenda",
+            tripId: body.trip_id ?? null,
+            inputTokens: verdict.tokens ?? 0,
+            outputTokens: 0,
+            costUsd: 0,
+            latencyMs: Date.now() - countStart,
+            status: "error",
+            errorMessage: `${verdict.error}: status=${countStatus} tokens=${verdict.tokens ?? "?"}${typeof countBody === "string" ? ` ${countBody}` : ""}`,
+          });
+          return new Response(JSON.stringify({ error: verdict.error, ok: false, items: [] }), {
+            status: verdict.error === "length_check_failed" ? 503 : 400,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
+      }
 
       const runStart = Date.now();
       const agendaRes = await fetch(ANTHROPIC_URL, {

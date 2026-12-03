@@ -70,6 +70,13 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
     case "not_deployed":
     case "llm_failed":
       return "ה-AI לא זמין כרגע. כל שאר הטיול עובד כרגיל — נסו שוב מאוחר יותר.";
+    // Itinerary import length limit (#72), measured by Anthropic's token counter.
+    case "too_long":
+      return "הקובץ ארוך מדי (בערך יותר מ-20 עמודים). פצלו אותו לשני קבצים והעלו כל אחד בנפרד.";
+    case "file_unreadable":
+      return "לא הצלחנו לקרוא את הקובץ. שמרו אותו מחדש כ-PDF או העלו תמונה של העמודים.";
+    case "length_check_failed":
+      return "לא הצלחנו לבדוק את אורך הקובץ. נסו שוב בעוד רגע.";
     case "demo_not_allowed":
       return "האפשרות הזו לא זמינה במצב הדגמה. הירשמו כדי להשתמש בה.";
     case "forbidden":
