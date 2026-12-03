@@ -31,9 +31,22 @@ export function callCostUsd(inputTokens: number, outputTokens: number): number {
  */
 export function initialHoldUsd(kind: string): number {
   if (kind === "agenda") return 0.1;
-  if (kind === "suggestions" || kind === "itinerary") return 0.06;
+  // Not counted by guardScan, so the first hold is the whole worst case: the clamped prompt
+  // (prompt-limits.ts) plus up to 150 existing itinerary rows stays under ~20k input tokens,
+  // plus a full MAX_TOKENS of output - about $0.20. Real calls settle to their actual cost,
+  // and the caller's own hold is left out of their personal cap (ai-caps.ts), so this only
+  // bounds parallel bursts.
+  if (kind === "suggestions" || kind === "itinerary" || kind === "checklist") {
+    return callCostUsd(NON_SCAN_MAX_INPUT_TOKENS, MAX_TOKENS);
+  }
   return 0.03;
 }
+
+/** Upper bound of a suggestions / itinerary / checklist prompt after clamping (#78 phase 3). */
+export const NON_SCAN_MAX_INPUT_TOKENS = 20_000;
+
+/** The photo-title and geocode-translate calls answer in a few words. */
+export const SHORT_ANSWER_MAX_TOKENS = 100;
 
 /**
  * An uncounted photo (scans count only PDFs): Anthropic scales any image down to about

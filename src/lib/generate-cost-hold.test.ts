@@ -27,13 +27,13 @@ describe("callCostUsd", () => {
 });
 
 describe("initialHoldUsd", () => {
-  it("keeps the first holds as before", () => {
+  it("holds the worst case for the uncounted kinds; scans start low and are raised by guardScan", () => {
     expect(initialHoldUsd("agenda")).toBe(0.1);
-    expect(initialHoldUsd("suggestions")).toBe(0.06);
-    expect(initialHoldUsd("itinerary")).toBe(0.06);
+    expect(initialHoldUsd("suggestions")).toBeCloseTo(0.2, 5);
+    expect(initialHoldUsd("itinerary")).toBeCloseTo(0.2, 5);
+    expect(initialHoldUsd("checklist")).toBeCloseTo(0.2, 5);
     expect(initialHoldUsd("voucher")).toBe(0.03);
     expect(initialHoldUsd("passports")).toBe(0.03);
-    expect(initialHoldUsd("checklist")).toBe(0.03);
   });
 });
 
