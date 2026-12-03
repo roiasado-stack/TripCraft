@@ -103,3 +103,9 @@ non-scan `generate` kinds).
 2. Unit tests: oversized destination / participants / ask message are clamped or refused before any hold.
 3. Reviewer: every paid call has a hold row first, or doesn't happen; no path logs an un-held paid call.
 4. A normal chat message (a few hundred chars) and a normal suggestions call behave exactly as before.
+
+### Accepted exception (reviewer, round 3)
+`ask`'s `kosherLookup` destination translate (haiku, `max_tokens` 40, 8 s timeout, only for a Hebrew
+destination, cached) runs without a hold row. Worst case well under $0.001 per call; documented here
+rather than held. Short photo-title / geocode calls: `max_tokens` 1,500 (thinking needs room), hold
+≈ $0.017; the "מובילים" photo fan-out runs two at a time so a demo visitor isn't refused by their own burst.

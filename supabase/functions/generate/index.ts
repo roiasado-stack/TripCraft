@@ -1403,7 +1403,7 @@ ${AGENDA_RULES}`,
       try {
         const start = Date.now();
         const tRes = await callModel({
-          // A few words back: bound the output so the call can't cost more than its $0.03 hold (#78).
+          // A few words back: bound the output so the call can't cost more than its hold (#78).
           max_tokens: SHORT_ANSWER_MAX_TOKENS,
           output_config: EXTRACTION_OUTPUT_CONFIG,
           messages: [{
@@ -1551,7 +1551,7 @@ ${AGENDA_RULES}`,
       try {
         const start = Date.now();
         const tRes = await callModel({
-          // A few words back: bound the output so the call can't cost more than its $0.03 hold (#78).
+          // A few words back: bound the output so the call can't cost more than its hold (#78).
           max_tokens: SHORT_ANSWER_MAX_TOKENS,
           output_config: EXTRACTION_OUTPUT_CONFIG,
           messages: [{

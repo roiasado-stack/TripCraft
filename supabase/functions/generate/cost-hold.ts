@@ -39,14 +39,24 @@ export function initialHoldUsd(kind: string): number {
   if (kind === "suggestions" || kind === "itinerary" || kind === "checklist") {
     return callCostUsd(NON_SCAN_MAX_INPUT_TOKENS, MAX_TOKENS);
   }
+  // Photo title / geocode translate: a short prompt (~1k tokens) and SHORT_ANSWER_MAX_TOKENS of
+  // output, so the hold covers the worst case (~$0.017) without crowding a demo visitor's $0.10.
+  if (kind === "photo" || kind === "geocode") return callCostUsd(SHORT_PROMPT_MAX_INPUT_TOKENS, SHORT_ANSWER_MAX_TOKENS);
   return 0.03;
 }
+
+/** The photo-title / geocode-translate prompt, with the query clamped to 300 characters. */
+export const SHORT_PROMPT_MAX_INPUT_TOKENS = 1_000;
 
 /** Upper bound of a suggestions / itinerary / checklist prompt after clamping (#78 phase 3). */
 export const NON_SCAN_MAX_INPUT_TOKENS = 20_000;
 
-/** The photo-title and geocode-translate calls answer in a few words. */
-export const SHORT_ANSWER_MAX_TOKENS = 100;
+/**
+ * The photo-title and geocode-translate calls answer in a few words, but the model may think
+ * first and thinking counts against max_tokens (tight caps truncated real runs, see MAX_TOKENS),
+ * so leave it room: 1,500 tokens still costs at most ~$0.015.
+ */
+export const SHORT_ANSWER_MAX_TOKENS = 1_500;
 
 /**
  * An uncounted photo (scans count only PDFs): Anthropic scales any image down to about
