@@ -7,7 +7,7 @@ import { TripHeader } from "@/components/TripHeader";
 import { Button, EmptyState, GroupedList, Modal, SheetRow, Spinner, Textarea } from "@/components/ui";
 import { can } from "@/lib/permissions";
 import { useToast } from "@/hooks/use-toast";
-import { aiErrorMessage, askAgent, confirmAgentAction, type AskTurn } from "@/lib/ai";
+import { ASK_MAX_MESSAGE_CHARS, aiErrorMessage, askAgent, confirmAgentAction, type AskTurn } from "@/lib/ai";
 import { MapLink } from "@/components/MapLink";
 import { formatDayHeb, suggestionKindLabel } from "@/lib/trip-options";
 import { resolveMapUrl } from "@/lib/maps";
@@ -417,6 +417,7 @@ export default function AskTab() {
               }
             }}
             rows={1}
+            maxLength={ASK_MAX_MESSAGE_CHARS}
             placeholder="שאל על הטיול…"
             aria-label="שאלה לסוכן"
             className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl py-2.5"
@@ -431,6 +432,18 @@ export default function AskTab() {
             {thinking ? <Spinner className="size-5" /> : <ArrowUp className="size-5" />}
           </button>
         </div>
+        {/* Near the limit only: the function refuses a longer question (#78). */}
+        {draft.length >= ASK_MAX_MESSAGE_CHARS - 400 && (
+          <p
+            aria-live="polite"
+            className={cn(
+              "mt-1 ps-4 text-xs",
+              draft.length >= ASK_MAX_MESSAGE_CHARS ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {draft.length.toLocaleString("he-IL")} / {ASK_MAX_MESSAGE_CHARS.toLocaleString("he-IL")} תווים
+          </p>
+        )}
       </div>
 
       <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="השיחה עם הסוכן">

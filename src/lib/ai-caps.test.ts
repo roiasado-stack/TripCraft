@@ -77,3 +77,29 @@ describe("capVerdict: the caps that were already there", () => {
     expect(capVerdict(privateUser({ mine: ok("1.99"), privatePool: ok("4.99") }))).toBeNull();
   });
 });
+
+describe("capVerdict: the caller's own hold (#78)", () => {
+  it("a demo visitor whose first call cost $0.045 can still start a second $0.06 call", () => {
+    // mine = 0.045 spent + this call's 0.06 hold
+    expect(capVerdict(demo({ mine: ok(0.105), ownHold: 0.06 }))).toBeNull();
+    // without leaving the own hold out, the same reading would stop them
+    expect(capVerdict(demo({ mine: ok(0.105) }))).toBe("day");
+  });
+  it("other requests' holds still count against the personal caps (parallel bursts)", () => {
+    // spent 1.9 + another request's 0.34 hold + this call's 0.34 hold
+    expect(capVerdict(privateUser({ mine: ok(2.58), ownHold: 0.34 }))).toBe("day");
+  });
+  it("the shared pools count every hold, the caller's own included", () => {
+    expect(capVerdict(privateUser({ privatePool: ok(PRIVATE_APP_DAILY_CAP_USD), ownHold: 0.34 }))).toBe("day");
+    expect(capVerdict(privateUser({ app: ok(APP_DAILY_CAP_USD), ownHold: 0.34 }))).toBe("day");
+  });
+  it("an agent's own day and month leave the own hold out too", () => {
+    expect(capVerdict(agent({ mine: ok(3.1), ownHold: 0.34 }))).toBeNull();
+    expect(capVerdict(agent({ agent: ok({ ...AGENT, month_cost_usd: 15.1 }), ownHold: 0.34 }))).toBeNull();
+    expect(capVerdict(agent({ agent: ok({ ...AGENT, month_cost_usd: 15.4 }), ownHold: 0.34 }))).toBe("month");
+  });
+  it("a missing or bad hold value changes nothing", () => {
+    expect(capVerdict(demo({ mine: ok(DEMO_DAILY_CAP_USD), ownHold: Number.NaN }))).toBe("day");
+    expect(capVerdict(demo({ mine: ok(DEMO_DAILY_CAP_USD), ownHold: -1 }))).toBe("day");
+  });
+});

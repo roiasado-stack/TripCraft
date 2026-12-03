@@ -33,6 +33,13 @@ export type CapReadings = {
   privatePool: RpcResult<number | string>;
   /** Signed-up callers only; null data for anonymous ones. */
   agent: RpcResult<AgentBudget>;
+  /**
+   * This call's own pending hold (#78), already inside `mine`, the pools and an agent's month.
+   * The caller's personal caps leave it out, so they still ask "has this person already spent
+   * the day?" as before the hold moved ahead of the check. Other requests' holds stay counted
+   * (that is what closes the parallel-burst race), and the shared pools count every hold.
+   */
+  ownHold?: number;
 };
 
 /** A spend as a number; anything unreadable counts as over every cap. */
@@ -49,7 +56,8 @@ export function capVerdict(r: CapReadings): "day" | "month" | null {
   if (r.app.error || spend(r.app.data) >= APP_DAILY_CAP_USD) return "day";
   // An unreadable personal spend counts as reached, for every kind of caller.
   if (r.mine.error) return "day";
-  const mine = spend(r.mine.data);
+  const hold = Math.max(0, Number(r.ownHold ?? 0) || 0);
+  const mine = spend(r.mine.data) - hold;
 
   if (r.isAnonymous) {
     if (r.demo.error || r.privatePool.error) return "day";
@@ -64,7 +72,7 @@ export function capVerdict(r: CapReadings): "day" | "month" | null {
   if (r.agent.error) return "day";
   if (r.agent.data) {
     // The month goes first: it won't clear tomorrow, and the message has to say so.
-    if (!(Number(r.agent.data.ai_monthly_usd) > Number(r.agent.data.month_cost_usd))) return "month";
+    if (!(Number(r.agent.data.ai_monthly_usd) > Number(r.agent.data.month_cost_usd) - hold)) return "month";
     return !(Number(r.agent.data.ai_daily_usd) > mine) ? "day" : null;
   }
 
