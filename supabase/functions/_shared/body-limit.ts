@@ -15,13 +15,14 @@
  * `generate`: the scans send files as base64 (4/3 of the file), up to 8 in one
  * voucher/passport request. Anthropic refuses any request over 32 MB, so
  * 8 x 20 MiB (MAX_DOC_BYTES, src/lib/documents.ts) could never go through
- * anyway. 24 MiB (#78 phase 2) keeps the worker's memory down - the body is
- * held as bytes, then as text, then parsed - and still takes ~17.9 MiB of
- * files in one scan, far above any real voucher, passport photo or programme.
- * A bigger file gets 413, shown as "file too long, split it". Everything else
- * `generate` gets (trip fields, a query, a place id) is a few KB.
+ * anyway. 28 MiB keeps one document at the app's own 20 MiB upload limit
+ * (~26.7 MiB as base64) scannable, stays under Anthropic's 32 MB, and keeps
+ * the worker's memory peak lower than 32 MiB would (the body is held as bytes,
+ * then as text, then parsed). A bigger body gets 413, shown as "file too long,
+ * split it". Everything else `generate` gets (trip fields, a query, a place id)
+ * is a few KB.
  */
-export const GENERATE_MAX_BODY_BYTES = 24 * 1024 * 1024;
+export const GENERATE_MAX_BODY_BYTES = 28 * 1024 * 1024;
 
 /**
  * `ask`: a question plus the replayed conversation. The client sends at most

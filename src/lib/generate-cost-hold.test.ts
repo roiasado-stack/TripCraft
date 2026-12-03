@@ -122,7 +122,8 @@ describe("length refusal window (#78 phase 2)", () => {
 });
 
 describe("paid call timeout", () => {
-  it("is about two minutes", () => {
-    expect(PAID_CALL_TIMEOUT_MS).toBe(120_000);
+  it("stays under the Edge Function's 150 s wall clock, so it never cuts a call that would have finished", () => {
+    expect(PAID_CALL_TIMEOUT_MS).toBeLessThan(150_000);
+    expect(PAID_CALL_TIMEOUT_MS).toBeGreaterThanOrEqual(120_000);
   });
 });

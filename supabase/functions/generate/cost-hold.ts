@@ -59,9 +59,11 @@ export function scanHoldUsd(countedInputTokens: number | null, imageCount: numbe
 
 /**
  * Paid model calls are cut off after this long; the error path then turns the hold into a $0
- * row, so a hung call can't keep its hold until UTC midnight.
+ * row, so a hung call can't keep its hold until UTC midnight. Just under the Edge Function's
+ * 150 s wall clock (the limit PR #50 ran into), so it only cuts calls the platform would have
+ * killed anyway - with no row written - and never a slow scan that would have finished.
  */
-export const PAID_CALL_TIMEOUT_MS = 120_000;
+export const PAID_CALL_TIMEOUT_MS = 140_000;
 
 /** Length refusals a user may collect in REFUSAL_WINDOW_MS before the scans answer 429. */
 export const MAX_LENGTH_REFUSALS = 5;
