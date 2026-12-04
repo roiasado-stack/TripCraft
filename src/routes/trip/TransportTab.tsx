@@ -514,7 +514,7 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
                     )}
                   </div>
                 )}
-                {f.notes && <p className="type-footnote mt-1 text-muted-foreground [overflow-wrap:anywhere]">{f.notes}</p>}
+                {f.notes && <p dir="auto" className="type-footnote mt-1 text-muted-foreground [overflow-wrap:anywhere]">{f.notes}</p>}
               </div>
             );
           })
@@ -551,7 +551,7 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
                       אסמכתה <bdi className="font-semibold tracking-wide text-foreground">{st.booking_ref}</bdi>
                     </div>
                   )}
-                  {st.notes && <p className="type-footnote mt-0.5 text-muted-foreground [overflow-wrap:anywhere]">{st.notes}</p>}
+                  {st.notes && <p dir="auto" className="type-footnote mt-0.5 text-muted-foreground [overflow-wrap:anywhere]">{st.notes}</p>}
                 </div>
                 <button
                   type="button"
@@ -612,7 +612,7 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
                       אסמכתה <bdi className="font-semibold tracking-wide text-foreground">{t.booking_ref}</bdi>
                     </div>
                   )}
-                  {t.notes && <p className="type-footnote mt-0.5 text-muted-foreground [overflow-wrap:anywhere]">{t.notes}</p>}
+                  {t.notes && <p dir="auto" className="type-footnote mt-0.5 text-muted-foreground [overflow-wrap:anywhere]">{t.notes}</p>}
                 </div>
                 <button
                   type="button"
