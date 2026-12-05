@@ -43,6 +43,7 @@ import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.t
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
 import { MODEL_CALL_THREW_HEADER, failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
+import { SEASON_RULE, tripMonthsHe } from "./season.ts";
 
 const MODEL = "claude-sonnet-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
@@ -225,11 +226,13 @@ function buildPrompt(
   const days = clipToWindow(allDays, trip.start_date, window);
   const tuneLine = tune && TUNE_HE[tune] ? `\nכיוונון מיוחד: ${TUNE_HE[tune]}` : "";
   const party = partyLine(participants, trip.trip_type);
+  const months = tripMonthsHe(trip.start_date, trip.end_date);
 
   const context = `יעד: ${trip.destination}
 סוג טיול: ${trip.trip_type}
 תקציב: ${trip.budget_level ?? "לא צוין"}
-תאריכים: ${trip.start_date ?? "?"} עד ${trip.end_date ?? "?"}${allDays.length ? ` (${allDays.length} ימים)` : ""}
+תאריכים: ${trip.start_date ?? "?"} עד ${trip.end_date ?? "?"}${allDays.length ? ` (${allDays.length} ימים)` : ""}${months ? `
+חודש הטיול: ${months}` : ""}
 משתתפים:
 ${describeParticipants(participants)}${party ? `\n${party}` : ""}${tuneLine}`;
 
@@ -252,6 +255,7 @@ ${saved.map((r) => r.title).join("; ")}
 דרישות:
 - 8 אטרקציות, 6 מסעדות, 4 טיפים מקומיים.
 - התאם לגילאים ולהעדפות שצוינו. אם יש ילדים קטנים — הוסף אפשרויות מתאימות.
+- ${SEASON_RULE}
 - אם צוין כשרות/צמחונות — התייחס לכך במסעדות. לעולם אל תכתוב שמסעדה "כשרה" ואל תוסיף תג "כשר" — אין לך מקור מאומת לכשרות. אפשר לכתוב "כדאי לבדוק כשרות ותעודת השגחה במקום".
 - מקומות אמיתיים וידועים ב${trip.destination}. כל הטקסט בעברית.${savedLines}
 - ${WIKIPEDIA_TITLE_RULE}
@@ -302,6 +306,7 @@ ${scope}
 דרישות:
 - ${allPlanned ? "כל פריט בשעה הגיונית ביחס לפריטים הקיימים באותו יום." : "3-5 פריטים לכל יום שאתה מתכנן, בסדר הגיוני לפי שעות (בוקר/צהריים/ערב). אסור להשאיר יום שאתה מתכנן בלי פריטים — גם ימי טיסות ומעבר: נסיעה לשדה סביב הטיסות, הגעה וצ'ק-אין, ופעילות ערב ביעד אם הזמן מאפשר."}
 - התאם לקצב המשתתפים (ילדים/מבוגרים) ולהעדפות.
+- ${SEASON_RULE}
 - day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}
 - ${WIKIPEDIA_TITLE_RULE}
 - lat/lng: קואורדינטות עשרוניות משוערות אך אמיתיות של המקום הספציפי, לפי הידע שלך (הערכה טובה מספיקה לסמן על מפה, לא נדרשת דיוק סקר-קרקע). לפריטים כלליים ללא מקום מסוים (כמו "זמן חופשי") — השמט lat/lng.
