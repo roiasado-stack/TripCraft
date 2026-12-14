@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { Button, Field, GroupedList, Input, ListRow, Modal, Switch } from "@/components/ui";
 import { DOCS_BUCKET } from "@/lib/documents";
+import { deleteOwnedTripFiles } from "@/lib/delete-trip";
 import { AGENCY_LOGO_BUCKET } from "@/lib/agency-brand";
 import { AgencyLogoField } from "@/components/AgencyLogoField";
 import { NotificationSettings } from "@/components/NotificationSettings";
@@ -62,6 +63,8 @@ export default function SettingsPage() {
     if (!user) return;
     setDeleting(true);
     try {
+      // Members' files on the trips this account owns sit in their folders, not ours.
+      await deleteOwnedTripFiles();
       const bucket = supabase.storage.from(DOCS_BUCKET);
       const paths: string[] = [];
       const { data: top, error: listErr } = await bucket.list(user.id, { limit: 1000 });

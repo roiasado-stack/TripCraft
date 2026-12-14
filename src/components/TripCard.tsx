@@ -6,7 +6,7 @@ import { ROLE_LABELS } from "@/lib/permissions";
 import { Button, Modal } from "@/components/ui";
 import { countdownLabel, dateRangeHeb, daysFrom, tripPhase } from "@/lib/trip-dates";
 import { Flag } from "@/components/Flag";
-import { supabase } from "@/lib/supabase";
+import { deleteTripWithFiles } from "@/lib/delete-trip";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -41,11 +41,14 @@ export function TripCard({
 
   const remove = async () => {
     setDeleting(true);
-    const { error } = await supabase.from("trips").delete().eq("id", trip.id);
-    setDeleting(false);
-    if (error) {
+    try {
+      await deleteTripWithFiles(trip.id);
+    } catch (e) {
+      console.error(e);
       toast.error("מחיקת הטיול נכשלה. נסה שוב.");
       return;
+    } finally {
+      setDeleting(false);
     }
     setConfirmOpen(false);
     toast.success("הטיול נמחק");
