@@ -139,6 +139,12 @@ supabase functions deploy generate
 supabase functions deploy ask
 ```
 
+`delete-trip` מוחקת טיול יחד עם הקבצים שהועלו אליו. **פורסים אותה לפני האתר**: בלעדיה מחיקת טיול ומחיקת חשבון נכשלות.
+
+```bash
+supabase functions deploy delete-trip
+```
+
 הפונקציה נמצאת ב-[`supabase/functions/generate/index.ts`](supabase/functions/generate/index.ts). היא בודקת את התפקיד של המשתמש בטיול לפני שהיא מייצרת משהו (מסלול: בעלים ועורך; מומלצים וצ'קליסט: גם משתתף; צופה לא מוציא תקציב AI), ומייצרת:
 - **מומלצים** — 8 אטרקציות, 6 מסעדות, 4 טיפים, מותאמים לגילאים ולהעדפות.
 - **מסלול** — 3–5 פריטים לכל יום, לפי סדר הגיוני.

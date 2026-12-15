@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarDays, ChevronRight, ExternalLink, Trash2, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { deleteTripWithFiles } from "@/lib/delete-trip";
 import type { ItineraryItem, TripClient } from "@/lib/types";
 import { Badge, Button, Card, Input, Modal, Spinner } from "@/components/ui";
 import { useToast } from "@/hooks/use-toast";
@@ -186,13 +187,14 @@ function DeleteTripButton({ tripId, title }: { tripId: string; title: string }) 
 
   const remove = async () => {
     setDeleting(true);
-    // .select() makes a delete RLS silently skipped show up as zero rows instead of a false success.
-    const { data, error } = await supabase.from("trips").delete().eq("id", tripId).select("id");
-    setDeleting(false);
-    if (error || !data?.length) {
-      if (error) console.error(error);
+    try {
+      await deleteTripWithFiles(tripId);
+    } catch (e) {
+      console.error(e);
       toast.error("מחיקת הטיול נכשלה. נסו שוב.");
       return;
+    } finally {
+      setDeleting(false);
     }
     setOpen(false);
     toast.success("הטיול נמחק");

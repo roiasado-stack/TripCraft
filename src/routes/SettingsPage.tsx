@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { Button, Field, GroupedList, Input, ListRow, Modal, Switch } from "@/components/ui";
 import { DOCS_BUCKET } from "@/lib/documents";
+import { deleteAccountAndTripFiles } from "@/lib/delete-trip";
 import { AGENCY_LOGO_BUCKET } from "@/lib/agency-brand";
 import { AgencyLogoField } from "@/components/AgencyLogoField";
 import { NotificationSettings } from "@/components/NotificationSettings";
@@ -55,9 +56,9 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false);
 
   // Right to erasure. Files go first: storage can't be cleared from SQL, and
-  // once delete_my_account() (migration 013) runs there's no session left to
-  // do it with. The RPC then deletes trips (cascading to everything under
-  // them), usage rows, roles, profile and the auth user.
+  // once delete_my_account() runs there's no session left to do it with. It
+  // deletes trips (cascading to everything under them), usage rows, roles,
+  // profile and the auth user.
   const deleteAccount = async () => {
     if (!user) return;
     setDeleting(true);
@@ -90,8 +91,9 @@ export default function SettingsPage() {
         const { error: rmErr } = await logos.remove(logoFiles.map((f) => `${user.id}/${f.name}`));
         if (rmErr) throw rmErr;
       }
-      const { error } = await supabase.rpc("delete_my_account");
-      if (error) throw error;
+      // Members' files on the trips this account owns sit in their folders, so the
+      // function removes those and then runs delete_my_account() (migration 013).
+      await deleteAccountAndTripFiles();
       await signOut();
       toast.success("החשבון וכל המידע נמחקו. להתראות 👋");
       navigate("/auth", { replace: true });
