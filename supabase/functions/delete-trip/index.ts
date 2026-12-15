@@ -10,8 +10,8 @@
  * Body:
  *   { tripId }          owner only: remove the trip's files, then the trip.
  *   { account: true }   remove the files of every trip the caller owns, then
- *                       delete_my_account() — in one call, so the files can't be
- *                       wiped on their own while the trips stay.
+ *                       delete_my_account() — in one call, so members' files
+ *                       aren't wiped on their own while the trips stay.
  *
  * Files go first: if removing them fails, the trip stays and can be retried.
  *
@@ -24,6 +24,7 @@ import {
   type DocFileRow,
   UUID_RE,
   chunks,
+  extraFolders,
   filesToRemove,
   rowPaths,
   tripFolders,
@@ -97,6 +98,8 @@ async function removeTripFiles(admin: SupabaseClient, ownerId: string, tripIds: 
     for (const f of tripFolders(ownerId, tripId, members.map((m) => m.user_id), rows)) folders.add(f);
     for (const p of rowPaths(rows)) referenced.add(p);
   });
+
+  for (const f of extraFolders(folders, referenced)) folders.add(f);
 
   const listed = (await inBatches([...folders], (folder) => listFiles(admin, folder))).flat();
   const paths = filesToRemove(listed, going, referenced);

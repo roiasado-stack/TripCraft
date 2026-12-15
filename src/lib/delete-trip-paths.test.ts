@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { chunks, filesToRemove, rowPaths, tripFolders } from "../../supabase/functions/delete-trip/paths";
+import {
+  MAX_EXTRA_FOLDERS,
+  chunks,
+  extraFolders,
+  filesToRemove,
+  rowPaths,
+  tripFolders,
+} from "../../supabase/functions/delete-trip/paths";
 
 const uid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const OWNER = uid(1);
@@ -56,10 +63,27 @@ describe("tripFolders", () => {
     expect(tripFolders(OWNER, TRIP, [MEMBER, OWNER], [])).toEqual([`${OWNER}/${TRIP}`, `${MEMBER}/${TRIP}`]);
   });
 
-  it("adds uploaders who are no longer members, and the folder a row points into", () => {
+  it("adds uploaders who are no longer members", () => {
     expect(
       tripFolders(OWNER, TRIP, [], [{ storage_path: `${MEMBER}/${OTHER}/moved.pdf`, uploaded_by: MEMBER }]),
-    ).toEqual([`${OWNER}/${TRIP}`, `${MEMBER}/${TRIP}`, `${MEMBER}/${OTHER}`]);
+    ).toEqual([`${OWNER}/${TRIP}`, `${MEMBER}/${TRIP}`]);
+  });
+});
+
+describe("extraFolders", () => {
+  it("follows a moved document, once, and skips folders already listed", () => {
+    expect(
+      extraFolders(new Set([`${MEMBER}/${TRIP}`]), [
+        `${MEMBER}/${TRIP}/a.pdf`,
+        `${MEMBER}/${OTHER}/moved.pdf`,
+        `${MEMBER}/${OTHER}/moved2.pdf`,
+      ]),
+    ).toEqual([`${MEMBER}/${OTHER}`]);
+  });
+
+  it("caps the folders a member can add with rows", () => {
+    const paths = Array.from({ length: 20_000 }, (_, i) => `${MEMBER}/${uid(100_000 + i)}/x`);
+    expect(extraFolders(new Set(), paths)).toHaveLength(MAX_EXTRA_FOLDERS);
   });
 });
 

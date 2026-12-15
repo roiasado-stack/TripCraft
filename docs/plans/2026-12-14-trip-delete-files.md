@@ -23,4 +23,8 @@ After review (2026-12-15):
   listed objects are removed. Folders swept: owner, every member, every uploader.
 - Criterion 5 stands for real Storage/DB failures. Past 20,000 rows or 10,000 files per folder the
   remainder is left behind and logged, so a member can't make a trip or account undeletable.
+- At most 50 folders per call are listed because a row points into them (moved documents).
+- Left as before: the browser clears the caller's own folder before the function runs, so a failed
+  account deletion can leave the account without those files; retrying finishes it.
+- Not swept: files nested by hand under a trip folder, and an upload racing the deletion.
 - Account deletion: the function removes the files and then calls `delete_my_account()` itself.
