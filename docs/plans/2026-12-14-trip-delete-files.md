@@ -17,3 +17,10 @@ Acceptance:
 5. A failed file removal keeps the trip.
 
 **Release:** `supabase functions deploy delete-trip` before the site.
+
+After review (2026-12-15):
+- `documents.storage_path` is user-written, so it is never sent to Storage or into a query URL; only
+  listed objects are removed. Folders swept: owner, every member, every uploader.
+- Criterion 5 stands for real Storage/DB failures. Past 20,000 rows or 10,000 files per folder the
+  remainder is left behind and logged, so a member can't make a trip or account undeletable.
+- Account deletion: the function removes the files and then calls `delete_my_account()` itself.

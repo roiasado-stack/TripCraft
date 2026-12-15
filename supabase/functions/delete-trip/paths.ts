@@ -1,12 +1,25 @@
 /**
  * Which trip-docs files may go when a trip is deleted. Pure, unit-tested from
  * src/lib/delete-trip-paths.test.ts.
+ *
+ * `documents.storage_path` is written by users, so it is never sent to Storage
+ * or put in a query URL: it only picks which folders to list and which listed
+ * files count. What gets removed is always a name Storage itself returned.
  */
 
 export interface DocFileRow {
   storage_path: string | null;
   uploaded_by: string | null;
 }
+
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+export const UUID_RE = new RegExp(`^${UUID}$`, "i");
+/** `<uploader>/<trip>/<file>`, the only shape uploadTripDocument writes. */
+const FILE_RE = new RegExp(`^(${UUID})/(${UUID})/([^/]+)$`, "i");
+
+export const uploaderOf = (path: string) => path.split("/")[0];
+const tripOfFolder = (path: string) => path.split("/")[1];
+const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/"));
 
 /**
  * The files the trip's own rows point at. A row counts only when the path sits
@@ -16,19 +29,27 @@ export interface DocFileRow {
  */
 export function rowPaths(rows: DocFileRow[]): string[] {
   const paths = rows
-    .filter((r) => r.storage_path && r.uploaded_by && r.storage_path.split("/")[0] === r.uploaded_by)
+    .filter((r) => r.storage_path && r.uploaded_by && FILE_RE.exec(r.storage_path)?.[1] === r.uploaded_by)
     .map((r) => r.storage_path as string);
   return [...new Set(paths)];
 }
 
 /**
- * The folders to sweep for files with no row left (an upload whose insert
- * failed): the owner's folder for this trip, and that of everyone who has a
- * document on it.
+ * The folders to list for a trip: the owner's, every member's and uploader's
+ * folder for this trip (which catches uploads that never got a row), and the
+ * folders its rows point into.
  */
-export function tripFolders(ownerId: string, tripId: string, rows: DocFileRow[]): string[] {
-  const users = [ownerId, ...rows.map((r) => r.uploaded_by).filter((u): u is string => !!u)];
-  return [...new Set(users)].map((u) => `${u}/${tripId}`);
+export function tripFolders(ownerId: string, tripId: string, memberIds: string[], rows: DocFileRow[]): string[] {
+  const users = [ownerId, ...memberIds, ...rows.map((r) => r.uploaded_by ?? "")].filter((u) => UUID_RE.test(u));
+  return [...new Set([...users.map((u) => `${u}/${tripId}`), ...rowPaths(rows).map(folderOf)])];
+}
+
+/**
+ * Of the listed files: everything in a folder of a trip being deleted, plus
+ * elsewhere only what those trips' rows point at.
+ */
+export function filesToRemove(listed: string[], going: Set<string>, referenced: Set<string>): string[] {
+  return [...new Set(listed)].filter((p) => going.has(tripOfFolder(p)) || referenced.has(p));
 }
 
 export function chunks<T>(items: T[], size: number): T[][] {
