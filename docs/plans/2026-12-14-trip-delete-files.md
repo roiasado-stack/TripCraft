@@ -19,11 +19,10 @@ Acceptance:
 **Release:** `supabase functions deploy delete-trip` before the site.
 
 After review (2026-12-15):
-- `documents.storage_path` is user-written, so it is never sent to Storage or into a query URL; only
-  listed objects are removed. Folders swept: owner, every member, every uploader.
+- `documents.storage_path` is user-written and unbounded, so the function never reads it. Files are
+  found by folder, `<uploader>/<trip>/`, for the owner, every member and every uploader.
 - Criterion 5 stands for real Storage/DB failures. Past 20,000 rows or 10,000 files per folder the
   remainder is left behind and logged, so a member can't make a trip or account undeletable.
-- At most 50 folders per call are listed because a row points into them (moved documents).
 - Left as before: the browser clears the caller's own folder before the function runs, so a failed
   account deletion can leave the account without those files; retrying finishes it.
 - Not swept: files nested by hand under a trip folder, and an upload racing the deletion.
