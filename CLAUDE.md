@@ -122,6 +122,10 @@ there are the business team; they never touch code.
 - Rows a member creates carry their author (`created_by` / `uploaded_by` / `user_id`, defaulting to
   `auth.uid()`); strip that column when copying rows, or RLS rejects the insert.
 - Roles live in `user_roles`, never on `profiles`.
+- A function that uses the service role never reads free text a user writes (e.g.
+  `documents.storage_path`), unless the column has a length limit in the database. An unbounded value
+  let any participant make a trip and its owner's account undeletable, three different ways, before
+  `delete-trip` stopped reading it (caught only in security review, #137).
 - Documents go in the private `trip-docs` bucket, keyed `<auth.uid()>/…` — the storage policies
   depend on that first path segment.
 
