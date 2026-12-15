@@ -20,16 +20,7 @@
 
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { readJsonCapped } from "../_shared/body-limit.ts";
-import {
-  type DocFileRow,
-  UUID_RE,
-  chunks,
-  extraFolders,
-  filesToRemove,
-  rowPaths,
-  tripFolders,
-  uploaderOf,
-} from "./paths.ts";
+import { UUID_RE, chunks, tripFolders } from "./paths.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +32,7 @@ const BUCKET = "trip-docs";
 const PAGE = 1000;
 // Members write documents rows and files, so both are bounded: past the cap the
 // rest is left behind (and logged) rather than making the trip undeletable.
+// Never select a user-written text column here (see paths.ts).
 const MAX_ROWS = 20_000;
 const MAX_FILES = 10_000;
 const PARALLEL = 10;
@@ -84,37 +76,18 @@ async function inBatches<T, R>(items: T[], fn: (item: T) => Promise<R>): Promise
 
 /** Removes every file of these trips, all owned by `ownerId`. Throws on any failure. */
 async function removeTripFiles(admin: SupabaseClient, ownerId: string, tripIds: string[]): Promise<void> {
-  const going = new Set(tripIds);
-  const folders = new Set<string>();
-  const referenced = new Set<string>();
-
-  await inBatches(tripIds, async (tripId) => {
-    const rows = await readPages<DocFileRow>((from, to) =>
-      admin.from("documents").select("storage_path, uploaded_by").eq("trip_id", tripId).order("id").range(from, to),
+  const folders = await inBatches(tripIds, async (tripId) => {
+    const uploaders = await readPages<{ uploaded_by: string | null }>((from, to) =>
+      admin.from("documents").select("uploaded_by").eq("trip_id", tripId).order("id").range(from, to),
     );
     const members = await readPages<{ user_id: string }>((from, to) =>
       admin.from("trip_members").select("user_id").eq("trip_id", tripId).order("user_id").range(from, to),
     );
-    for (const f of tripFolders(ownerId, tripId, members.map((m) => m.user_id), rows)) folders.add(f);
-    for (const p of rowPaths(rows)) referenced.add(p);
+    return tripFolders(ownerId, tripId, [...members.map((m) => m.user_id), ...uploaders.map((u) => u.uploaded_by)]);
   });
 
-  for (const f of extraFolders(folders, referenced)) folders.add(f);
-
-  const listed = (await inBatches([...folders], (folder) => listFiles(admin, folder))).flat();
-  const paths = filesToRemove(listed, going, referenced);
-
-  // A file that a trip which is staying also points at must survive. Matched
-  // here and not with .in("storage_path", …): long names overflow the URL.
-  const keep = new Set<string>();
-  await inBatches([...new Set(paths.map(uploaderOf))], async (uploader) => {
-    const rows = await readPages<{ storage_path: string | null; trip_id: string }>((from, to) =>
-      admin.from("documents").select("storage_path, trip_id").eq("uploaded_by", uploader).order("id").range(from, to),
-    );
-    for (const r of rows) if (r.storage_path && !going.has(r.trip_id)) keep.add(r.storage_path);
-  });
-
-  for (const part of chunks(paths.filter((p) => !keep.has(p)), 100)) {
+  const paths = (await inBatches(folders.flat(), (folder) => listFiles(admin, folder))).flat();
+  for (const part of chunks(paths, 100)) {
     const { error } = await admin.storage.from(BUCKET).remove(part);
     if (error) throw error;
   }
