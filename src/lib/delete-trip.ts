@@ -14,5 +14,8 @@ async function invoke(body: { tripId: string } | { account: true }): Promise<voi
 /** Owner only: the trip, everything under it and its files. Throws on failure. */
 export const deleteTripWithFiles = (tripId: string) => invoke({ tripId });
 
-/** Before delete_my_account(): the files on every trip the caller owns. Throws on failure. */
-export const deleteOwnedTripFiles = () => invoke({ account: true });
+/**
+ * The files on every trip the caller owns, then delete_my_account(). The caller's
+ * own folder is cleared first, while there is still a session. Throws on failure.
+ */
+export const deleteAccountAndTripFiles = () => invoke({ account: true });
