@@ -18,6 +18,8 @@ export const UUID_RE = new RegExp(`^${UUID}$`, "i");
 const FILE_RE = new RegExp(`^(${UUID})/(${UUID})/([^/]+)$`, "i");
 
 export const uploaderOf = (path: string) => path.split("/")[0];
+/** How many folders outside `<someone>/<trip>` one call will follow rows into. */
+export const MAX_EXTRA_FOLDERS = 50;
 const tripOfFolder = (path: string) => path.split("/")[1];
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/"));
 
@@ -36,12 +38,25 @@ export function rowPaths(rows: DocFileRow[]): string[] {
 
 /**
  * The folders to list for a trip: the owner's, every member's and uploader's
- * folder for this trip (which catches uploads that never got a row), and the
- * folders its rows point into.
+ * folder for this trip, which catches uploads that never got a row.
  */
 export function tripFolders(ownerId: string, tripId: string, memberIds: string[], rows: DocFileRow[]): string[] {
   const users = [ownerId, ...memberIds, ...rows.map((r) => r.uploaded_by ?? "")].filter((u) => UUID_RE.test(u));
-  return [...new Set([...users.map((u) => `${u}/${tripId}`), ...rowPaths(rows).map(folderOf)])];
+  return [...new Set(users)].map((u) => `${u}/${tripId}`);
+}
+
+/**
+ * Folders that rows point into beyond those (a document moved between trips).
+ * Capped: a member writes rows freely, and each folder is a Storage call.
+ */
+export function extraFolders(known: Set<string>, referenced: Iterable<string>): string[] {
+  const out = new Set<string>();
+  for (const path of referenced) {
+    if (out.size >= MAX_EXTRA_FOLDERS) break;
+    const folder = folderOf(path);
+    if (!known.has(folder)) out.add(folder);
+  }
+  return [...out];
 }
 
 /**
