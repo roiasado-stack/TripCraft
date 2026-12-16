@@ -44,14 +44,32 @@ export class Budget {
   }
 
   tryReserve(worstUsd: number): boolean {
-    if (!(worstUsd >= 0) || this.spentUsd + this.reservedUsd + worstUsd > this.limitUsd) return false;
+    // Written so that anything unreadable (NaN) refuses the call.
+    if (!(worstUsd >= 0) || !(this.spentUsd + this.reservedUsd + worstUsd <= this.limitUsd)) return false;
     this.reservedUsd += worstUsd;
     return true;
   }
 
-  /** `actualUsd` null = the call failed and may have been billed: count its worst case. */
-  settle(worstUsd: number, actualUsd: number | null): void {
+  /** `actualUsd` null (or unreadable) = the call may have been billed: count its worst case. Returns what was counted. */
+  settle(worstUsd: number, actualUsd: number | null): number {
     this.reservedUsd = Math.max(0, this.reservedUsd - worstUsd);
-    this.spentUsd += actualUsd ?? worstUsd;
+    const counted = isCost(actualUsd) ? actualUsd : worstUsd;
+    this.spentUsd += counted;
+    return counted;
   }
+}
+
+const isCost = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+/** What the ledger says was spent: each call's real cost, or its whole hold when it never settled. Throws on a line it can't read. */
+export function ledgerTotal(jsonl: string): number {
+  const calls = new Map<string, number>();
+  for (const line of jsonl.split("\n").filter((l) => l.trim())) {
+    const r = JSON.parse(line) as { id?: unknown; hold?: unknown; cost?: unknown };
+    if (typeof r.id !== "string") throw new Error("Unreadable ledger line");
+    if (isCost(r.cost)) calls.set(r.id, r.cost);
+    else if (isCost(r.hold)) calls.set(r.id, r.hold);
+    else if (!calls.has(r.id)) throw new Error("Unreadable ledger line");
+  }
+  return [...calls.values()].reduce((a, b) => a + b, 0);
 }

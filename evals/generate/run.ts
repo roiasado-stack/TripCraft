@@ -4,11 +4,15 @@
  * (supabase/functions/generate/prompt.ts) with the request the function sends,
  * changing only the model. Never touches a database.
  *
- *   npm run evals:generate -- --dry    # free: builds every prompt, prints sizes and worst case
- *   npm run evals:generate             # PAID. Continues where the last run stopped; hard stop at $5 in total
+ *   npm run evals:generate              # free: builds every prompt, prints sizes and worst case
+ *   npm run evals:generate -- --report  # free: the table again, from the saved runs
+ *   npm run evals:generate -- --paid    # PAID. Continues where the last run stopped; stops at $5 in total
  *
- * The $5 covers every invocation: each call writes its hold to results/ledger.jsonl
- * before it is sent and its real cost after, and a hold that never settled counts in full.
+ * The $5 covers every invocation that shares this results/ folder: each call writes its
+ * hold to results/ledger.jsonl before it is sent and its real cost after, a hold that never
+ * settled counts in full, and run.lock keeps two runs from each spending it. Deleting
+ * results/ or running from another checkout starts a new count; only a spend limit in the
+ * Anthropic Console stops that.
  */
 
 import fs from "node:fs";
@@ -21,7 +25,7 @@ import { clipToWindow } from "../../supabase/functions/generate/day-window.ts";
 import { extractJson } from "../../supabase/functions/generate/json-extract.ts";
 import { type Body, type ExistingRow, buildPrompt } from "../../supabase/functions/generate/prompt.ts";
 import { type DayWindow, itineraryCalls } from "../../src/lib/itinerary-windows.ts";
-import { Budget, costUsd, worstCaseUsd } from "./budget.ts";
+import { Budget, costUsd, ledgerTotal, worstCaseUsd } from "./budget.ts";
 import { type Call, type HardFailures, type Item, checkItinerary, checkSuggestions, farItems, hardCount, shabbatItems, toItem } from "./checks.ts";
 import { FIXTURES, type GenerateFixture } from "./fixtures.ts";
 
@@ -35,6 +39,7 @@ const NEWER = "claude-sonnet-5-5";
 const RESULTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "results");
 const LEDGER = path.join(RESULTS, "ledger.jsonl");
 const RUNS = path.join(RESULTS, "runs");
+const LOCK = path.join(RESULTS, "run.lock");
 
 type Job = { kind: "itinerary" | "suggestions"; fixture: GenerateFixture; model: string; run: number };
 export type RunRecord = {
@@ -65,28 +70,47 @@ const jobId = (j: Job) => `${j.kind}__${j.fixture.id}__${j.model}__${j.run}`;
 const bodyOf = (f: GenerateFixture, kind: Job["kind"]): Body => ({ trip_id: "eval", kind, trip: f.trip, participants: f.participants, time_zone: TIME_ZONE });
 
 function spentSoFar(): number {
-  if (!fs.existsSync(LEDGER)) return 0;
-  const cost = new Map<string, number>();
-  for (const line of fs.readFileSync(LEDGER, "utf8").split("\n").filter(Boolean)) {
-    const r = JSON.parse(line) as { id: string; hold?: number; cost?: number };
-    cost.set(r.id, r.cost ?? r.hold ?? 0);
-  }
-  return [...cost.values()].reduce((a, b) => a + b, 0);
+  if (fs.existsSync(LEDGER)) return ledgerTotal(fs.readFileSync(LEDGER, "utf8"));
+  if (readRuns().length) throw new Error("results/runs has paid runs but results/ledger.jsonl is missing: restore it before spending more.");
+  return 0;
 }
 
 class BudgetStop extends Error {}
 
+/** Refused before the model started, so nothing is billed. Every other failure counts at its worst case. */
+const UNBILLED = new Set([400, 401, 403, 404, 413, 429]);
+const MAX_ATTEMPTS = 3;
+
+/**
+ * One answer. Only a real timeout is the model's failure (production cuts it off at the
+ * same limit); a rate limit, an overload or a dropped connection is retried, each try
+ * with its own hold, and then stops the eval instead of being scored against the model.
+ */
 async function callModel(client: Anthropic, budget: Budget, model: string, prompt: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await tryModel(client, budget, model, prompt);
+    } catch (e) {
+      const status = e instanceof Anthropic.APIError ? e.status : undefined;
+      const transient = e instanceof Anthropic.APIConnectionError || status === 429 || (status !== undefined && status >= 500);
+      if (!transient || attempt === MAX_ATTEMPTS) throw e;
+      console.warn(`${model}: ${status ?? "connection"} error, trying again`);
+      await new Promise((r) => setTimeout(r, 20_000 * attempt));
+    }
+  }
+}
+
+async function tryModel(client: Anthropic, budget: Budget, model: string, prompt: string) {
   const worst = worstCaseUsd(model, prompt, MAX_TOKENS);
   while (!budget.tryReserve(worst)) {
     if (!budget.busy) throw new BudgetStop(`$${budget.spent.toFixed(2)} spent; the next call could pass $${LIMIT_USD}`);
     await new Promise((r) => setTimeout(r, 1000));
   }
   const id = crypto.randomUUID();
-  fs.appendFileSync(LEDGER, `${JSON.stringify({ id, model, hold: worst })}\n`);
   const start = Date.now();
   let actual: number | null = null;
   try {
+    fs.appendFileSync(LEDGER, `${JSON.stringify({ id, model, hold: worst })}\n`);
     // Exactly what generate/index.ts sends for these kinds, apart from the model.
     const res = await client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] });
     const u = res.usage;
@@ -95,16 +119,14 @@ async function callModel(client: Anthropic, budget: Budget, model: string, promp
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n");
     return { ms: Date.now() - start, inputTokens: input, outputTokens: u.output_tokens, costUsd: actual, stopReason: res.stop_reason as string | null, text };
   } catch (e) {
-    const status = e instanceof Anthropic.APIError ? e.status : undefined;
-    // 4xx answers are refused before any tokens are billed. A bad key or no credit fails every call: stop.
-    if (status && status < 500) {
-      actual = 0;
-      if (status === 400 || status === 401 || status === 403) throw e;
+    if (e instanceof Anthropic.APIConnectionTimeoutError) {
+      return { ms: Date.now() - start, inputTokens: 0, outputTokens: 0, costUsd: worst, stopReason: null, text: "", error: "timeout" };
     }
-    return { ms: Date.now() - start, inputTokens: 0, outputTokens: 0, costUsd: actual ?? worst, stopReason: null, text: "", error: `${status ?? ""} ${(e as Error).name}` };
+    if (e instanceof Anthropic.APIError && e.status !== undefined && UNBILLED.has(e.status)) actual = 0;
+    throw e;
   } finally {
-    budget.settle(worst, actual);
-    fs.appendFileSync(LEDGER, `${JSON.stringify({ id, cost: actual ?? worst })}\n`);
+    const counted = budget.settle(worst, actual);
+    fs.appendFileSync(LEDGER, `${JSON.stringify({ id, cost: counted })}\n`);
   }
 }
 
@@ -124,20 +146,22 @@ async function runJob(client: Anthropic, budget: Budget, job: Job): Promise<RunR
   }
 
   const days = tripDays(f.trip.start_date, f.trip.end_date, f.flights, TIME_ZONE);
-  const existing: ExistingRow[] = [...f.existing];
+  const score = () => checkItinerary({ calls: checked, existing: f.existing, flights: f.flights, tripDays: days });
   const windows = itineraryCalls(f.trip.start_date, f.trip.end_date, f.flights, f.existing.map((r) => r.day_date!), TIME_ZONE);
   const calls: RunRecord["calls"] = [];
   const checked: Call[] = [];
-  // One after the other, as the app does: each window sees what the earlier ones planned.
+  // One after the other, as the app does: each window sees what the earlier ones saved, which is
+  // only the rows that survive the function's date, flight and duplicate filters.
   for (const w of windows) {
+    const saved = score().finalItems.map((i) => ({ title: i.title, image_url: null, day_date: i.day_date, start_time: i.start_time, category: i.category }));
+    const existing: ExistingRow[] = [...f.existing, ...saved];
     const call = await callModel(client, budget, job.model, buildPrompt(body, existing, bookings, w));
     calls.push(call);
     const parsed = extractJson(call.text);
     const items = (Array.isArray(parsed?.items) ? parsed.items : []).map(toItem);
     checked.push({ days: clipToWindow(days, f.trip.start_date, w as DayWindow | null), stopReason: call.stopReason, timedOut: !!call.error, items, parsed: items.length > 0 });
-    existing.push(...items.filter((i) => i.title).map((i) => ({ title: i.title, image_url: null, day_date: i.day_date, start_time: i.start_time, category: i.category })));
   }
-  const { hard, finalItems } = checkItinerary({ calls: checked, existing: f.existing, flights: f.flights, tripDays: days });
+  const { hard, finalItems } = score();
   return { ...base, hard, soft: { shabbat: shabbatItems(finalItems, f.shabbat), far: farItems(finalItems, f.stops), itemCount: finalItems.length }, items: finalItems, calls };
 }
 
@@ -179,10 +203,24 @@ function dryRun(): void {
 }
 
 async function main() {
-  if (process.argv.includes("--dry")) return dryRun();
-  if (process.argv.includes("--report")) return console.log(report(readRuns()));
+  // Free unless --paid is spelled out: npm swallows flags given without the extra "--".
+  const args = process.argv.slice(2);
+  const unknown = args.filter((a) => a !== "--paid" && a !== "--report");
+  if (unknown.length) throw new Error(`Unknown argument: ${unknown.join(" ")}`);
+  if (args.includes("--report")) return console.log(report(readRuns()));
+  if (!args.includes("--paid")) return dryRun();
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set (see .env.example).");
   fs.mkdirSync(RUNS, { recursive: true });
+  // Fails when the file exists. After a crash, check nothing is running and delete run.lock only.
+  fs.closeSync(fs.openSync(LOCK, "wx"));
+  try {
+    await paidRun();
+  } finally {
+    fs.rmSync(LOCK, { force: true });
+  }
+}
+
+async function paidRun() {
   const budget = new Budget(LIMIT_USD, spentSoFar());
   const client = new Anthropic({ maxRetries: 0, timeout: PAID_CALL_TIMEOUT_MS });
   const queue = jobs().filter((j) => !fs.existsSync(path.join(RUNS, `${jobId(j)}.json`)));

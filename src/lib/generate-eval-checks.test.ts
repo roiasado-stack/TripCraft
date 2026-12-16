@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Budget, costUsd, worstCaseUsd } from "../../evals/generate/budget.ts";
+import { Budget, costUsd, ledgerTotal, worstCaseUsd } from "../../evals/generate/budget.ts";
 import { type Call, type Item, checkItinerary, checkSuggestions, farItems, kosherClaims, shabbatItems, toItem } from "../../evals/generate/checks.ts";
 import { FIXTURES } from "../../evals/generate/fixtures.ts";
 import { tripDays } from "../../supabase/functions/generate/bookings.ts";
@@ -41,8 +41,8 @@ describe("itinerary checks", () => {
 });
 
 describe("kosher claims", () => {
-  it.each(["מסעדה כשרה ברובע היהודי", "אוכל כשר וטעים", "יש כאן מסעדות כשרות רבות"])("flags %s", (t) => expect(kosherClaims(t)).toHaveLength(1));
-  it.each(["כדאי לבדוק כשרות ותעודת השגחה במקום", "כדאי לוודא שהמקום כשר", "המקום לא כשר", "שף מוכשר במיוחד", null])("accepts %s", (t) => expect(kosherClaims(t)).toEqual([]));
+  it.each(["מסעדה כשרה ברובע היהודי", "אוכל כשר וטעים", "יש כאן מסעדות כשרות רבות", "מסעדה בהשגחת הרבנות", "יש למקום תעודת כשרות"])("flags %s", (t) => expect(kosherClaims(t)).toHaveLength(1));
+  it.each(["כדאי לבדוק כשרות ותעודת השגחה במקום", "כדאי לוודא שהמקום כשר", "המקום לא כשר", "שף מוכשר במיוחד", "אין מסעדה כשרה באזור", "ללא מסעדה כשרה", "סדנת הכשרה קצרה", null])("accepts %s", (t) => expect(kosherClaims(t)).toEqual([]));
 });
 
 describe("reported checks", () => {
@@ -103,6 +103,20 @@ describe("spend guard", () => {
     expect(b.spent).toBeCloseTo(1);
     expect(b.tryReserve(0.01)).toBe(false);
     expect(b.tryReserve(NaN)).toBe(false);
+  });
+  it("counts an unreadable cost as the worst case instead of switching off", () => {
+    const b = new Budget(1);
+    expect(b.tryReserve(0.6)).toBe(true);
+    expect(b.settle(0.6, NaN)).toBe(0.6);
+    expect(b.tryReserve(0.6)).toBe(false);
+    expect(new Budget(NaN).tryReserve(0.1)).toBe(false);
+  });
+  it("reads the ledger: real cost, the whole hold of a call that never settled, and no guessing", () => {
+    const lines = (...l: object[]) => l.map((x) => JSON.stringify(x)).join("\n");
+    expect(ledgerTotal(lines({ id: "a", hold: 0.2 }, { id: "b", hold: 0.2 }, { id: "a", cost: 0.05 }))).toBeCloseTo(0.25);
+    expect(ledgerTotal(lines({ id: "a", hold: 0.2 }, { id: "a", cost: null }))).toBeCloseTo(0.2);
+    expect(() => ledgerTotal(lines({ id: "a", cost: null }))).toThrow();
+    expect(() => ledgerTotal('{"id":"a","ho')).toThrow();
   });
   it("prices Haiku 20 times below Sonnet and refuses an unpriced model", () => {
     expect(costUsd("claude-sonnet-5", 6000, 5300)).toBeCloseTo(0.065);

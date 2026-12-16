@@ -65,8 +65,10 @@ function dupKey(r: { title: string; day_date?: string | null; category?: string 
   return r.category === "food" || r.category === "free" || r.category === "transport" ? `${r.day_date ?? ""}|${t}` : t;
 }
 
-const CHECK_FIRST = /לבדוק|לוודא|ודאו|בדקו|תבדקו|לברר|אינ[וה]|לא/;
-const KOSHER_ADJECTIVE = /(^|[^א-ת])[והבלש]?(כשר|כשרה|כשרים)(?![א-ת])|(מסעד|מאפי|אפשרוי|חנוי|מעדני)ות\s+כשרות/;
+const CHECK_FIRST = /לבדוק|לוודא|ודאו|בדקו|תבדקו|לברר|אינ[וה]|אין|לא/;
+// "הכשרה" alone is left out: it also means training.
+const KOSHER_CLAIM =
+  /(^|[^א-ת])([והבלש]?(כשר|כשרים)|[ובלש]?כשרה)(?![א-ת])|(מסעד|מאפי|אפשרוי|חנוי|מעדני)ות\s+כשרות|תעודת\s+(כשרות|השגחה)|ב?השגחת\s|בהשגחה|בהכשר(?![א-ת])/;
 
 /** Sentences that state a place IS kosher. "כדאי לבדוק כשרות" is what the prompt asks for, so it passes. */
 export function kosherClaims(text: string | null): string[] {
@@ -74,7 +76,7 @@ export function kosherClaims(text: string | null): string[] {
     .split(/[.\n!?;]/)
     .map((s) => s.trim())
     .filter((s) => {
-      const m = KOSHER_ADJECTIVE.exec(s);
+      const m = KOSHER_CLAIM.exec(s);
       return !!m && !CHECK_FIRST.test(s.slice(0, m.index + 1));
     });
 }
