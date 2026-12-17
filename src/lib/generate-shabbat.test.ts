@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import {
+  FALLBACK_CANDLES,
+  KOSHER_CHECK_NOTE,
+  type ShabbatPlan,
+  estimatedShabbatDays,
+  forbiddenOnShabbat,
+  guardShabbatRows,
+  keepsShabbat,
+  neutralizeKosherRow,
+  shabbatConflict,
+  shabbatPromptLines,
+  stripKosherClaims,
+} from "../../supabase/functions/generate/shabbat";
+
+// Rome, a Friday landing (the #83 eval fixture's shape). Times are test data in Hebcal's format.
+const ROME: ShabbatPlan = {
+  estimated: false,
+  days: [
+    { date: "2026-12-18", candles: "16:21", havdalah: null, holiday: null, restricted: false },
+    { date: "2026-12-19", candles: null, havdalah: "17:31", holiday: null, restricted: true },
+  ],
+};
+
+const row = (o: Partial<{ day_date: string; start_time: string | null; title: string; description: string | null; location: string | null; category: string }>) => ({
+  row: {
+    day_date: "2026-12-19",
+    start_time: "10:00",
+    title: "פריט",
+    description: null,
+    location: null,
+    category: "activity",
+    ...o,
+  },
+});
+
+describe("keepsShabbat — which trips change at all", () => {
+  it("is false for every trip with no kosher participant", () => {
+    expect(keepsShabbat([])).toBe(false);
+    expect(keepsShabbat(null)).toBe(false);
+    expect(keepsShabbat(undefined)).toBe(false);
+    expect(keepsShabbat([{ preferences: [] }, { preferences: null }, {}])).toBe(false);
+    expect(keepsShabbat([{ preferences: ["vegetarian", "food", "history", "shopping"] }])).toBe(false);
+  });
+  it("is true when any participant keeps kosher (the same signal as the itinerary screen)", () => {
+    expect(keepsShabbat([{ preferences: ["beach"] }, { preferences: ["kosher"] }])).toBe(true);
+  });
+});
+
+describe("shabbatConflict — shared with the ⚠ בשבת marker", () => {
+  const [fri, sat] = ROME.days;
+  it("erev: from candle lighting only", () => {
+    expect(shabbatConflict(fri, "16:20")).toBe(false);
+    expect(shabbatConflict(fri, "16:21")).toBe(true);
+    expect(shabbatConflict(fri, "20:00:00")).toBe(true);
+    expect(shabbatConflict(fri, null)).toBe(false);
+  });
+  it("Shabbat: until havdalah; no time counts", () => {
+    expect(shabbatConflict(sat, "09:00")).toBe(true);
+    expect(shabbatConflict(sat, null)).toBe(true);
+    expect(shabbatConflict(sat, "17:31")).toBe(false);
+    expect(shabbatConflict(sat, "20:00")).toBe(false);
+  });
+  it("a restricted day with no havdalah (first day of a two-day yom tov) is restricted all day", () => {
+    expect(shabbatConflict({ date: "x", candles: "19:00", havdalah: null, holiday: "פסח א׳", restricted: true }, "23:00")).toBe(true);
+  });
+  it("no Shabbat row for the day → no conflict", () => {
+    expect(shabbatConflict(undefined, "12:00")).toBe(false);
+  });
+});
+
+describe("estimatedShabbatDays — when real times are missing", () => {
+  it("Fridays from the early cut-off, Saturdays all day, nothing else", () => {
+    expect(estimatedShabbatDays("2026-12-17", "2026-12-21")).toEqual([
+      { date: "2026-12-18", candles: FALLBACK_CANDLES, havdalah: null, holiday: null, restricted: false },
+      { date: "2026-12-19", candles: null, havdalah: null, holiday: null, restricted: true },
+    ]);
+  });
+  it("no or bad dates → none", () => {
+    expect(estimatedShabbatDays(null, "2026-12-21")).toEqual([]);
+    expect(estimatedShabbatDays("2026-12-21", "2026-12-17")).toEqual([]);
+    expect(estimatedShabbatDays("2026-13-40", "2026-12-21")).toEqual([]);
+  });
+});
+
+describe("shabbatPromptLines", () => {
+  it("names each planned day's window in local time, and the kosher rule", () => {
+    const s = shabbatPromptLines(ROME, ["2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
+    expect(s.startsWith("\n- ")).toBe(true);
+    expect(s).toContain("2026-12-18 (שישי): הדלקת נרות ב-16:21");
+    expect(s).toContain("2026-12-19 (שבת): שבת/חג עד ההבדלה ב-17:31");
+    expect(s).toContain("לבדוק כשרות");
+    expect(s).not.toContain("2026-12-17 (");
+  });
+  it("a window with no Shabbat day still gets the kosher rule, and only it", () => {
+    const s = shabbatPromptLines(ROME, ["2026-12-21"]);
+    expect(s).toContain("כשרות");
+    expect(s).not.toContain("שמירת שבת");
+  });
+  it("says when the times are an estimate", () => {
+    const s = shabbatPromptLines({ estimated: true, days: estimatedShabbatDays("2026-12-18", "2026-12-19") }, ["2026-12-18", "2026-12-19"]);
+    expect(s).toContain("לא ידוע");
+    expect(s).toContain("כל היום");
+  });
+});
+
+describe("forbiddenOnShabbat", () => {
+  const f = (title: string, description: string | null = null, category = "activity") =>
+    forbiddenOnShabbat({ title, description, location: null, category });
+  it("drops travel, paid entry, shopping and eating out", () => {
+    expect(f("נסיעה ברכבת לפירנצה")).toBe(true);
+    expect(f("ביקור במוזיאוני הוותיקן")).toBe(true);
+    expect(f("קניות בויה דל קורסו")).toBe(true);
+    expect(f("ארוחת צהריים", "במסעדת בן עמי ברובע היהודי", "food")).toBe(true);
+    expect(f("סיור מודרך בקולוסיאום")).toBe(true);
+    expect(f("גלידה ליד מזרקת טרווי")).toBe(true);
+    expect(f("חזרה למלון", null, "transport")).toBe(true);
+    expect(f("שייט על הטיבר")).toBe(true);
+  });
+  it("keeps what an observer does on Shabbat", () => {
+    expect(f("תפילת שחרית בבית הכנסת הגדול")).toBe(false);
+    expect(f("סעודת שבת בבית חב״ד", "הוזמנה ושולמה מראש, ליד שוק קמפו דה פיורי", "food")).toBe(false);
+    expect(f("הליכה ברגל בגטו היהודי")).toBe(false);
+    expect(f("מנוחה במלון", null, "free")).toBe(false);
+    expect(f("טיול רגלי בפארק וילה בורגזה")).toBe(false);
+  });
+  it("matches whole words only", () => {
+    expect(f("טעימות שוקולד במלון")).toBe(false); // not שוק
+    expect(f("מבנה מורכב ויפה")).toBe(false); // not רכב
+    expect(f("בשוק")).toBe(true);
+  });
+  it("a forbidden word in the title wins over a Shabbat word", () => {
+    expect(f("ארוחת שבת במסעדה", null, "food")).toBe(true);
+    expect(f("שוק השבת")).toBe(true);
+  });
+});
+
+describe("stripKosherClaims / neutralizeKosherRow", () => {
+  it("takes out an unsourced claim (the eval's ארוחה כשרה בגטו)", () => {
+    expect(stripKosherClaims("ארוחה כשרה בגטו")).toEqual({ text: "ארוחה בגטו", changed: true });
+    expect(stripKosherClaims("מסעדה כשרה למהדרין בטרסטוורה").text).toBe("מסעדה בטרסטוורה");
+    expect(stripKosherClaims("ארוחת ערב במסעדה הכשרה Ba'Ghetto, תפריט חלבי").text).toBe("ארוחת ערב במסעדה Ba'Ghetto, תפריט חלבי");
+    expect(stripKosherClaims("Kosher pizza").text).toBe("pizza");
+  });
+  it("leaves the wanted wording and unrelated words alone", () => {
+    expect(stripKosherClaims("כדאי לבדוק כשרות במקום")).toEqual({ text: "כדאי לבדוק כשרות במקום", changed: false });
+    expect(stripKosherClaims("בדקו את הכשרות לפני")).toEqual({ text: "בדקו את הכשרות לפני", changed: false });
+    expect(stripKosherClaims("מכשיר חשמלי וכשרון").changed).toBe(false);
+  });
+  it("adds the check note once and drops kosher tags", () => {
+    const { row, changed } = neutralizeKosherRow({ title: "ארוחה כשרה בגטו", description: "פסטה וארטישוק", tags: ["כשר", "אוכל"] });
+    expect(changed).toBe(true);
+    expect(row).toEqual({ title: "ארוחה בגטו", description: `פסטה וארטישוק ${KOSHER_CHECK_NOTE}`, tags: ["אוכל"] });
+    const again = neutralizeKosherRow({ title: "פיצה", description: "כשר, כדאי לבדוק כשרות", location: null });
+    expect(again.row.description).toBe("כדאי לבדוק כשרות");
+  });
+  it("returns the same row object when there is no claim", () => {
+    const r = { title: "קולוסיאום", description: "אמפיתאטרון רומי", location: "רומא" };
+    expect(neutralizeKosherRow(r).row).toBe(r);
+  });
+});
+
+describe("guardShabbatRows — the code-side check", () => {
+  it("drops forbidden rows inside Shabbat, keeps the rest, and fixes kosher claims", () => {
+    const items = [
+      row({ day_date: "2026-12-18", start_time: "11:00", title: "מוזיאוני הוותיקן" }), // erev, before candles: kept
+      row({ day_date: "2026-12-18", start_time: "17:00", title: "ארוחת ערב", description: "במסעדה כשרה ברובע", category: "food" }), // Shabbat: dropped
+      row({ day_date: "2026-12-19", start_time: "09:00", title: "תפילת שחרית בבית הכנסת הגדול" }), // kept
+      row({ day_date: "2026-12-19", start_time: "14:00", title: "נסיעה במונית לטרסטוורה", category: "transport" }), // dropped
+      row({ day_date: "2026-12-19", start_time: "19:00", title: "ארוחה כשרה בגטו", category: "food" }), // after havdalah: kept, claim fixed
+    ];
+    const g = guardShabbatRows(items, ROME);
+    expect(g.shabbatDropped).toBe(2);
+    expect(g.kosherFixed).toBe(1);
+    expect(g.items.map((i) => i.row.title)).toEqual(["מוזיאוני הוותיקן", "תפילת שחרית בבית הכנסת הגדול", "ארוחה בגטו"]);
+    expect(g.items[2].row.description).toBe(KOSHER_CHECK_NOTE);
+    // Untouched items are the same objects (their raw model item rides along).
+    expect(g.items[0]).toBe(items[0]);
+  });
+  it("with the estimate, Friday from the cut-off and all of Saturday count", () => {
+    const plan: ShabbatPlan = { estimated: true, days: estimatedShabbatDays("2026-12-18", "2026-12-19") };
+    const g = guardShabbatRows(
+      [
+        row({ day_date: "2026-12-18", start_time: "14:00", title: "קניות" }),
+        row({ day_date: "2026-12-18", start_time: "15:30", title: "קניות" }),
+        row({ day_date: "2026-12-19", start_time: "21:00", title: "מוזיאון" }),
+      ],
+      plan,
+    );
+    expect(g.items.map((i) => i.row.start_time)).toEqual(["14:00"]);
+  });
+});

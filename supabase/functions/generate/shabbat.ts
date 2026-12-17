@@ -1,0 +1,269 @@
+/**
+ * Shabbat-aware planning for AI itineraries (#127).
+ *
+ * A trip "keeps Shabbat" when a participant has the "kosher" preference, the same signal that
+ * turns on the candle-lighting row and the "⚠ בשבת" marker in ItineraryTab. For such a trip:
+ *   - the itinerary prompt gets the Shabbat / yom tov window of each planned day (Hebcal via
+ *     ask/kosher.ts, the same cache and numbers the itinerary screen shows) and a kosher rule;
+ *   - every generated row is checked here before it is saved: travel, paid entry, shopping,
+ *     restaurants and the like inside the window are dropped, and "כשר" written without a source
+ *     is taken out and replaced by "לבדוק כשרות".
+ * A trip with no such participant never reaches any of this: the prompt and the rows are untouched.
+ *
+ * `shabbatConflict` is the single rule for "this item falls on Shabbat", shared with the
+ * ItineraryTab marker so the screen and the server agree.
+ *
+ * Pure (no imports; the network lookup is in shabbat-lookup.ts), so ItineraryTab imports it too.
+ * Unit-tested from src/lib/generate-shabbat.test.ts.
+ */
+
+/** One date's Shabbat / yom tov times at the destination (ask/kosher.ts ShabbatDay). */
+export type ShabbatDayTimes = {
+  date: string;
+  /** Local "HH:MM" at the destination. */
+  candles: string | null;
+  havdalah: string | null;
+  /** Hebrew yom tov name, if one falls on this date. */
+  holiday: string | null;
+  /** Shabbat or yom tov: restricted until havdalah (all day when there is no havdalah). */
+  restricted: boolean;
+};
+
+/** What the itinerary call knows about Shabbat on this trip. */
+export type ShabbatPlan = {
+  days: ShabbatDayTimes[];
+  /** No real times (destination not found, Hebcal down): Fridays from FALLBACK_CANDLES, Saturdays all day. */
+  estimated: boolean;
+};
+
+/** Friday cut-off when the real candle-lighting time is unknown: early on purpose (winter, far north). */
+export const FALLBACK_CANDLES = "15:00";
+const MAX_DAYS = 60;
+
+/** True when someone on the trip keeps kosher, which is how the app marks Shabbat observance. */
+export function keepsShabbat(participants: { preferences?: string[] | null }[] | null | undefined): boolean {
+  return (participants ?? []).some((p) => Array.isArray(p?.preferences) && p.preferences.includes("kosher"));
+}
+
+/**
+ * Whether an item falls inside Shabbat / yom tov: on a restricted day, any time before havdalah
+ * (or all day, when it runs into a second day); on an erev, from candle lighting. An item with no
+ * time on a restricted day counts.
+ */
+export function shabbatConflict(day: ShabbatDayTimes | undefined, startTime: string | null): boolean {
+  if (!day) return false;
+  const t = startTime?.slice(0, 5) ?? null;
+  if (day.restricted) return !(day.havdalah && t && t >= day.havdalah);
+  return !!(day.candles && t && t >= day.candles);
+}
+
+/* ------------------------------------------------------------- dates */
+
+function parseIsoDay(s: string | null | undefined): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
+  if (!m) return null;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isFinite(t) ? t : null;
+}
+
+function isoOf(t: number): string {
+  const d = new Date(t);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
+}
+
+const WEEKDAY_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+
+function weekdayOf(date: string): number | null {
+  const t = parseIsoDay(date);
+  return t === null ? null : new Date(t).getUTCDay();
+}
+
+/** The estimate used when real times are missing: Friday from FALLBACK_CANDLES, Saturday all day. */
+export function estimatedShabbatDays(startDate: string | null, endDate: string | null): ShabbatDayTimes[] {
+  const s = parseIsoDay(startDate);
+  const e = parseIsoDay(endDate);
+  if (s === null || e === null || e < s) return [];
+  const out: ShabbatDayTimes[] = [];
+  for (let t = s, n = 0; t <= e && n < MAX_DAYS; t += 86_400_000, n++) {
+    const wd = new Date(t).getUTCDay();
+    if (wd === 5) out.push({ date: isoOf(t), candles: FALLBACK_CANDLES, havdalah: null, holiday: null, restricted: false });
+    if (wd === 6) out.push({ date: isoOf(t), candles: null, havdalah: null, holiday: null, restricted: true });
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ prompt */
+
+/**
+ * The itinerary prompt's Shabbat and kosher requirements for the planned `days`, as extra
+ * "דרישות" lines (each starting with "\n- "). Only ever called for a trip that keeps Shabbat.
+ */
+export function shabbatPromptLines(plan: ShabbatPlan, days: string[]): string {
+  const planned = new Set(days);
+  const dayLines = plan.days
+    .filter((d) => planned.has(d.date))
+    .map((d) => {
+      const wd = weekdayOf(d.date);
+      const label = `${d.date} (${wd === null ? "" : WEEKDAY_HE[wd]}${d.holiday ? `, ${d.holiday}` : ""})`;
+      if (d.restricted) {
+        return d.havdalah
+          ? `  ${label}: שבת/חג עד ההבדלה ב-${d.havdalah} — עד אז רק פריטים מותרים בשבת, ואחרי ההבדלה מותר הכול.`
+          : `  ${label}: שבת/חג כל היום${plan.estimated ? ", עד צאת השבת" : ""} — רק פריטים מותרים בשבת.`;
+      }
+      if (d.candles) {
+        return plan.estimated
+          ? `  ${label}: זמן כניסת השבת ביעד לא ידוע — סיים פעילויות ונסיעות עד 14:00. מ-${d.candles} כבר נחשב שבת.`
+          : `  ${label}: הדלקת נרות ב-${d.candles} — מהשעה הזו זו שבת. סיים פעילויות ונסיעות לפחות שעה לפני.`;
+      }
+      return "";
+    })
+    .filter(Boolean);
+
+  const lines: string[] = [];
+  if (dayLines.length) {
+    lines.push(
+      `- שמירת שבת: בטיול יש משתתף ששומר שבת וכשרות. בזמני השבת והחג שלהלן אל תשבץ שום דבר שאסור בשבת: נסיעה בכל כלי תחבורה (מונית, רכבת, אוטובוס, מטרו, סירה, רכבל), טיסות והעברות, כניסה בתשלום (מוזיאונים, אטרקציות, סיורים מודרכים), קניות ושווקים, מסעדות ובתי קפה, הופעות והשכרת ציוד. שעות לפי השעון המקומי ביעד:
+${dayLines.join("\n")}`,
+      `- בזמן השבת והחג תכנן 2-4 פריטים מותרים בלבד: תפילה בבית כנסת או בבית חב״ד, סעודות שבת שהוזמנו ושולמו מראש (במלון או בבית חב״ד), הליכה ברגל בסביבת המלון בלי כניסה בתשלום, ומנוחה. הגעה לשדה ומעבר בין ערים רק לפני כניסת השבת או אחרי ההבדלה.`,
+    );
+  }
+  lines.push(
+    `- כשרות: לעולם אל תכתוב שמקום, מסעדה או ארוחה "כשרים", ואל תמליץ על מסעדה כשרה בשמה — אין לך מקור מאומת לכשרות. כתוב "לבדוק כשרות" במקום זה.`,
+  );
+  return lines.map((l) => `\n${l}`).join("");
+}
+
+/* ------------------------------------------------------------ kosher */
+
+// A Hebrew word may carry the prefixes ו / ש / ה ב ל מ כ. Matched as whole words (no letter
+// before or after), so "שוקולד" is not "שוק" and "מורכב" is not "רכב".
+const PREFIX = "ו?ש?[הבלמכ]?";
+const wordRe = (alts: string, flags = "u") => new RegExp(`(?<!\\p{L})${PREFIX}(?:${alts})(?!\\p{L})`, flags);
+
+// "כשר"/"כשרה"/"כשרים"/"כשרות", with a "לא" before or "(ל)מהדרין" after, as one claim.
+const KOSHER_CLAIM = new RegExp(
+  `(?:(?<!\\p{L})לא\\s+)?(?<!\\p{L})${PREFIX}(?:כשר(?:ה|ים|ות)?|kosher)(?!\\p{L})(?:\\s+ל?מהדרין(?!\\p{L}))?`,
+  "giu",
+);
+// Telling the traveller to check is the wanted wording, not a claim.
+const KOSHER_CHECK = /(?<!\p{L})(?:ל?בדוק|לוודא|לברר|בדיקת|בדקו|ודאו)\s+(?:את\s+)?ה?כשרות(?!\p{L})/gu;
+
+export const KOSHER_CHECK_NOTE = "לבדוק כשרות ותעודת השגחה במקום.";
+
+function tidy(s: string): string {
+  return s
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s+([,.;:!?)])/g, "$1")
+    .replace(/([(])\s+/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "")
+    .trim();
+}
+
+/** `text` with every unsourced kosher claim removed; `changed` says whether there was one. */
+export function stripKosherClaims(text: string): { text: string; changed: boolean } {
+  const masked = text.replace(KOSHER_CHECK, (m) => "\u0000".repeat(m.length));
+  let changed = false;
+  let out = "";
+  let last = 0;
+  for (const m of masked.matchAll(KOSHER_CLAIM)) {
+    changed = true;
+    out += text.slice(last, m.index);
+    last = (m.index ?? 0) + m[0].length;
+  }
+  if (!changed) return { text, changed: false };
+  out += text.slice(last);
+  return { text: tidy(out), changed: true };
+}
+
+/**
+ * The row with "כשר" claims taken out of its text fields (and kosher tags dropped), and the
+ * "לבדוק כשרות" note added to its description once. A row with no claim is returned as is.
+ */
+export function neutralizeKosherRow<
+  R extends { title: string; description: string | null; location?: string | null; tags?: string[] },
+>(row: R): { row: R; changed: boolean } {
+  const title = stripKosherClaims(row.title);
+  const description = row.description === null ? null : stripKosherClaims(row.description);
+  const location = row.location == null ? null : stripKosherClaims(row.location);
+  const tags = row.tags?.map((t) => stripKosherClaims(t));
+  const changed = title.changed || !!description?.changed || !!location?.changed || !!tags?.some((t) => t.changed);
+  if (!changed) return { row, changed: false };
+
+  const desc = description?.text ?? "";
+  const next: R = {
+    ...row,
+    title: title.text || row.title.replace(KOSHER_CLAIM, "").trim() || "ארוחה",
+    description: desc.includes("לבדוק כשרות") ? desc : `${desc ? `${desc} ` : ""}${KOSHER_CHECK_NOTE}`,
+  };
+  if (location) (next as { location?: string | null }).location = location.text || null;
+  if (tags) next.tags = tags.filter((t) => !t.changed || t.text).map((t) => t.text).filter(Boolean);
+  return { row: next, changed: true };
+}
+
+/* ------------------------------------------------------------ shabbat */
+
+// Things a Shabbat observer doesn't do: travel, pay, shop, buy food out, shows, rentals.
+const FORBIDDEN = wordRe(
+  [
+    "נסיעה", "נסיעת", "נסיעות", "לנסוע", "נוסעים", "נוסע", "ניסע", "נהיגה", "העברה", "העברת",
+    "רכב", "רכבים", "רכבת", "רכבות", "רכבל", "רכבלים", "רכבלית", "אוטובוס", "אוטובוסים", "מונית", "מוניות",
+    "מטרו", "חשמלית", "טיסה", "טיסת", "טיסות", "תעופה", "שייט", "סירה", "סירת", "סירות", "מעבורת", "גונדולה", "קיאק",
+    "מוזיאון", "מוזיאונים", "מוזיאוני", "גלריה", "גלריות", "גלריית", "אקווריום", "גן\\s+ה?חיות", "פארק\\s+שעשועים",
+    "לונה\\s+פארק", "כרטיס", "כרטיסים", "כרטיסי", "כרטיסיה", "תשלום", "בתשלום", "לשלם", "משלמים", "דמי\\s+כניסה",
+    "סיור(?:\\s+|-)מודרך", "קניות", "קניון", "קניונים", "חנות", "חנויות", "שוק", "שווקים", "שוקי",
+    "מסעדה", "מסעדת", "מסעדות", "בית\\s+קפה", "בתי\\s+קפה", "טרטוריה", "פיצריה", "גלידה", "גלידריה",
+    "הופעה", "הופעת", "מופע", "מופעי", "קונצרט", "הצגה", "הצגת", "אופרה", "סדנה", "סדנת", "סדנאות",
+    "השכרה", "השכרת", "אופניים", "קורקינט", "קורקינטים", "וספה", "טרקטורון", "ספא",
+  ].join("|"),
+);
+// A title that is plainly a Shabbat item keeps a forbidden word in its description from dropping it
+// ("סעודת שבת בבית חב״ד ליד השוק").
+const SHABBAT_ITEM = wordRe(
+  ["שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
+);
+const TRAVEL_CATEGORIES = new Set(["transport", "flight", "hotel"]);
+
+/** Whether an item inside the Shabbat window is something a Shabbat observer can't do. */
+export function forbiddenOnShabbat(row: { title: string; description: string | null; location?: string | null; category: string }): boolean {
+  if (TRAVEL_CATEGORIES.has(row.category)) return true;
+  if (FORBIDDEN.test(row.title)) return true;
+  if (SHABBAT_ITEM.test(row.title)) return false;
+  return FORBIDDEN.test(`${row.description ?? ""} ${row.location ?? ""}`);
+}
+
+export type ItineraryGuardRow = {
+  day_date: string;
+  start_time: string | null;
+  title: string;
+  description: string | null;
+  location: string | null;
+  category: string;
+};
+
+/**
+ * The code-side check behind the prompt, for a trip that keeps Shabbat: drops every item whose
+ * row falls inside Shabbat / yom tov (shabbatConflict) and is forbidden there, and neutralizes
+ * unsourced kosher claims in the rest. Items keep their other fields (the model's raw item).
+ */
+export function guardShabbatRows<T extends { row: ItineraryGuardRow }>(
+  items: T[],
+  plan: ShabbatPlan,
+): { items: T[]; shabbatDropped: number; kosherFixed: number } {
+  const byDate = new Map(plan.days.map((d) => [d.date, d]));
+  let shabbatDropped = 0;
+  let kosherFixed = 0;
+  const out: T[] = [];
+  for (const item of items) {
+    const r = item.row;
+    if (shabbatConflict(byDate.get(r.day_date), r.start_time) && forbiddenOnShabbat(r)) {
+      shabbatDropped++;
+      continue;
+    }
+    const k = neutralizeKosherRow(r);
+    if (k.changed) kosherFixed++;
+    out.push(k.changed ? { ...item, row: k.row } : item);
+  }
+  return { items: out, shabbatDropped, kosherFixed };
+}

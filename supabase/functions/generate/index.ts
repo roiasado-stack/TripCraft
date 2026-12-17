@@ -44,6 +44,8 @@ import { paidCallBudgetMs } from "../_shared/deadline.ts";
 import { MODEL_CALL_THREW_HEADER, failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
 import { SEASON_RULE, tripMonthsHe } from "./season.ts";
+import { type ShabbatPlan, guardShabbatRows, keepsShabbat, neutralizeKosherRow, shabbatPromptLines } from "./shabbat.ts";
+import { loadShabbatPlan } from "./shabbat-lookup.ts";
 
 const MODEL = "claude-sonnet-5";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
@@ -218,6 +220,8 @@ function buildPrompt(
   existing: ExistingRow[] = [],
   bookings: Bookings = { stays: [], flights: [] },
   window: DayWindow | null = null,
+  // #127: set only when a participant keeps Shabbat; null leaves the prompt exactly as before.
+  shabbat: ShabbatPlan | null = null,
 ): string {
   const { trip, participants, kind, tune } = body;
   // Only the days the traveller is actually there: the trip dates clipped to the flights.
@@ -307,7 +311,7 @@ ${scope}
 - ${allPlanned ? "כל פריט בשעה הגיונית ביחס לפריטים הקיימים באותו יום." : "3-5 פריטים לכל יום שאתה מתכנן, בסדר הגיוני לפי שעות (בוקר/צהריים/ערב). אסור להשאיר יום שאתה מתכנן בלי פריטים — גם ימי טיסות ומעבר: נסיעה לשדה סביב הטיסות, הגעה וצ'ק-אין, ופעילות ערב ביעד אם הזמן מאפשר."}
 - התאם לקצב המשתתפים (ילדים/מבוגרים) ולהעדפות.
 - ${SEASON_RULE}
-- day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}
+- day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}${shabbat ? shabbatPromptLines(shabbat, days) : ""}
 - ${WIKIPEDIA_TITLE_RULE}
 - lat/lng: קואורדינטות עשרוניות משוערות אך אמיתיות של המקום הספציפי, לפי הידע שלך (הערכה טובה מספיקה לסמן על מפה, לא נדרשת דיוק סקר-קרקע). לפריטים כלליים ללא מקום מסוים (כמו "זמן חופשי") — השמט lat/lng.
 - בקיצורים עבריים (כמו חב״ד, אונסק״ו, ארה״ב) כתוב את הגרשיים בתו ״ ולא במירכאות " — מירכאות רגילות שוברות את ה-JSON.`;
@@ -1702,6 +1706,17 @@ Never answer with the article of the surrounding city, region or country — e.g
       }
     }
 
+    // #127: a trip where someone keeps Shabbat (the "kosher" preference, as on the itinerary
+    // screen) gets that day's Shabbat window in the prompt and a check on every row below.
+    // Any other trip skips all of it: no lookup, same prompt, same rows.
+    const observant = keepsShabbat(body.participants);
+    const shabbatPlan: ShabbatPlan | null =
+      observant && body.kind === "itinerary"
+        ? await loadShabbatPlan(adminDb(), body.trip.destination, body.trip.start_date, body.trip.end_date, (q) =>
+          translateHebrewQuery(q, "generate_geocode_translate")
+        )
+        : null;
+
     // A window that falls wholly outside the days the traveller is there
     // (before landing, after flying home) has nothing to plan: no model call.
     if (
@@ -1715,7 +1730,7 @@ Never answer with the article of the surrounding city, region or country — e.g
 
     const runStart = Date.now();
     const llm = await callModel({
-      messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow) }],
+      messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow, shabbatPlan) }],
     });
     const latencyMs = Date.now() - runStart;
 
@@ -1763,6 +1778,8 @@ Never answer with the article of the surrounding city, region or country — e.g
 
     let inserted = 0;
     let dupStats = "";
+    // #127 diagnostics: Shabbat rows dropped / kosher claims fixed (only on trips that keep Shabbat).
+    let guardStats = "";
 
     // Both AI-generated kinds get one Wikipedia lookup per item, keyed off the
     // model's own `wikipedia_title` — the exact article about that place (see
@@ -1897,9 +1914,19 @@ Never answer with the article of the surrounding city, region or country — e.g
           },
         };
       }).filter(({ row }) => row.title);
-      const kept = dropDuplicates(built);
+      let kept = dropDuplicates(built);
       const dupDropped = built.length - kept.length;
       if (!kept.length) return await noNewItems(dupDropped ? "all_duplicates" : "no_valid_rows", dupDropped);
+      // #127: no "כשר" without a source, for a trip that keeps kosher (the prompt already asks).
+      if (observant) {
+        let kosherFixed = 0;
+        kept = kept.map((k) => {
+          const n = neutralizeKosherRow(k.row);
+          if (n.changed) kosherFixed++;
+          return { ...k, row: n.row };
+        });
+        if (kosherFixed) guardStats = ` kosher_fixed=${kosherFixed}`;
+      }
       const photoResults = await lookupPhotos(kept.map((k) => k.raw), (i) => i.kind === "tip" || i.kind === "gear");
       const { rows, cleared } = clearSharedPhotos(kept.map((k, idx) => ({ ...k.row, image_url: photoUrlAt(photoResults, idx) })));
       const { error } = await supabase.from("suggestions").insert(rows);
@@ -1938,8 +1965,16 @@ Never answer with the article of the surrounding city, region or country — e.g
         // Backstop for the prompt's booking rules: nothing on a day the traveller isn't there,
         // before landing, or after take-off home.
         .filter(({ row }) => !outsideTrip(row, tripDayList, flightTimes));
-      const kept = dropDuplicates(built);
+      let kept = dropDuplicates(built);
       const dupDropped = built.length - kept.length;
+      // #127: the code-side check behind the prompt. Drops what a Shabbat observer can't do inside
+      // Shabbat / yom tov and takes "כשר" without a source out of the rest.
+      if (shabbatPlan) {
+        const guarded = guardShabbatRows(kept, shabbatPlan);
+        kept = guarded.items;
+        guardStats = ` shabbat_dropped=${guarded.shabbatDropped} kosher_fixed=${guarded.kosherFixed}${shabbatPlan.estimated ? " shabbat_estimated" : ""}`;
+        if (!kept.length && guarded.shabbatDropped) return await noNewItems("all_shabbat", dupDropped);
+      }
       if (!kept.length) return await noNewItems(dupDropped ? "all_duplicates" : "no_valid_rows", dupDropped);
       const photoResults = await lookupPhotos(kept.map((k) => k.raw), (i) => i.category === "transport" || i.category === "free");
       const { rows, cleared } = clearSharedPhotos(kept.map((k, idx) => ({ ...k.row, image_url: photoUrlAt(photoResults, idx) })));
@@ -1970,7 +2005,7 @@ Never answer with the article of the surrounding city, region or country — e.g
       costUsd,
       latencyMs,
       status: "ok",
-      errorMessage: `diag: stop=${payload?.stop_reason} json_blocks=${jsonBlocks} items=${items.length} rows=${inserted}${dupStats ? ` ${dupStats}` : ""}${photoStats ? ` ${photoStats}` : ""}`,
+      errorMessage: `diag: stop=${payload?.stop_reason} json_blocks=${jsonBlocks} items=${items.length} rows=${inserted}${dupStats ? ` ${dupStats}` : ""}${guardStats}${photoStats ? ` ${photoStats}` : ""}`,
     });
     return new Response(JSON.stringify({ ok: true, inserted }), {
       headers: { ...cors, "Content-Type": "application/json" },
