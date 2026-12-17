@@ -11,7 +11,8 @@
 
 import type { GenerateKind } from "./kinds.ts";
 
-// claude-sonnet-5 pricing (Anthropic API).
+// claude-sonnet-5 and claude-sonnet-5-5 pricing (Anthropic API) - the same, so one pair
+// covers every model in models.ts (generate-models.test.ts checks it).
 export const PRICE_PER_MTOK_INPUT_USD = 2.0;
 export const PRICE_PER_MTOK_OUTPUT_USD = 10.0;
 
