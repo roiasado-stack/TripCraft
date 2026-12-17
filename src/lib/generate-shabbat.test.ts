@@ -144,6 +144,18 @@ describe("forbiddenOnShabbat", () => {
     expect(withoutNegated("בלי כניסה בתשלום ובלי קניות").trim()).toBe("");
     expect(withoutNegated("ללא גלוטן")).toBe("ללא גלוטן");
   });
+  it("a negation covers an או list of forbidden words", () => {
+    expect(f("גן בורגזה ברגל", "אין צורך בכרטיס או בנסיעה")).toBe(false);
+    expect(f("הליכה ברובע", "ללא תשלום או קניות, רק הליכה")).toBe(false);
+    expect(f("הליכה", "בלי כרטיס או נסיעה או קניות")).toBe(false);
+    expect(withoutNegated("אין צורך בכרטיס או בנסיעה").trim()).toBe("");
+    expect(f("הליכה", "בלי נסיעה או בלי קניות")).toBe(false);
+    // the list stops at the first word that isn't forbidden
+    expect(f("הליכה", "ללא כרטיס או מדריך למוזיאון")).toBe(true);
+    expect(f("הליכה", "ללא גלוטן או מסעדה")).toBe(true);
+    expect(f("הליכה", "ללא כרטיס או נסיעה, ואחר כך מונית")).toBe(true);
+    expect(f("הליכה", "אין צורך בכרטיס או במדריך, נסיעה ברכבת")).toBe(true);
+  });
   it("a negation covers only its own phrase", () => {
     expect(f("הליכה", "ללא כניסה בתשלום, ואחר כך נסיעה במונית")).toBe(true);
     expect(f("הליכה", "בלי כרטיס ונסיעה במונית חזרה")).toBe(true);

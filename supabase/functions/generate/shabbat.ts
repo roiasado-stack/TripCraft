@@ -275,15 +275,33 @@ const SHABBAT_ITEM = wordRe(
 // right after a negation (or after one of NEGATION_LINKS) is what the item avoids, so it doesn't
 // count. Only that word: in "ללא מונית ברכבת", "ללא גלוטן במסעדה" or "בלי מדריך לשוק" the train,
 // restaurant and market still count. Not "לא": "לא לפספס את המוזיאון" is a museum.
+// A list joined by "או" is negated as a whole ("אין צורך בכרטיס או בנסיעה"), but only while each
+// word in it is forbidden: "ללא כרטיס או מדריך למוזיאון" still counts the museum. Not "ו": in
+// "בלי כרטיס ונסיעה במונית חזרה" the taxi is part of the plan.
 const NEGATION_LINKS = "כניסה|צורך|דמי|עלות";
+// a second negation in the list ("בלי נסיעה או בלי קניות") is matched on its own
+const NEGATORS = "ו?(?:בלי|ללא|בלא|אין|without)";
+const NEGATED_WORD = "[^\\s,.;:!?()\u2013\u2014]+";
 const NEGATED = new RegExp(
-  `(?<!\\p{L})ו?(?:בלי|ללא|בלא|אין|without)\\s+(?:(?:${NEGATION_LINKS})\\s+)?([^\\s,.;:!?()\u2013\u2014]+)`,
+  `(?<!\\p{L})${NEGATORS}\\s+(?:(?:${NEGATION_LINKS})\\s+)?${NEGATED_WORD}(?:\\s+(?:או|or)\\s+(?!${NEGATORS}(?!\\p{L}))${NEGATED_WORD})*`,
   "giu",
 );
+const OR_SPLIT = /(\s+(?:או|or)\s+)/u;
 
-/** `text` with each negated forbidden word blanked out, so it doesn't count. */
+/** `text` with each negated forbidden word (or "או" list of them) blanked out, so it doesn't count. */
 export function withoutNegated(text: string): string {
-  return text.replace(NEGATED, (m, word: string) => (FORBIDDEN.test(word) ? " ".repeat(m.length) : m));
+  return text.replace(NEGATED, (m: string) => {
+    // parts: [lead + first word, " או ", word, " או ", word, …]
+    const parts = m.split(OR_SPLIT);
+    let blanked = 0;
+    for (let i = 0; i < parts.length; i += 2) {
+      if (!FORBIDDEN.test(parts[i].split(/\s+/).pop() ?? "")) break;
+      blanked = i + 1;
+    }
+    if (blanked === 0) return m;
+    const cut = parts.slice(0, blanked).join("").length;
+    return " ".repeat(cut) + m.slice(cut);
+  });
 }
 
 const TRAVEL_CATEGORIES = new Set(["transport", "flight"]);
