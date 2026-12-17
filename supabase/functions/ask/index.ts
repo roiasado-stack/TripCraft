@@ -5,7 +5,7 @@
  * tool-use loop (see ./prompt.ts for the tool definitions):
  *   - find_kosher is read-only and executes inline in the loop: semantic
  *     search (Voyage AI embeddings + pgvector) over a knowledge base that
- *     covers exactly 3 destinations (see evals/knowledge-source.ts). A trip
+ *     covers exactly 5 destinations (see evals/knowledge-source.ts). A trip
  *     anywhere else gets an honest "not covered" — matchKnowledgeDestination
  *     in prompt.ts gates this before any embeddings call is even made.
  *   - add_to_itinerary / add_suggestion are writes, and the loop never
