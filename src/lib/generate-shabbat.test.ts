@@ -219,6 +219,46 @@ describe("stripKosherClaims / neutralizeKosherRow", () => {
     expect(stripKosherClaims("המסעדה מקפידה על כשרות מלאה").text).toBe("המסעדה");
     expect(stripKosherClaims("ארוחת ערב במסעדה ששומרת כשרות, ליד הגטו").text).toBe("ארוחת ערב במסעדה, ליד הגטו");
   });
+  it("takes out a named supervision and a graded כשרות מלאה", () => {
+    expect(stripKosherClaims("מסעדה בהשגחת הרבנות, כשרות מלאה")).toEqual({ text: "מסעדה", changed: true });
+    expect(stripKosherClaims("מסעדה בהשגחת הרבנות, כשרות מלאה, תפריט חלבי").text).toBe("מסעדה, תפריט חלבי");
+    expect(stripKosherClaims("פיצריה בהשגחת בד״ץ ליד הגטו").text).toBe("פיצריה ליד הגטו");
+    expect(stripKosherClaims("מאפיה תחת השגחת הרב לוי").text).toBe("מאפיה");
+    expect(stripKosherClaims("מסעדה עם השגחת הרבנות המקומית").text).toBe("מסעדה");
+    expect(stripKosherClaims("מסעדה בהשגחת הרב של העיר").text).toBe("מסעדה");
+    expect(stripKosherClaims("מסעדה בהשגחת הרב הראשי של רומא, תפריט חלבי").text).toBe("מסעדה, תפריט חלבי");
+    expect(stripKosherClaims("מסעדה בהשגחת הרב המקומי").text).toBe("מסעדה");
+    expect(stripKosherClaims("מסעדה: כשרות מלאה, מומלץ להזמין").text).toBe("מסעדה: מומלץ להזמין");
+    expect(stripKosherClaims("בית חב״ד - כשרות מלאה").changed).toBe(true);
+    expect(stripKosherClaims("מסעדה כשרות מלאה").changed).toBe(true);
+    expect(stripKosherClaims("בית חב״ד - כשרות מלאה - ליד הגטו").text).toBe("בית חב״ד - ליד הגטו");
+    expect(stripKosherClaims("שוק - כשרות מלאה - ליד הגטו").text).toBe("שוק - ליד הגטו");
+    expect(stripKosherClaims("מסעדה - כשרות מלאה, ליד הגטו").text).toBe("מסעדה, ליד הגטו");
+    expect(stripKosherClaims("שוק בהשגחת הרבנות - כשרות מלאה, קרוב למלון").text).toBe("שוק, קרוב למלון");
+    expect(stripKosherClaims("מסעדה בהשגחת הרבנות, כשרות מלאה (חלבי)").text).toBe("מסעדה (חלבי)");
+    expect(stripKosherClaims("מסעדה בהשגחת הרבנות.\nכשרות מלאה").changed).toBe(true);
+    expect(stripKosherClaims("מסעדה בהשגחת הרבנות.\nכשרות מלאה").text).not.toContain("כשרות");
+    const row = neutralizeKosherRow({ title: "ארוחת ערב", description: "מסעדה בהשגחת הרבנות, כשרות מלאה" });
+    expect(row.row.description).toBe(`מסעדה ${KOSHER_CHECK_NOTE}`);
+  });
+  it("leaves supervision the traveller is told to check, and כשרות מלאה they need", () => {
+    for (const t of [
+      "כדאי לוודא שהמסעדה בהשגחת הרבנות",
+      "לשאול אם המקום בהשגחת בד״ץ",
+      "אנחנו דורשים כשרות מלאה",
+      "מי שמקפיד על כשרות מלאה יביא אוכל",
+      "בריכה בהשגחת מציל",
+      "מקפידים - כשרות מלאה",
+      "המשפחה מקפידה על כשרות - כשרות מלאה",
+      "דרישות: כשרות מלאה",
+      "הנוסעים שומרי שבת, כשרות מלאה",
+      "כשרות מלאה נדרשת מהמשתתפים",
+      "הצעה למסעדה, כשרות מלאה נדרשת",
+      "אלי ורותי מקפידים על כשרות - לכן נבחר מסעדות",
+    ]) {
+      expect(stripKosherClaims(t)).toEqual({ text: t, changed: false });
+    }
+  });
   it("leaves the wanted wording and unrelated words alone", () => {
     expect(stripKosherClaims("כדאי לבדוק כשרות במקום")).toEqual({ text: "כדאי לבדוק כשרות במקום", changed: false });
     expect(stripKosherClaims("בדקו את הכשרות לפני")).toEqual({ text: "בדקו את הכשרות לפני", changed: false });

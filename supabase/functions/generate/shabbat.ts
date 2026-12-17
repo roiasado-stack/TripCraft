@@ -164,6 +164,10 @@ function tidy(s: string): string {
   return s
     .replace(/\(\s*\)/g, "")
     .replace(/\s+([,.;:!?)])/g, "$1")
+    .replace(/([,;:])(?:\s*[,;])+/g, "$1")
+    .replace(/(\s[-\u2013\u2014])(?:\s+[-\u2013\u2014])+(?=\s)/g, "$1") // "שוק - - ליד הגטו"
+    .replace(/\s+[-\u2013\u2014]\s*(?=[,;:.])/g, "") // "מסעדה -, ליד הגטו"
+    .replace(/,\s*(?=\()/g, " ") // "מסעדה, (חלבי)" // two removed claims side by side leave ",," or ":,"
     .replace(/([(])\s+/g, "$1")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "")
@@ -174,8 +178,8 @@ function tidy(s: string): string {
 // claim about a place.
 const OBSERVER = new RegExp(`(?<!\\p{L})${PREFIX}(?:מקפיד(?:ה|ים|ות)?|שומר(?:ת|ים|ות|י)?|מי)(?!\\p{L})`, "u");
 // …but a place that "keeps kosher" ("מסעדה ששומרת כשרות") is a claim about that place.
-const PLACE = new RegExp(`(?<!\\p{L})${PREFIX}(?:מסעד(?:ה|ת|ות)|מלון|בית|בתי|מקום|מקומות|מאפי(?:ה|ית)|פיצרי(?:ה|ית)|קייטרינג|מטבח|דוכן|שף)(?!\\p{L})`, "u");
-const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]/;
+const PLACE = new RegExp(`(?<!\\p{L})${PREFIX}(?:מסעד(?:ה|ת|ות)|מלון|בית|בתי|מקום|מקומות|שוק|שווקים|מאפי(?:ה|ית)|פיצרי(?:ה|ית)|קייטרינג|מטבח|דוכן|שף)(?!\\p{L})`, "u");
+const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]|\s-\s/; // " - " too: "בית חב״ד - כשרות מלאה"
 
 /**
  * Whether the match at `index` says a place or meal IS kosher. "כשר / כשרה / כשרים" are adjectives
@@ -184,7 +188,10 @@ const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]/;
  */
 function isKosherClaim(text: string, index: number, match: string): boolean {
   if (/מהדרין/u.test(match)) return true;
-  const clause = text.slice(0, index).split(CLAUSE_END).pop() ?? "";
+  const clauses = text.slice(0, index).split(CLAUSE_END);
+  // Empty pieces between two separators ("הרבנות.\nכשרות מלאה") don't count as a clause.
+  while (clauses.length > 2 && !clauses[clauses.length - 2].trim()) clauses.splice(clauses.length - 2, 1);
+  const clause = clauses.pop() ?? "";
   const prevWords = clause.trim().split(/\s+/).filter(Boolean);
   const near = prevWords.slice(-4);
   const obs = near.findIndex((w) => OBSERVER.test(w));
@@ -193,6 +200,16 @@ function isKosherClaim(text: string, index: number, match: string): boolean {
   if (core !== "כשרות") return true; // the adjectives
   if (/^ו?ש?ב/u.test(match.replace(/^לא\s+/u, ""))) return true; // "ארוחה בכשרות …"
   const prev = prevWords[prevWords.length - 1] ?? "";
+  // "כשרות מלאה" grades a place when it follows the place, or opens a clause right after one that
+  // names a place ("מסעדה בהשגחת הרבנות, כשרות מלאה"). "דורשים כשרות מלאה", "מקפידים - כשרות
+  // מלאה" and "דרישות: כשרות מלאה" are about the traveller.
+  // "כשרות מלאה נדרשת" is a requirement wherever it stands.
+  const required = /^\s*(?:נדרש|נדרשת|נדרשים|דרושה|דרוש|חובה)(?!\p{L})/u.test(text.slice(index + match.length));
+  if (/מלאה?$/u.test(match) && !required) {
+    if (PLACE.test(prev)) return true;
+    const before = (clauses.pop() ?? "").trim().split(/\s+/).filter(Boolean);
+    if (prevWords.length === 0 && before.some((w) => PLACE.test(w)) && !before.some((w) => OBSERVER.test(w))) return true;
+  }
   const prev2 = prevWords[prevWords.length - 2] ?? "";
   if (/ות$/u.test(prev) || /^ו?(?:עם|בעל|בעלת|בעלי)$/u.test(prev)) return true; // "מסעדות כשרות", "עם כשרות"
   // "תעודת / השגחת כשרות" belongs to a place only when attached to one ("בית חב״ד עם תעודת כשרות").
@@ -205,21 +222,38 @@ const CLAIM_LEAD = new RegExp(
   "u",
 );
 
+// A named supervising body is a kosher claim without the word "כשר" ("בהשגחת הרבנות", "בהשגחת
+// בד״ץ", "בהשגחת הרב לוי", "בהשגחת הרב של העיר"). A word after "הרב" is a name only if it isn't
+// "של" or a ה-word, so "הרב המקומי" isn't cut in half. Only known bodies, so "בהשגחת מציל" is left alone.
+const SUPERVISION_CLAIM = new RegExp(
+  `(?<!\\p{L})ו?ש?(?:ב|תחת\\s+)?השגחת\\s+(?:ה?רבנות(?:\\s+(?:ה?ראשית|ה?מקומית))?|בד[״"]?ץ|ה?רב(?:\\s+ה?(?:ראשי|מקומי))?\\s+של\\s+ה?\\p{L}+|ה?רב\\s+ה?(?:ראשי|מקומי)|ה?רב\\s+(?!(?:של|ה)\\p{L}*(?!\\p{L}))\\p{L}+|חב[״"]ד|OU)(?!\\p{L})`,
+  "gu",
+);
+// …unless the sentence tells the traveller to check it ("לוודא שהמסעדה בהשגחת הרבנות").
+const CHECK_BEFORE = /(?<!\p{L})(?:ל?בדוק|לוודא|לברר|בדקו|ודאו|לשאול|שאלו|אם)(?!\p{L})/u;
+
 /** `text` with every unsourced kosher claim removed; `changed` says whether there was one. */
 export function stripKosherClaims(text: string): { text: string; changed: boolean } {
   const masked = text.replace(KOSHER_CHECK, (m) => "\u0000".repeat(m.length));
-  let changed = false;
+  const claims: { index: number; length: number }[] = [];
+  for (const m of masked.matchAll(KOSHER_CLAIM)) {
+    if (isKosherClaim(masked, m.index ?? 0, m[0])) claims.push({ index: m.index ?? 0, length: m[0].length });
+  }
+  for (const m of masked.matchAll(SUPERVISION_CLAIM)) {
+    const clause = masked.slice(0, m.index).split(CLAUSE_END).pop() ?? "";
+    if (!CHECK_BEFORE.test(clause)) claims.push({ index: m.index ?? 0, length: m[0].length });
+  }
+  if (claims.length === 0) return { text, changed: false };
+  claims.sort((a, b) => a.index - b.index);
   let out = "";
   let last = 0;
-  for (const m of masked.matchAll(KOSHER_CLAIM)) {
-    if (!isKosherClaim(masked, m.index ?? 0, m[0])) continue;
-    changed = true;
+  for (const c of claims) {
+    if (c.index < last) continue; // overlaps a claim already removed
     // The words that only tie the claim to its place go with it ("עם תעודת", "שומרת", "מקפידה על").
-    const lead = CLAIM_LEAD.exec(text.slice(last, m.index));
-    out += text.slice(last, (m.index ?? 0) - (lead?.[0].length ?? 0));
-    last = (m.index ?? 0) + m[0].length;
+    const lead = CLAIM_LEAD.exec(text.slice(last, c.index));
+    out += text.slice(last, c.index - (lead?.[0].length ?? 0));
+    last = c.index + c.length;
   }
-  if (!changed) return { text, changed: false };
   out += text.slice(last);
   return { text: tidy(out), changed: true };
 }
