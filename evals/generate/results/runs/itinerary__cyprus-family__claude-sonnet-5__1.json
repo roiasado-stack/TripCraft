@@ -1,0 +1,403 @@
+{
+ "kind": "itinerary",
+ "fixture": "cyprus-family",
+ "model": "claude-sonnet-5",
+ "run": 1,
+ "hard": {
+  "duplicate": [
+   "2027-08-12 09:30 ארוחת בוקר במלון",
+   "2027-08-12 10:30 קניות בקינגס אווניו מול",
+   "2027-08-12 13:00 ארוחת צהריים בקניון",
+   "2027-08-12 16:00 ספורט ימי בחוף גרוסקיפו",
+   "2027-08-12 19:30 ארוחת ערב בטיילת פאפוס"
+  ]
+ },
+ "soft": {
+  "shabbat": [],
+  "far": [],
+  "itemCount": 33
+ },
+ "items": [
+  {
+   "day_date": "2027-08-08",
+   "start_time": "11:25",
+   "title": "נחיתה בשדה התעופה פאפוס",
+   "description": "נחיתת הטיסה מתל אביב, איסוף מזוודות ויציאה לכיוון המלון",
+   "category": "transport",
+   "location": "Paphos International Airport",
+   "wikipedia_title": "Paphos International Airport",
+   "lat": 34.718,
+   "lng": 32.4857
+  },
+  {
+   "day_date": "2027-08-08",
+   "start_time": "12:15",
+   "title": "נסיעה למלון וצ'ק-אין",
+   "description": "נסיעה במונית/רכב שכור מהשדה אל Coral Family Apartments בקוראל ביי, התארגנות בחדרים ומנוחה קצרה אחרי הטיסה",
+   "category": "transport",
+   "location": "Coral Bay, Paphos",
+   "wikipedia_title": null,
+   "lat": 34.859,
+   "lng": 32.374
+  },
+  {
+   "day_date": "2027-08-08",
+   "start_time": "16:00",
+   "title": "שעה קלה בחוף קוראל ביי",
+   "description": "זמן נינוח בחוף הקרוב למלון, מתאים להתאקלמות עם ילד קטן, מים רדודים ונוחים",
+   "category": "activity",
+   "location": "Coral Bay",
+   "wikipedia_title": "Coral Bay, Cyprus",
+   "lat": 34.8605,
+   "lng": 32.3722
+  },
+  {
+   "day_date": "2027-08-08",
+   "start_time": "19:30",
+   "title": "ארוחת ערב במסעדה מקומית",
+   "description": "ארוחת ערב קלילה במסעדה טברנה באזור קוראל ביי, תפריט ידידותי למשפחות",
+   "category": "food",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": 34.8598,
+   "lng": 32.3755
+  },
+  {
+   "day_date": "2027-08-09",
+   "start_time": "09:30",
+   "title": "ארוחת בוקר ומנוחה",
+   "description": "ארוחת בוקר באזור המלון לפני יציאה ליום הים",
+   "category": "food",
+   "location": "Coral Bay, Paphos",
+   "wikipedia_title": null,
+   "lat": 34.859,
+   "lng": 32.374
+  },
+  {
+   "day_date": "2027-08-09",
+   "start_time": "10:30",
+   "title": "בוקר בחוף קוראל ביי",
+   "description": "רחצה ומשחקי חול, מומלץ להגיע מוקדם לפני החום הגדול, מתאים לכל הגילאים כולל פעוט",
+   "category": "activity",
+   "location": "Coral Bay",
+   "wikipedia_title": "Coral Bay, Cyprus",
+   "lat": 34.8605,
+   "lng": 32.3722
+  },
+  {
+   "day_date": "2027-08-09",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים",
+   "description": "ארוחת צהריים במסעדת חוף עם תפריט ים תיכוני",
+   "category": "food",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": 34.86,
+   "lng": 32.373
+  },
+  {
+   "day_date": "2027-08-09",
+   "start_time": "17:00",
+   "title": "ביקור בנמל פאפוס העתיק",
+   "description": "טיול רגלי נעים לאורך הנמל ההיסטורי, צפייה במבצר פאפוס מבחוץ, מתאים לעגלת ילדים",
+   "category": "activity",
+   "location": "Paphos Harbour",
+   "wikipedia_title": "Paphos Castle",
+   "lat": 34.7527,
+   "lng": 32.407
+  },
+  {
+   "day_date": "2027-08-09",
+   "start_time": "19:30",
+   "title": "ארוחת ערב ליד הנמל",
+   "description": "ארוחת ערב במסעדת דגים עם נוף לנמל",
+   "category": "food",
+   "location": "Paphos Harbour",
+   "wikipedia_title": null,
+   "lat": 34.753,
+   "lng": 32.4075
+  },
+  {
+   "day_date": "2027-08-10",
+   "start_time": "09:00",
+   "title": "ביקור בקברי המלכים",
+   "description": "אתר ארכיאולוגי מרשים מתקופה הלניסטית-רומית, מומלץ להגיע בבוקר לפני החום, יש שטחים פתוחים שדורשים הליכה",
+   "category": "activity",
+   "location": "Tombs of the Kings",
+   "wikipedia_title": "Tombs of the Kings (Paphos)",
+   "lat": 34.7686,
+   "lng": 32.3983
+  },
+  {
+   "day_date": "2027-08-10",
+   "start_time": "12:00",
+   "title": "ארוחת צהריים בעיר העתיקה",
+   "description": "ארוחה קלה באזור קאטו פאפוס לאחר הביקור באתר",
+   "category": "food",
+   "location": "Kato Paphos",
+   "wikipedia_title": null,
+   "lat": 34.756,
+   "lng": 32.408
+  },
+  {
+   "day_date": "2027-08-10",
+   "start_time": "14:30",
+   "title": "קניות בשוק ובחנויות קאטו פאפוס",
+   "description": "זמן קניות וטיול בחנויות ובשוק המקומי, מתאים במיוחד למאיה",
+   "category": "activity",
+   "location": "Kato Paphos Market",
+   "wikipedia_title": null,
+   "lat": 34.7555,
+   "lng": 32.409
+  },
+  {
+   "day_date": "2027-08-10",
+   "start_time": "17:00",
+   "title": "מיני גולף משפחתי",
+   "description": "פעילות ספורט קלילה ומהנה למשפחה, מומלץ לוודא שעות פעילות מראש בעונה",
+   "category": "activity",
+   "location": "Paphos Mini Golf",
+   "wikipedia_title": null,
+   "lat": 34.77,
+   "lng": 32.415
+  },
+  {
+   "day_date": "2027-08-10",
+   "start_time": "19:30",
+   "title": "ארוחת ערב",
+   "description": "ארוחת ערב במסעדה משפחתית באזור קאטו פאפוס",
+   "category": "food",
+   "location": "Kato Paphos",
+   "wikipedia_title": null,
+   "lat": 34.757,
+   "lng": 32.41
+  },
+  {
+   "day_date": "2027-08-11",
+   "start_time": "09:30",
+   "title": "ביקור בגן החיות של פאפוס",
+   "description": "גן חיות משפחתי עם שטחי צל, מתאים מאוד לילד בן 2 ולכל המשפחה",
+   "category": "activity",
+   "location": "Pafos Zoo",
+   "wikipedia_title": "Pafos Zoo",
+   "lat": 34.822,
+   "lng": 32.428
+  },
+  {
+   "day_date": "2027-08-11",
+   "start_time": "13:00",
+   "title": "ארוחת צהריים",
+   "description": "ארוחת צהריים במסעדה סמוכה לגן החיות",
+   "category": "food",
+   "location": "Peyia",
+   "wikipedia_title": null,
+   "lat": 34.82,
+   "lng": 32.41
+  },
+  {
+   "day_date": "2027-08-11",
+   "start_time": "15:30",
+   "title": "זמן חופשי בחוף קוראל ביי",
+   "description": "מנוחה ורחצה בחוף הקרוב למלון אחרי יום פעיל",
+   "category": "free",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-08-11",
+   "start_time": "17:30",
+   "title": "ביקור בסלע אפרודיטה",
+   "description": "נסיעה קצרה לנקודת נוף מיתולוגית מרשימה על חוף הים, מומלץ לצלם בשעות אחר הצהריים המאוחרות",
+   "category": "activity",
+   "location": "Petra tou Romiou",
+   "wikipedia_title": "Petra tou Romiou",
+   "lat": 34.6587,
+   "lng": 32.625
+  },
+  {
+   "day_date": "2027-08-11",
+   "start_time": "20:00",
+   "title": "ארוחת ערב",
+   "description": "ארוחת ערב במסעדה בדרך חזרה למלון",
+   "category": "food",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": 34.8595,
+   "lng": 32.3745
+  },
+  {
+   "day_date": "2027-08-12",
+   "start_time": "09:30",
+   "title": "ארוחת בוקר במלון",
+   "description": "ארוחת בוקר רגועה בדירות קוראל פמילי לפני יציאה ליום הקניות",
+   "category": "food",
+   "location": "Coral Family Apartments",
+   "wikipedia_title": null,
+   "lat": 34.8347,
+   "lng": 32.3822
+  },
+  {
+   "day_date": "2027-08-12",
+   "start_time": "10:30",
+   "title": "קניות בקינגס אווניו מול",
+   "description": "מרכז קניות מקורה עם חנויות אופנה וספורט, מתאים במיוחד למאיה",
+   "category": "activity",
+   "location": "Kings Avenue Mall, Paphos",
+   "wikipedia_title": null,
+   "lat": 34.7733,
+   "lng": 32.428
+  },
+  {
+   "day_date": "2027-08-12",
+   "start_time": "13:00",
+   "title": "ארוחת צהריים בקניון",
+   "description": "ארוחה קלה באחת ממסעדות הקניון",
+   "category": "food",
+   "location": "Kings Avenue Mall, Paphos",
+   "wikipedia_title": null,
+   "lat": 34.7733,
+   "lng": 32.428
+  },
+  {
+   "day_date": "2027-08-12",
+   "start_time": "16:00",
+   "title": "ספורט ימי בחוף גרוסקיפו",
+   "description": "פעילות כמו בננה בוט או קיאקים למאיה, דנה ורונן נחים על החוף עם עידו",
+   "category": "activity",
+   "location": "Geroskipou Beach",
+   "wikipedia_title": null,
+   "lat": 34.757,
+   "lng": 32.461
+  },
+  {
+   "day_date": "2027-08-12",
+   "start_time": "19:30",
+   "title": "ארוחת ערב בטיילת פאפוס",
+   "description": "ארוחת ערב משפחתית במסעדה על הטיילת",
+   "category": "food",
+   "location": "Paphos Promenade",
+   "wikipedia_title": null,
+   "lat": 34.752,
+   "lng": 32.407
+  },
+  {
+   "day_date": "2027-08-13",
+   "start_time": "09:30",
+   "title": "ארוחת בוקר במלון",
+   "description": "ארוחת בוקר לפני יציאה ליום כיף במים",
+   "category": "food",
+   "location": "Coral Family Apartments",
+   "wikipedia_title": null,
+   "lat": 34.8347,
+   "lng": 32.3822
+  },
+  {
+   "day_date": "2027-08-13",
+   "start_time": "10:30",
+   "title": "פארק מים אפרודיטה",
+   "description": "יום כיף משפחתי במגלשות מים, מומלץ לוודא שעות פתיחה מראש בעונה",
+   "category": "activity",
+   "location": "Aphrodite Waterpark, Pegeia",
+   "wikipedia_title": null,
+   "lat": 34.846,
+   "lng": 32.41
+  },
+  {
+   "day_date": "2027-08-13",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים בפארק המים",
+   "description": "ארוחה קלה באזור המזנונים של הפארק",
+   "category": "food",
+   "location": "Aphrodite Waterpark, Pegeia",
+   "wikipedia_title": null,
+   "lat": 34.846,
+   "lng": 32.41
+  },
+  {
+   "day_date": "2027-08-13",
+   "start_time": "17:00",
+   "title": "מנוחה בבריכת המלון",
+   "description": "זמן חופשי ומנוחה אחרי יום פעיל, מתאים לעידו ולכל המשפחה",
+   "category": "free",
+   "location": "Coral Family Apartments",
+   "wikipedia_title": null,
+   "lat": 34.8347,
+   "lng": 32.3822
+  },
+  {
+   "day_date": "2027-08-13",
+   "start_time": "19:30",
+   "title": "ארוחת ערב בעיר העתיקה",
+   "description": "ארוחת ערב אחרונה בטברנה מקומית בעיר העתיקה של פאפוס",
+   "category": "food",
+   "location": "Paphos Old Town",
+   "wikipedia_title": null,
+   "lat": 34.756,
+   "lng": 32.407
+  },
+  {
+   "day_date": "2027-08-14",
+   "start_time": "08:30",
+   "title": "ארוחת בוקר וצ'ק-אאוט",
+   "description": "ארוחת בוקר אחרונה וסידור חפצים לפני עזיבת הדירה",
+   "category": "food",
+   "location": "Coral Family Apartments",
+   "wikipedia_title": null,
+   "lat": 34.8347,
+   "lng": 32.3822
+  },
+  {
+   "day_date": "2027-08-14",
+   "start_time": "09:30",
+   "title": "זמן חופשי קרוב למלון",
+   "description": "טיול קצר ברגל בסביבת קוראל ביי לפני היציאה לשדה",
+   "category": "free",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": 34.8333,
+   "lng": 32.3833
+  },
+  {
+   "day_date": "2027-08-14",
+   "start_time": "12:00",
+   "title": "ארוחת צהריים קלה ליד המלון",
+   "description": "ארוחה אחרונה בבית קפה קרוב לדירה לפני הנסיעה לשדה",
+   "category": "food",
+   "location": "Coral Bay",
+   "wikipedia_title": null,
+   "lat": 34.8333,
+   "lng": 32.3833
+  },
+  {
+   "day_date": "2027-08-14",
+   "start_time": "14:00",
+   "title": "נסיעה לשדה התעופה פאפוס",
+   "description": "נסיעה משדה המלון לשדה התעופה, הגעה משוערת בשעה 14:30, כשעתיים לפני ההמראה בשעה 18:30",
+   "category": "transport",
+   "location": "Paphos International Airport",
+   "wikipedia_title": "Paphos International Airport",
+   "lat": 34.718,
+   "lng": 32.4857
+  }
+ ],
+ "calls": [
+  {
+   "ms": 51691,
+   "inputTokens": 1635,
+   "outputTokens": 4201,
+   "costUsd": 0.04528,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[\n{\"day_date\":\"2027-08-08\",\"start_time\":\"11:25\",\"title\":\"נחיתה בשדה התעופה פאפוס\",\"description\":\"נחיתת הטיסה מתל אביב, איסוף מזוודות ויציאה לכיוון המלון\",\"category\":\"transport\",\"location\":\"Paphos International Airport\",\"wikipedia_title\":\"Paphos International Airport\",\"lat\":34.7180,\"lng\":32.4857},\n{\"day_date\":\"2027-08-08\",\"start_time\":\"12:15\",\"title\":\"נסיעה למלון וצ'ק-אין\",\"description\":\"נסיעה במונית/רכב שכור מהשדה אל Coral Family Apartments בקוראל ביי, התארגנות בחדרים ומנוחה קצרה אחרי הטיסה\",\"category\":\"transport\",\"location\":\"Coral Bay, Paphos\",\"wikipedia_title\":null,\"lat\":34.8590,\"lng\":32.3740},\n{\"day_date\":\"2027-08-08\",\"start_time\":\"16:00\",\"title\":\"שעה קלה בחוף קוראל ביי\",\"description\":\"זמן נינוח בחוף הקרוב למלון, מתאים להתאקלמות עם ילד קטן, מים רדודים ונוחים\",\"category\":\"activity\",\"location\":\"Coral Bay\",\"wikipedia_title\":\"Coral Bay, Cyprus\",\"lat\":34.8605,\"lng\":32.3722},\n{\"day_date\":\"2027-08-08\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב במסעדה מקומית\",\"description\":\"ארוחת ערב קלילה במסעדה טברנה באזור קוראל ביי, תפריט ידידותי למשפחות\",\"category\":\"food\",\"location\":\"Coral Bay\",\"wikipedia_title\":null,\"lat\":34.8598,\"lng\":32.3755},\n\n{\"day_date\":\"2027-08-09\",\"start_time\":\"09:30\",\"title\":\"ארוחת בוקר ומנוחה\",\"description\":\"ארוחת בוקר באזור המלון לפני יציאה ליום הים\",\"category\":\"food\",\"location\":\"Coral Bay, Paphos\",\"wikipedia_title\":null,\"lat\":34.8590,\"lng\":32.3740},\n{\"day_date\":\"2027-08-09\",\"start_time\":\"10:30\",\"title\":\"בוקר בחוף קוראל ביי\",\"description\":\"רחצה ומשחקי חול, מומלץ להגיע מוקדם לפני החום הגדול, מתאים לכל הגילאים כולל פעוט\",\"category\":\"activity\",\"location\":\"Coral Bay\",\"wikipedia_title\":\"Coral Bay, Cyprus\",\"lat\":34.8605,\"lng\":32.3722},\n{\"day_date\":\"2027-08-09\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים\",\"description\":\"ארוחת צהריים במסעדת חוף עם תפריט ים תיכוני\",\"category\":\"food\",\"location\":\"Coral Bay\",\"wikipedia_title\":null,\"lat\":34.8600,\"lng\":32.3730},\n{\"day_date\":\"2027-08-09\",\"start_time\":\"17:00\",\"title\":\"ביקור בנמל פאפוס העתיק\",\"description\":\"טיול רגלי נעים לאורך הנמל ההיסטורי, צפייה במבצר פאפוס מבחוץ, מתאים לעגלת ילדים\",\"category\":\"activity\",\"location\":\"Paphos Harbour\",\"wikipedia_title\":\"Paphos Castle\",\"lat\":34.7527,\"lng\":32.4070},\n{\"day_date\":\"2027-08-09\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב ליד הנמל\",\"description\":\"ארוחת ערב במסעדת דגים עם נוף לנמל\",\"category\":\"food\",\"location\":\"Paphos Harbour\",\"wikipedia_title\":null,\"lat\":34.7530,\"lng\":32.4075},\n\n{\"day_date\":\"2027-08-10\",\"start_time\":\"09:00\",\"title\":\"ביקור בקברי המלכים\",\"description\":\"אתר ארכיאולוגי מרשים מתקופה הלניסטית-רומית, מומלץ להגיע בבוקר לפני החום, יש שטחים פתוחים שדורשים הליכה\",\"category\":\"activity\",\"location\":\"Tombs of the Kings\",\"wikipedia_title\":\"Tombs of the Kings (Paphos)\",\"lat\":34.7686,\"lng\":32.3983},\n{\"day_date\":\"2027-08-10\",\"start_time\":\"12:00\",\"title\":\"ארוחת צהריים בעיר העתיקה\",\"description\":\"ארוחה קלה באזור קאטו פאפוס לאחר הביקור באתר\",\"category\":\"food\",\"location\":\"Kato Paphos\",\"wikipedia_title\":null,\"lat\":34.7560,\"lng\":32.4080},\n{\"day_date\":\"2027-08-10\",\"start_time\":\"14:30\",\"title\":\"קניות בשוק ובחנויות קאטו פאפוס\",\"description\":\"זמן קניות וטיול בחנויות ובשוק המקומי, מתאים במיוחד למאיה\",\"category\":\"activity\",\"location\":\"Kato Paphos Market\",\"wikipedia_title\":null,\"lat\":34.7555,\"lng\":32.4090},\n{\"day_date\":\"2027-08-10\",\"start_time\":\"17:00\",\"title\":\"מיני גולף משפחתי\",\"description\":\"פעילות ספורט קלילה ומהנה למשפחה, מומלץ לוודא שעות פעילות מראש בעונה\",\"category\":\"activity\",\"location\":\"Paphos Mini Golf\",\"wikipedia_title\":null,\"lat\":34.7700,\"lng\":32.4150},\n{\"day_date\":\"2027-08-10\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב\",\"description\":\"ארוחת ערב במסעדה משפחתית באזור קאטו פאפוס\",\"category\":\"food\",\"location\":\"Kato Paphos\",\"wikipedia_title\":null,\"lat\":34.7570,\"lng\":32.4100},\n\n{\"day_date\":\"2027-08-11\",\"start_time\":\"09:30\",\"title\":\"ביקור בגן החיות של פאפוס\",\"description\":\"גן חיות משפחתי עם שטחי צל, מתאים מאוד לילד בן 2 ולכל המשפחה\",\"category\":\"activity\",\"location\":\"Pafos Zoo\",\"wikipedia_title\":\"Pafos Zoo\",\"lat\":34.8220,\"lng\":32.4280},\n{\"day_date\":\"2027-08-11\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים\",\"description\":\"ארוחת צהריים במסעדה סמוכה לגן החיות\",\"category\":\"food\",\"location\":\"Peyia\",\"wikipedia_title\":null,\"lat\":34.8200,\"lng\":32.4100},\n{\"day_date\":\"2027-08-11\",\"start_time\":\"15:30\",\"title\":\"זמן חופשי בחוף קוראל ביי\",\"description\":\"מנוחה ורחצה בחוף הקרוב למלון אחרי יום פעיל\",\"category\":\"free\",\"location\":\"Coral Bay\"},\n{\"day_date\":\"2027-08-11\",\"start_time\":\"17:30\",\"title\":\"ביקור בסלע אפרודיטה\",\"description\":\"נסיעה קצרה לנקודת נוף מיתולוגית מרשימה על חוף הים, מומלץ לצלם בשעות אחר הצהריים המאוחרות\",\"category\":\"activity\",\"location\":\"Petra tou Romiou\",\"wikipedia_title\":\"Petra tou Romiou\",\"lat\":34.6587,\"lng\":32.6250},\n{\"day_date\":\"2027-08-11\",\"start_time\":\"20:00\",\"title\":\"ארוחת ערב\",\"description\":\"ארוחת ערב במסעדה בדרך חזרה למלון\",\"category\":\"food\",\"location\":\"Coral Bay\",\"wikipedia_title\":null,\"lat\":34.8595,\"lng\":32.3745}\n]}"
+  },
+  {
+   "ms": 87749,
+   "inputTokens": 2358,
+   "outputTokens": 6671,
+   "costUsd": 0.071426,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"09:30\",\"title\":\"ארוחת בוקר במלון\",\"description\":\"ארוחת בוקר רגועה בדירות קוראל פמילי לפני יציאה ליום הקניות\",\"category\":\"food\",\"location\":\"Coral Family Apartments\",\"wikipedia_title\":null,\"lat\":34.8347,\"lng\":32.3822},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"10:30\",\"title\":\"קניות בקינגס אווניו מול\",\"description\":\"מרכז קניות מקורה עם חנויות אופנה וספורט, מתאים במיוחד למאיה\",\"category\":\"activity\",\"location\":\"Kings Avenue Mall, Paphos\",\"wikipedia_title\":null,\"lat\":34.7733,\"lng\":32.4280},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים בקניון\",\"description\":\"ארוחה קלה באחת ממסעדות הקניון\",\"category\":\"food\",\"location\":\"Kings Avenue Mall, Paphos\",\"wikipedia_title\":null,\"lat\":34.7733,\"lng\":32.4280},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"16:00\",\"title\":\"ספורט ימי בחוף גרוסקיפו\",\"description\":\"פעילות כמו בננה בוט או קיאקים למאיה, דנה ורונן נחים על החוף עם עידו\",\"category\":\"activity\",\"location\":\"Geroskipou Beach\",\"wikipedia_title\":null,\"lat\":34.7570,\"lng\":32.4610},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב בטיילת פאפוס\",\"description\":\"ארוחת ערב משפחתית במסעדה על הטיילת\",\"category\":\"food\",\"location\":\"Paphos Promenade\",\"wikipedia_title\":null,\"lat\":34.7520,\"lng\":32.4070}\n],\n\"items2\":[]}\n```\n\n```json\n{\"items\":[\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"09:30\",\"title\":\"ארוחת בוקר במלון\",\"description\":\"ארוחת בוקר רגועה לפני יציאה ליום הקניות\",\"category\":\"food\",\"location\":\"Coral Family Apartments\",\"wikipedia_title\":null,\"lat\":34.8347,\"lng\":32.3822},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"10:30\",\"title\":\"קניות בקינגס אווניו מול\",\"description\":\"מרכז קניות מקורה עם חנויות אופנה וספורט, מתאים במיוחד למאיה\",\"category\":\"activity\",\"location\":\"Kings Avenue Mall, Paphos\",\"wikipedia_title\":null,\"lat\":34.7733,\"lng\":32.4280},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים בקניון\",\"description\":\"ארוחה קלה באחת ממסעדות הקניון\",\"category\":\"food\",\"location\":\"Kings Avenue Mall, Paphos\",\"wikipedia_title\":null,\"lat\":34.7733,\"lng\":32.4280},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"16:00\",\"title\":\"ספורט ימי בחוף גרוסקיפו\",\"description\":\"פעילות כמו בננה בוט או קיאקים למאיה, דנה ורונן נחים על החוף עם עידו\",\"category\":\"activity\",\"location\":\"Geroskipou Beach\",\"wikipedia_title\":null,\"lat\":34.7570,\"lng\":32.4610},\n  {\"day_date\":\"2027-08-12\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב בטיילת פאפוס\",\"description\":\"ארוחת ערב משפחתית במסעדה על הטיילת\",\"category\":\"food\",\"location\":\"Paphos Promenade\",\"wikipedia_title\":null,\"lat\":34.7520,\"lng\":32.4070},\n\n  {\"day_date\":\"2027-08-13\",\"start_time\":\"09:30\",\"title\":\"ארוחת בוקר במלון\",\"description\":\"ארוחת בוקר לפני יציאה ליום כיף במים\",\"category\":\"food\",\"location\":\"Coral Family Apartments\",\"wikipedia_title\":null,\"lat\":34.8347,\"lng\":32.3822},\n  {\"day_date\":\"2027-08-13\",\"start_time\":\"10:30\",\"title\":\"פארק מים אפרודיטה\",\"description\":\"יום כיף משפחתי במגלשות מים, מומלץ לוודא שעות פתיחה מראש בעונה\",\"category\":\"activity\",\"location\":\"Aphrodite Waterpark, Pegeia\",\"wikipedia_title\":null,\"lat\":34.8460,\"lng\":32.4100},\n  {\"day_date\":\"2027-08-13\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים בפארק המים\",\"description\":\"ארוחה קלה באזור המזנונים של הפארק\",\"category\":\"food\",\"location\":\"Aphrodite Waterpark, Pegeia\",\"wikipedia_title\":null,\"lat\":34.8460,\"lng\":32.4100},\n  {\"day_date\":\"2027-08-13\",\"start_time\":\"17:00\",\"title\":\"מנוחה בבריכת המלון\",\"description\":\"זמן חופשי ומנוחה אחרי יום פעיל, מתאים לעידו ולכל המשפחה\",\"category\":\"free\",\"location\":\"Coral Family Apartments\",\"wikipedia_title\":null,\"lat\":34.8347,\"lng\":32.3822},\n  {\"day_date\":\"2027-08-13\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב בעיר העתיקה\",\"description\":\"ארוחת ערב אחרונה בטברנה מקומית בעיר העתיקה של פאפוס\",\"category\":\"food\",\"location\":\"Paphos Old Town\",\"wikipedia_title\":null,\"lat\":34.7560,\"lng\":32.4070},\n\n  {\"day_date\":\"2027-08-14\",\"start_time\":\"08:30\",\"title\":\"ארוחת בוקר וצ'ק-אאוט\",\"description\":\"ארוחת בוקר אחרונה וסידור חפצים לפני עזיבת הדירה\",\"category\":\"food\",\"location\":\"Coral Family Apartments\",\"wikipedia_title\":null,\"lat\":34.8347,\"lng\":32.3822},\n  {\"day_date\":\"2027-08-14\",\"start_time\":\"09:30\",\"title\":\"זמן חופשי קרוב למלון\",\"description\":\"טיול קצר ברגל בסביבת קוראל ביי לפני היציאה לשדה\",\"category\":\"free\",\"location\":\"Coral Bay\",\"wikipedia_title\":null,\"lat\":34.8333,\"lng\":32.3833},\n  {\"day_date\":\"2027-08-14\",\"start_time\":\"12:00\",\"title\":\"ארוחת צהריים קלה ליד המלון\",\"description\":\"ארוחה אחרונה בבית קפה קרוב לדירה לפני הנסיעה לשדה\",\"category\":\"food\",\"location\":\"Coral Bay\",\"wikipedia_title\":null,\"lat\":34.8333,\"lng\":32.3833},\n  {\"day_date\":\"2027-08-14\",\"start_time\":\"14:00\",\"title\":\"נסיעה לשדה התעופה פאפוס\",\"description\":\"נסיעה משדה המלון לשדה התעופה, הגעה משוערת בשעה 14:30, כשעתיים לפני ההמראה בשעה 18:30\",\"category\":\"transport\",\"location\":\"Paphos International Airport\",\"wikipedia_title\":\"Paphos International Airport\",\"lat\":34.7180,\"lng\":32.4857}\n]}\n```"
+  }
+ ]
+}

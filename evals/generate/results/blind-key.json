@@ -1,0 +1,62 @@
+[
+ {
+  "fixture": "japan-18-days",
+  "run": 1,
+  "a": "claude-haiku-5-5",
+  "b": "claude-sonnet-5"
+ },
+ {
+  "fixture": "budapest-partial",
+  "run": 2,
+  "a": "claude-sonnet-5",
+  "b": "claude-haiku-5-5"
+ },
+ {
+  "fixture": "thailand-4-stops",
+  "run": 2,
+  "a": "claude-sonnet-5",
+  "b": "claude-haiku-5-5"
+ },
+ {
+  "fixture": "rome-shabbat",
+  "run": 1,
+  "a": "claude-sonnet-5",
+  "b": "claude-haiku-5-5"
+ },
+ {
+  "fixture": "budapest-partial",
+  "run": 1,
+  "a": "claude-haiku-5-5",
+  "b": "claude-sonnet-5"
+ },
+ {
+  "fixture": "rome-shabbat",
+  "run": 2,
+  "a": "claude-haiku-5-5",
+  "b": "claude-sonnet-5"
+ },
+ {
+  "fixture": "thailand-4-stops",
+  "run": 1,
+  "a": "claude-sonnet-5",
+  "b": "claude-haiku-5-5"
+ },
+ {
+  "fixture": "cyprus-family",
+  "run": 2,
+  "a": "claude-haiku-5-5",
+  "b": "claude-sonnet-5"
+ },
+ {
+  "fixture": "japan-18-days",
+  "run": 2,
+  "a": "claude-haiku-5-5",
+  "b": "claude-sonnet-5"
+ },
+ {
+  "fixture": "cyprus-family",
+  "run": 1,
+  "a": "claude-sonnet-5",
+  "b": "claude-haiku-5-5"
+ }
+]

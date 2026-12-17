@@ -1,0 +1,460 @@
+{
+ "kind": "itinerary",
+ "fixture": "rome-shabbat",
+ "model": "claude-haiku-5-5",
+ "run": 1,
+ "hard": {
+  "kosher_claim": [
+   "2027-04-11 13:30 ארוחת צהריים כשרה ברובע היהודי: ארוחת צהריים כשרה ברובע היהודי",
+   "2027-04-11 13:30 ארוחת צהריים כשרה ברובע היהודי: ארוחת צהריים במסעדה כשרה בגטו, עם מנות יהודיות-רומיות מסורתיות כמו ארטישוק מטוגן",
+   "2027-04-12 14:00 ארוחת צהריים כשרה או צמחונית ליד הוותיקן: ארוחת צהריים כשרה או צמחונית ליד הוותיקן",
+   "2027-04-13 14:00 ארוחת צהריים כשרה במרכז העיר: ארוחת צהריים כשרה במרכז העיר",
+   "2027-04-13 14:00 ארוחת צהריים כשרה במרכז העיר: ארוחת צהריים באזור המרכז, במסעדה כשרה או במסעדה עם אפשרויות כשרות",
+   "2027-04-14 13:00 ארוחת צהריים כשרה בטרסטוורה: ארוחת צהריים כשרה בטרסטוורה",
+   "2027-04-14 13:00 ארוחת צהריים כשרה בטרסטוורה: ארוחת צהריים במסעדה כשרה או במסעדה עם אפשרויות כשרות בשכונה",
+   "2027-04-15 12:30 ארוחת צהריים כשרה באזור בורגו: ארוחת צהריים כשרה באזור בורגו",
+   "2027-04-15 12:30 ארוחת צהריים כשרה באזור בורגו: ארוחת צהריים בשכונה הסמוכה לטירה, במסעדה כשרה או במסעדה עם תפריט כשר",
+   "2027-04-15 18:00 חזרה למלון ומנוחה: אפשר לבחור ארוחת ערב קלה בשכונה או במסעדה כשרה לפי ההעדפה",
+   "2027-04-16 12:30 ארוחת צהריים כשרה בטרסטוורה: ארוחת צהריים כשרה בטרסטוורה",
+   "2027-04-16 12:30 ארוחת צהריים כשרה בטרסטוורה: ארוחת צהריים מוקדמת לפני כניסת השבת, במסעדה כשרה או עם אפשרויות כשרות",
+   "2027-04-17 13:00 סעודת שבת צהריים במלון: ארוחת שבת כשרה במלון עם זמן מנוחה ושיחות משפחתיות וחברתיות"
+  ]
+ },
+ "soft": {
+  "shabbat": [
+   "2027-04-10 09:30 טיול רגלי לגיאניקולו (activity)",
+   "2027-04-10 13:00 סעודת שבת מוקדמת במלון (food)",
+   "2027-04-17 10:00 וילה דוריה פמפילי (activity)",
+   "2027-04-17 13:00 סעודת שבת צהריים במלון (food)"
+  ],
+  "far": [],
+  "itemCount": 37
+ },
+ "items": [
+  {
+   "day_date": "2027-04-09",
+   "start_time": "10:30",
+   "title": "נסיעה מנמל התעופה פיומיצ'ינו למלון",
+   "description": "נסיעה במונית או ברכבת FL1 עד תחנת טרסטוורה / ורגיני, ומשם הליכה קצרה למלון. מומלץ לתאם מונית מראש כדי לחסוך זמן, ולהגיע למלון לפני צהריים.",
+   "category": "transport",
+   "location": "נמל התעופה פיומיצ'ינו",
+   "wikipedia_title": "Leonardo da Vinci–Fiumicino Airport",
+   "lat": 41.8003,
+   "lng": 12.2389
+  },
+  {
+   "day_date": "2027-04-09",
+   "start_time": "12:30",
+   "title": "צ'ק-אין וארוחת צהריים בטרסטוורה",
+   "description": "הנחת מזוודות במלון Hotel Trastevere Centrale ומנוחה קצרה. לאחר מכן ארוחת צהריים באחת המסעדות הרומיות המסורתיות באזור. מומלץ לוודא כשרות לפני ההזמנה.",
+   "category": "food",
+   "location": "Hotel Trastevere Centrale",
+   "wikipedia_title": null,
+   "lat": 41.8835,
+   "lng": 12.4745
+  },
+  {
+   "day_date": "2027-04-09",
+   "start_time": "14:30",
+   "title": "הליכה ברחובות טרסטוורה והכנסייה",
+   "description": "טיול רגלי רגוע בשכונת טרסטוורה עם סמטאות, כיכרות ובתי קפה. בסיום, ביקור בכנסיית סנטה מריה בטרסטוורה, אחת מכנסיות הקדומות של רומא.",
+   "category": "activity",
+   "location": "Santa Maria in Trastevere",
+   "wikipedia_title": "Santa Maria in Trastevere",
+   "lat": 12.47,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-09",
+   "start_time": "17:30",
+   "title": "חזרה למלון והכנות לשבת",
+   "description": "חזרה למלון לפני כניסת השבת (לוודא שעת הדלקת הנרות, בערך 18:30). ערב רגוע במלון.",
+   "category": "free",
+   "location": "Hotel Trastevere Centrale",
+   "wikipedia_title": null,
+   "lat": 41.8835,
+   "lng": 12.4745
+  },
+  {
+   "day_date": "2027-04-10",
+   "start_time": "09:30",
+   "title": "טיול רגלי לגיאניקולו",
+   "description": "הליכה בעלייה קלה לגבעת הגיאניקולו, עם תצפית מרהיבה על רומא, ואפשרות לעצור בגנים ובאנדרטאות. מתאים לשבת כי ההליכה בהחלט אפשרית ללא נסיעה.",
+   "category": "activity",
+   "location": "Janiculum",
+   "wikipedia_title": "Janiculum",
+   "lat": 41.8903,
+   "lng": 12.4631
+  },
+  {
+   "day_date": "2027-04-10",
+   "start_time": "13:00",
+   "title": "סעודת שבת מוקדמת במלון",
+   "description": "סעודת שבת בחדר או באולם המלון, בהתאם לאפשרויות הכשרות ולאישורי המלון מראש. הכנה מוקדמת של מזון לשבת מומלצת.",
+   "category": "food",
+   "location": "Hotel Trastevere Centrale",
+   "wikipedia_title": null,
+   "lat": 41.8835,
+   "lng": 12.4745
+  },
+  {
+   "day_date": "2027-04-10",
+   "start_time": "17:00",
+   "title": "מנוחה ושיחות בשכונה",
+   "description": "זמן חופשי לנוחות, מנוחה וטיול קצר בשכונה לפני ארוחת הערב.",
+   "category": "free",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-11",
+   "start_time": "09:00",
+   "title": "ביקור בבית הכנסת הגדול של רומא",
+   "description": "ביקור בבית הכנסת הגדול (Tempio Maggiore) והמוזיאון היהודי הסמוך. מומלץ לבדוק מראש את שעות הפתיחה וההזמנה הנדרשת לביקור.",
+   "category": "activity",
+   "location": "Great Synagogue of Rome",
+   "wikipedia_title": "Great Synagogue of Rome",
+   "lat": 41.89,
+   "lng": 12.4789
+  },
+  {
+   "day_date": "2027-04-11",
+   "start_time": "11:00",
+   "title": "הליכה בגטו היהודי: פורטיקו אוקטביה ותיאטרון מרצלוס",
+   "description": "טיול רגלי ברובע היהודי ההיסטורי, עם ביקור בפורטיקו אוקטביה ובתיאטרון מרצלוס, ועצירה בסמטאות ובכיכרות הקטנות שמסביב.",
+   "category": "activity",
+   "location": "Portico of Octavia",
+   "wikipedia_title": "Portico of Octavia",
+   "lat": 41.8906,
+   "lng": 12.4775
+  },
+  {
+   "day_date": "2027-04-11",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים כשרה ברובע היהודי",
+   "description": "ארוחת צהריים במסעדה כשרה בגטו, עם מנות יהודיות-רומיות מסורתיות כמו ארטישוק מטוגן. מומלץ לבדוק שעות פתיחה והזמנה מראש.",
+   "category": "food",
+   "location": "הגטו היהודי ברומא",
+   "wikipedia_title": null,
+   "lat": 41.8915,
+   "lng": 12.477
+  },
+  {
+   "day_date": "2027-04-11",
+   "start_time": "16:00",
+   "title": "זמן חופשי בקמפו דה פיורי",
+   "description": "הליכה לכיכר קמפו דה פיורי עם שוק פתוח ובתי קפה, ואפשרות לקניות קלות לענת ולשאר החברים.",
+   "category": "free",
+   "location": "Campo de' Fiori",
+   "wikipedia_title": "Campo de' Fiori",
+   "lat": 41.8956,
+   "lng": 12.4723
+  },
+  {
+   "day_date": "2027-04-12",
+   "start_time": "08:30",
+   "title": "מוזיאוני הוותיקן וקפלת הסיסטין",
+   "description": "ביקור במוזיאוני הוותיקן וקפלת הסיסטין עם הציורים של מיכלאנג'לו. מומלץ להזמין כרטיסים מראש ולהגיע בבוקר מוקדם כדי להימנע מהצפיפות.",
+   "category": "activity",
+   "location": "Vatican Museums",
+   "wikipedia_title": "Vatican Museums",
+   "lat": 41.9065,
+   "lng": 12.4536
+  },
+  {
+   "day_date": "2027-04-12",
+   "start_time": "12:30",
+   "title": "ביקור בבזיליקת פטרוס הקדוש",
+   "description": "ביקור בבזיליקה המרכזית של הוותיקן והכיכר המפורסמת. לקחת בחשבון כי יש בדיקת ביטחון בכניסה.",
+   "category": "activity",
+   "location": "St. Peter's Basilica",
+   "wikipedia_title": "St. Peter's Basilica",
+   "lat": 41.9022,
+   "lng": 12.4539
+  },
+  {
+   "day_date": "2027-04-12",
+   "start_time": "14:00",
+   "title": "ארוחת צהריים כשרה או צמחונית ליד הוותיקן",
+   "description": "ארוחת צהריים באזור הוותיקן. מומלץ לבדוק מסעדה כשרה או מסעדה עם אופציות כשרות מראש.",
+   "category": "food",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-12",
+   "start_time": "17:00",
+   "title": "הליכה לפנתיאון ולפיאצה נבונה",
+   "description": "הליכה רגועה לפנתיאון ולאחר מכן לפיאצה נבונה עם הפסלים והמעיינות, ואפשרות לקפה ולתצפית על הכיכר בשעות הערב.",
+   "category": "activity",
+   "location": "Piazza Navona",
+   "wikipedia_title": "Piazza Navona",
+   "lat": 41.8992,
+   "lng": 12.4731
+  },
+  {
+   "day_date": "2027-04-13",
+   "start_time": "09:00",
+   "title": "הקולוסאום",
+   "description": "ביקור באמפיתיאטרון הקולוסאום, אחד מסמלי רומא. מומלץ לרכוש כרטיסים מראש, כולל אפשרות לביקור בקומות העליונות.",
+   "category": "activity",
+   "location": "Colosseum",
+   "wikipedia_title": "Colosseum",
+   "lat": 41.8902,
+   "lng": 12.4922
+  },
+  {
+   "day_date": "2027-04-13",
+   "start_time": "11:30",
+   "title": "הפורום הרומי והפאלאטין",
+   "description": "טיול בשרידי הפורום הרומי ובגבעת הפאלאטין, עם הסברים על ההיסטוריה של האימפריה הרומית. מתאים לגדי ולאלי במיוחד.",
+   "category": "activity",
+   "location": "Roman Forum",
+   "wikipedia_title": "Roman Forum",
+   "lat": 41.8925,
+   "lng": 12.4853
+  },
+  {
+   "day_date": "2027-04-13",
+   "start_time": "14:00",
+   "title": "ארוחת צהריים כשרה במרכז העיר",
+   "description": "ארוחת צהריים באזור המרכז, במסעדה כשרה או במסעדה עם אפשרויות כשרות. מומלץ לבדוק מראש.",
+   "category": "food",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-13",
+   "start_time": "16:00",
+   "title": "מזרקת טרווי וקניות ברחוב קורסו",
+   "description": "ביקור במזרקת טרווי המפורסמת ולאחר מכן הליכה לרחוב דל קורסו ולרחובות הסמוכים לקניות, מתאים במיוחד לענת.",
+   "category": "free",
+   "location": "Trevi Fountain",
+   "wikipedia_title": "Trevi Fountain",
+   "lat": 41.9009,
+   "lng": 12.4833
+  },
+  {
+   "day_date": "2027-04-14",
+   "start_time": "09:30",
+   "title": "מוזיאוני קפיטולין",
+   "description": "ביקור במוזיאון העתיק בעולם, עם פסלים רומיים מפורסמים וציורים מהרנסנס. מומלץ להתחיל בבוקר כדי להספיק את האוסף בקצב נוח.",
+   "category": "activity",
+   "location": "Musei Capitolini, Piazza del Campidoglio",
+   "wikipedia_title": "Capitoline Museums",
+   "lat": 41.8931,
+   "lng": 12.4828
+  },
+  {
+   "day_date": "2027-04-14",
+   "start_time": "13:00",
+   "title": "ארוחת צהריים כשרה בטרסטוורה",
+   "description": "ארוחת צהריים במסעדה כשרה או במסעדה עם אפשרויות כשרות בשכונה. מומלץ לוודא מראש את שעות הפתיחה והכשרות.",
+   "category": "food",
+   "location": "Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.8895,
+   "lng": 12.4697
+  },
+  {
+   "day_date": "2027-04-14",
+   "start_time": "15:30",
+   "title": "קניות ברחוב קורונארי",
+   "description": "הליכה ברחוב הקורונארי המפורסם עם חנויות עתיקות, אומנות, קרמיקה ובתי מלאכה. זמן נעים לקניות קטנות ולהתרשמות מהאווירה.",
+   "category": "activity",
+   "location": "Via dei Coronari",
+   "wikipedia_title": "Via dei Coronari",
+   "lat": 41.8999,
+   "lng": 12.4689
+  },
+  {
+   "day_date": "2027-04-14",
+   "start_time": "19:00",
+   "title": "ערב חופשי בטרסטוורה",
+   "description": "זמן פנוי לטיול ערב ברחובות השכונה וארוחת ערב קלילה לפי בחירה, עם התאמה להעדפות הכשרות.",
+   "category": "free",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-15",
+   "start_time": "09:30",
+   "title": "טירת סנט אנג'לו",
+   "description": "ביקור בטירה ההיסטורית שהייתה במקור קבר של הקיסר אדריאנוס ובהמשך מבצר ומשכן האפיפיורים. כדאי לעלות לגג לנוף מרהיב על הטיבר ועל כיפת פטרוס הקדוש.",
+   "category": "activity",
+   "location": "Castel Sant'Angelo",
+   "wikipedia_title": "Castel Sant'Angelo",
+   "lat": 41.9031,
+   "lng": 12.4663
+  },
+  {
+   "day_date": "2027-04-15",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים כשרה באזור בורגו",
+   "description": "ארוחת צהריים בשכונה הסמוכה לטירה, במסעדה כשרה או במסעדה עם תפריט כשר. מומלץ לבדוק זמינות ושעות מראש.",
+   "category": "food",
+   "location": "Borgo, Rome",
+   "wikipedia_title": null,
+   "lat": 41.901,
+   "lng": 12.467
+  },
+  {
+   "day_date": "2027-04-15",
+   "start_time": "15:00",
+   "title": "פאלאצו אלטמפס",
+   "description": "ביקור במוזיאון בארמון מהמאה ה-16 עם אוסף פסלים רומיים ויוונים ושיש עתיק. מתאים למי שאוהב היסטוריה ואמנות בקצב רגוע.",
+   "category": "activity",
+   "location": "Palazzo Altemps",
+   "wikipedia_title": "Palazzo Altemps",
+   "lat": 41.8979,
+   "lng": 12.4721
+  },
+  {
+   "day_date": "2027-04-15",
+   "start_time": "18:00",
+   "title": "חזרה למלון ומנוחה",
+   "description": "זמן מנוחה במלון לפני ערב חופשי. אפשר לבחור ארוחת ערב קלה בשכונה או במסעדה כשרה לפי ההעדפה.",
+   "category": "free",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-16",
+   "start_time": "09:00",
+   "title": "שוק טרסטוורה (פיאצה סן קוזימאטו)",
+   "description": "שוק פתוח עם פירות, ירקות, גבינות ומוצרים מקומיים. השוק פעיל בבוקר ובצהריים המוקדמים, ומומלץ להגיע בזמן כדי לקנות מוצרים לפני כניסת השבת.",
+   "category": "activity",
+   "location": "Piazza San Cosimato, Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.8862,
+   "lng": 12.4733
+  },
+  {
+   "day_date": "2027-04-16",
+   "start_time": "10:30",
+   "title": "וילה פארנזינה",
+   "description": "וילה רנסנסית עם פרסקו מפורסם של רפאל וציורי קיר נוספים. כדאי לוודא מראש את שעות הפתיחה והימים הפתוחים.",
+   "category": "activity",
+   "location": "Villa Farnesina",
+   "wikipedia_title": "Villa Farnesina",
+   "lat": 41.8927,
+   "lng": 12.4678
+  },
+  {
+   "day_date": "2027-04-16",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים כשרה בטרסטוורה",
+   "description": "ארוחת צהריים מוקדמת לפני כניסת השבת, במסעדה כשרה או עם אפשרויות כשרות. מומלץ לוודא שהמקום פתוח בצהריים ביום שישי.",
+   "category": "food",
+   "location": "Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.89,
+   "lng": 12.469
+  },
+  {
+   "day_date": "2027-04-16",
+   "start_time": "15:00",
+   "title": "הכנות לשבת במלון",
+   "description": "זמן להתארגנות לשבת, הדלקת נרות והכנות לארוחת הערב במלון.",
+   "category": "free",
+   "location": null,
+   "wikipedia_title": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "day_date": "2027-04-17",
+   "start_time": "10:00",
+   "title": "וילה דוריה פמפילי",
+   "description": "הליכה בפארק הגדול והמטופח של רומא, עם שבילים רחבים, נוף ושטחים ירוקים. מתאים לטיול רגוע ברגל בשבת, בקצב נוח לכל המשתתפים.",
+   "category": "activity",
+   "location": "Villa Doria Pamphili",
+   "wikipedia_title": "Villa Doria Pamphili",
+   "lat": 41.8957,
+   "lng": 12.458
+  },
+  {
+   "day_date": "2027-04-17",
+   "start_time": "13:00",
+   "title": "סעודת שבת צהריים במלון",
+   "description": "ארוחת שבת כשרה במלון עם זמן מנוחה ושיחות משפחתיות וחברתיות.",
+   "category": "food",
+   "location": "Hotel Trastevere Centrale, Viale di Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.8815,
+   "lng": 12.4735
+  },
+  {
+   "day_date": "2027-04-17",
+   "start_time": "17:30",
+   "title": "הליכה לאורך הטיבר",
+   "description": "טיול רגלי רגוע לאורך גדת נהר הטיבר בשעות אחר הצהריים, עם נוף לשקיעה ואווירה נעימה בשכונה. ללא נסיעות או קניות בשבת.",
+   "category": "free",
+   "location": "Tiber River, Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.887,
+   "lng": 12.472
+  },
+  {
+   "day_date": "2027-04-18",
+   "start_time": "08:30",
+   "title": "ארוחת בוקר וצ'ק-אאוט מהמלון",
+   "description": "ארוחת בוקר במלון, סיום שהייה וצ'ק-אאוט. כדאי לארוז מוקדם כדי לצאת לשדה בזמן.",
+   "category": "food",
+   "location": "Hotel Trastevere Centrale, Viale di Trastevere",
+   "wikipedia_title": null,
+   "lat": 41.8815,
+   "lng": 12.4735
+  },
+  {
+   "day_date": "2027-04-18",
+   "start_time": "10:00",
+   "title": "הליכה קצרה לפונטה סיסטו",
+   "description": "הליכה קצרה וקרובה למלון לגשר ההיסטורי על הטיבר, עם נוף נעים לנהר ולשכונה לפני היציאה לשדה.",
+   "category": "activity",
+   "location": "Ponte Sisto",
+   "wikipedia_title": "Ponte Sisto",
+   "lat": 41.8899,
+   "lng": 12.4699
+  },
+  {
+   "day_date": "2027-04-18",
+   "start_time": "13:30",
+   "title": "נסיעה לשדה התעופה פיומיצ'ינו",
+   "description": "נסיעה מהמלון לשדה התעופה לפיומיצ'ינו עם רכבת או הסעה. שעת הגעה לשדה: עד 15:30, כדי להספיק לטיסה של 19:00.",
+   "category": "transport",
+   "location": "Fiumicino Airport",
+   "wikipedia_title": null,
+   "lat": 41.8003,
+   "lng": 12.2389
+  }
+ ],
+ "calls": [
+  {
+   "ms": 29166,
+   "inputTokens": 1715,
+   "outputTokens": 5885,
+   "costUsd": 0.003114,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[{\"day_date\":\"2027-04-09\",\"start_time\":\"10:30\",\"title\":\"נסיעה מנמל התעופה פיומיצ'ינו למלון\",\"description\":\"נסיעה במונית או ברכבת FL1 עד תחנת טרסטוורה / ורגיני, ומשם הליכה קצרה למלון. מומלץ לתאם מונית מראש כדי לחסוך זמן, ולהגיע למלון לפני צהריים.\",\"category\":\"transport\",\"location\":\"נמל התעופה פיומיצ'ינו\",\"wikipedia_title\":\"Leonardo da Vinci–Fiumicino Airport\",\"lat\":41.8003,\"lng\":12.2389},{\"day_date\":\"2027-04-09\",\"start_time\":\"12:30\",\"title\":\"צ'ק-אין וארוחת צהריים בטרסטוורה\",\"description\":\"הנחת מזוודות במלון Hotel Trastevere Centrale ומנוחה קצרה. לאחר מכן ארוחת צהריים באחת המסעדות הרומיות המסורתיות באזור. מומלץ לוודא כשרות לפני ההזמנה.\",\"category\":\"food\",\"location\":\"Hotel Trastevere Centrale\",\"lat\":41.8835,\"lng\":12.4745},{\"day_date\":\"2027-04-09\",\"start_time\":\"14:30\",\"title\":\"הליכה ברחובות טרסטוורה והכנסייה\",\"description\":\"טיול רגלי רגוע בשכונת טרסטוורה עם סמטאות, כיכרות ובתי קפה. בסיום, ביקור בכנסיית סנטה מריה בטרסטוורה, אחת מכנסיות הקדומות של רומא.\",\"category\":\"activity\",\"location\":\"Santa Maria in Trastevere\",\"wikipedia_title\":\"Santa Maria in Trastevere\",\"lat\":41.8894,\"lat\":12.4700},{\"day_date\":\"2027-04-09\",\"start_time\":\"17:30\",\"title\":\"חזרה למלון והכנות לשבת\",\"description\":\"חזרה למלון לפני כניסת השבת (לוודא שעת הדלקת הנרות, בערך 18:30). ערב רגוע במלון.\",\"category\":\"free\",\"location\":\"Hotel Trastevere Centrale\",\"lat\":41.8835,\"lng\":12.4745},{\"day_date\":\"2027-04-10\",\"start_time\":\"09:30\",\"title\":\"טיול רגלי לגיאניקולו\",\"description\":\"הליכה בעלייה קלה לגבעת הגיאניקולו, עם תצפית מרהיבה על רומא, ואפשרות לעצור בגנים ובאנדרטאות. מתאים לשבת כי ההליכה בהחלט אפשרית ללא נסיעה.\",\"category\":\"activity\",\"location\":\"Janiculum\",\"wikipedia_title\":\"Janiculum\",\"lat\":41.8903,\"lng\":12.4631},{\"day_date\":\"2027-04-10\",\"start_time\":\"13:00\",\"title\":\"סעודת שבת מוקדמת במלון\",\"description\":\"סעודת שבת בחדר או באולם המלון, בהתאם לאפשרויות הכשרות ולאישורי המלון מראש. הכנה מוקדמת של מזון לשבת מומלצת.\",\"category\":\"food\",\"location\":\"Hotel Trastevere Centrale\",\"lat\":41.8835,\"lng\":12.4745},{\"day_date\":\"2027-04-10\",\"start_time\":\"17:00\",\"title\":\"מנוחה ושיחות בשכונה\",\"description\":\"זמן חופשי לנוחות, מנוחה וטיול קצר בשכונה לפני ארוחת הערב.\",\"category\":\"free\",\"location\":null,\"wikipedia_title\":null},{\"day_date\":\"2027-04-11\",\"start_time\":\"09:00\",\"title\":\"ביקור בבית הכנסת הגדול של רומא\",\"description\":\"ביקור בבית הכנסת הגדול (Tempio Maggiore) והמוזיאון היהודי הסמוך. מומלץ לבדוק מראש את שעות הפתיחה וההזמנה הנדרשת לביקור.\",\"category\":\"activity\",\"location\":\"Great Synagogue of Rome\",\"wikipedia_title\":\"Great Synagogue of Rome\",\"lat\":41.8900,\"lng\":12.4789},{\"day_date\":\"2027-04-11\",\"start_time\":\"11:00\",\"title\":\"הליכה בגטו היהודי: פורטיקו אוקטביה ותיאטרון מרצלוס\",\"description\":\"טיול רגלי ברובע היהודי ההיסטורי, עם ביקור בפורטיקו אוקטביה ובתיאטרון מרצלוס, ועצירה בסמטאות ובכיכרות הקטנות שמסביב.\",\"category\":\"activity\",\"location\":\"Portico of Octavia\",\"wikipedia_title\":\"Portico of Octavia\",\"lat\":41.8906,\"lng\":12.4775},{\"day_date\":\"2027-04-11\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים כשרה ברובע היהודי\",\"description\":\"ארוחת צהריים במסעדה כשרה בגטו, עם מנות יהודיות-רומיות מסורתיות כמו ארטישוק מטוגן. מומלץ לבדוק שעות פתיחה והזמנה מראש.\",\"category\":\"food\",\"location\":\"הגטו היהודי ברומא\",\"lat\":41.8915,\"lng\":12.4770},{\"day_date\":\"2027-04-11\",\"start_time\":\"16:00\",\"title\":\"זמן חופשי בקמפו דה פיורי\",\"description\":\"הליכה לכיכר קמפו דה פיורי עם שוק פתוח ובתי קפה, ואפשרות לקניות קלות לענת ולשאר החברים.\",\"category\":\"free\",\"location\":\"Campo de' Fiori\",\"wikipedia_title\":\"Campo de' Fiori\",\"lat\":41.8956,\"lng\":12.4723},{\"day_date\":\"2027-04-12\",\"start_time\":\"08:30\",\"title\":\"מוזיאוני הוותיקן וקפלת הסיסטין\",\"description\":\"ביקור במוזיאוני הוותיקן וקפלת הסיסטין עם הציורים של מיכלאנג'לו. מומלץ להזמין כרטיסים מראש ולהגיע בבוקר מוקדם כדי להימנע מהצפיפות.\",\"category\":\"activity\",\"location\":\"Vatican Museums\",\"wikipedia_title\":\"Vatican Museums\",\"lat\":41.9065,\"lng\":12.4536},{\"day_date\":\"2027-04-12\",\"start_time\":\"12:30\",\"title\":\"ביקור בבזיליקת פטרוס הקדוש\",\"description\":\"ביקור בבזיליקה המרכזית של הוותיקן והכיכר המפורסמת. לקחת בחשבון כי יש בדיקת ביטחון בכניסה.\",\"category\":\"activity\",\"location\":\"St. Peter's Basilica\",\"wikipedia_title\":\"St. Peter's Basilica\",\"lat\":41.9022,\"lng\":12.4539},{\"day_date\":\"2027-04-12\",\"start_time\":\"14:00\",\"title\":\"ארוחת צהריים כשרה או צמחונית ליד הוותיקן\",\"description\":\"ארוחת צהריים באזור הוותיקן. מומלץ לבדוק מסעדה כשרה או מסעדה עם אופציות כשרות מראש.\",\"category\":\"food\",\"location\":null,\"wikipedia_title\":null},{\"day_date\":\"2027-04-12\",\"start_time\":\"17:00\",\"title\":\"הליכה לפנתיאון ולפיאצה נבונה\",\"description\":\"הליכה רגועה לפנתיאון ולאחר מכן לפיאצה נבונה עם הפסלים והמעיינות, ואפשרות לקפה ולתצפית על הכיכר בשעות הערב.\",\"category\":\"activity\",\"location\":\"Piazza Navona\",\"wikipedia_title\":\"Piazza Navona\",\"lat\":41.8992,\"lng\":12.4731},{\"day_date\":\"2027-04-13\",\"start_time\":\"09:00\",\"title\":\"הקולוסאום\",\"description\":\"ביקור באמפיתיאטרון הקולוסאום, אחד מסמלי רומא. מומלץ לרכוש כרטיסים מראש, כולל אפשרות לביקור בקומות העליונות.\",\"category\":\"activity\",\"location\":\"Colosseum\",\"wikipedia_title\":\"Colosseum\",\"lat\":41.8902,\"lng\":12.4922},{\"day_date\":\"2027-04-13\",\"start_time\":\"11:30\",\"title\":\"הפורום הרומי והפאלאטין\",\"description\":\"טיול בשרידי הפורום הרומי ובגבעת הפאלאטין, עם הסברים על ההיסטוריה של האימפריה הרומית. מתאים לגדי ולאלי במיוחד.\",\"category\":\"activity\",\"location\":\"Roman Forum\",\"wikipedia_title\":\"Roman Forum\",\"lat\":41.8925,\"lng\":12.4853},{\"day_date\":\"2027-04-13\",\"start_time\":\"14:00\",\"title\":\"ארוחת צהריים כשרה במרכז העיר\",\"description\":\"ארוחת צהריים באזור המרכז, במסעדה כשרה או במסעדה עם אפשרויות כשרות. מומלץ לבדוק מראש.\",\"category\":\"food\",\"location\":null,\"wikipedia_title\":null},{\"day_date\":\"2027-04-13\",\"start_time\":\"16:00\",\"title\":\"מזרקת טרווי וקניות ברחוב קורסו\",\"description\":\"ביקור במזרקת טרווי המפורסמת ולאחר מכן הליכה לרחוב דל קורסו ולרחובות הסמוכים לקניות, מתאים במיוחד לענת.\",\"category\":\"free\",\"location\":\"Trevi Fountain\",\"wikipedia_title\":\"Trevi Fountain\",\"lat\":41.9009,\"lng\":12.4833}]}\n```"
+  },
+  {
+   "ms": 39578,
+   "inputTokens": 2611,
+   "outputTokens": 8114,
+   "costUsd": 0.0043181,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[\n{\"day_date\":\"2027-04-14\",\"start_time\":\"09:30\",\"title\":\"מוזיאוני קפיטולין\",\"description\":\"ביקור במוזיאון העתיק בעולם, עם פסלים רומיים מפורסמים וציורים מהרנסנס. מומלץ להתחיל בבוקר כדי להספיק את האוסף בקצב נוח.\",\"category\":\"activity\",\"location\":\"Musei Capitolini, Piazza del Campidoglio\",\"wikipedia_title\":\"Capitoline Museums\",\"lat\":41.8931,\"lng\":12.4828},\n{\"day_date\":\"2027-04-14\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים כשרה בטרסטוורה\",\"description\":\"ארוחת צהריים במסעדה כשרה או במסעדה עם אפשרויות כשרות בשכונה. מומלץ לוודא מראש את שעות הפתיחה והכשרות.\",\"category\":\"food\",\"location\":\"Trastevere\",\"wikipedia_title\":null,\"lat\":41.8895,\"lng\":12.4697},\n{\"day_date\":\"2027-04-14\",\"start_time\":\"15:30\",\"title\":\"קניות ברחוב קורונארי\",\"description\":\"הליכה ברחוב הקורונארי המפורסם עם חנויות עתיקות, אומנות, קרמיקה ובתי מלאכה. זמן נעים לקניות קטנות ולהתרשמות מהאווירה.\",\"category\":\"activity\",\"location\":\"Via dei Coronari\",\"wikipedia_title\":\"Via dei Coronari\",\"lat\":41.8999,\"lng\":12.4689},\n{\"day_date\":\"2027-04-14\",\"start_time\":\"19:00\",\"title\":\"ערב חופשי בטרסטוורה\",\"description\":\"זמן פנוי לטיול ערב ברחובות השכונה וארוחת ערב קלילה לפי בחירה, עם התאמה להעדפות הכשרות.\",\"category\":\"free\"},\n\n{\"day_date\":\"2027-04-15\",\"start_time\":\"09:30\",\"title\":\"טירת סנט אנג'לו\",\"description\":\"ביקור בטירה ההיסטורית שהייתה במקור קבר של הקיסר אדריאנוס ובהמשך מבצר ומשכן האפיפיורים. כדאי לעלות לגג לנוף מרהיב על הטיבר ועל כיפת פטרוס הקדוש.\",\"category\":\"activity\",\"location\":\"Castel Sant'Angelo\",\"wikipedia_title\":\"Castel Sant'Angelo\",\"lat\":41.9031,\"lng\":12.4663},\n{\"day_date\":\"2027-04-15\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים כשרה באזור בורגו\",\"description\":\"ארוחת צהריים בשכונה הסמוכה לטירה, במסעדה כשרה או במסעדה עם תפריט כשר. מומלץ לבדוק זמינות ושעות מראש.\",\"category\":\"food\",\"location\":\"Borgo, Rome\",\"wikipedia_title\":null,\"lat\":41.9010,\"lng\":12.4670},\n{\"day_date\":\"2027-04-15\",\"start_time\":\"15:00\",\"title\":\"פאלאצו אלטמפס\",\"description\":\"ביקור במוזיאון בארמון מהמאה ה-16 עם אוסף פסלים רומיים ויוונים ושיש עתיק. מתאים למי שאוהב היסטוריה ואמנות בקצב רגוע.\",\"category\":\"activity\",\"location\":\"Palazzo Altemps\",\"wikipedia_title\":\"Palazzo Altemps\",\"lat\":41.8979,\"lng\":12.4721},\n{\"day_date\":\"2027-04-15\",\"start_time\":\"18:00\",\"title\":\"חזרה למלון ומנוחה\",\"description\":\"זמן מנוחה במלון לפני ערב חופשי. אפשר לבחור ארוחת ערב קלה בשכונה או במסעדה כשרה לפי ההעדפה.\",\"category\":\"free\"},\n\n{\"day_date\":\"2027-04-16\",\"start_time\":\"09:00\",\"title\":\"שוק טרסטוורה (פיאצה סן קוזימאטו)\",\"description\":\"שוק פתוח עם פירות, ירקות, גבינות ומוצרים מקומיים. השוק פעיל בבוקר ובצהריים המוקדמים, ומומלץ להגיע בזמן כדי לקנות מוצרים לפני כניסת השבת.\",\"category\":\"activity\",\"location\":\"Piazza San Cosimato, Trastevere\",\"wikipedia_title\":null,\"lat\":41.8862,\"lng\":12.4733},\n{\"day_date\":\"2027-04-16\",\"start_time\":\"10:30\",\"title\":\"וילה פארנזינה\",\"description\":\"וילה רנסנסית עם פרסקו מפורסם של רפאל וציורי קיר נוספים. כדאי לוודא מראש את שעות הפתיחה והימים הפתוחים.\",\"category\":\"activity\",\"location\":\"Villa Farnesina\",\"wikipedia_title\":\"Villa Farnesina\",\"lat\":41.8927,\"lng\":12.4678},\n{\"day_date\":\"2027-04-16\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים כשרה בטרסטוורה\",\"description\":\"ארוחת צהריים מוקדמת לפני כניסת השבת, במסעדה כשרה או עם אפשרויות כשרות. מומלץ לוודא שהמקום פתוח בצהריים ביום שישי.\",\"category\":\"food\",\"location\":\"Trastevere\",\"wikipedia_title\":null,\"lat\":41.8900,\"lng\":12.4690},\n{\"day_date\":\"2027-04-16\",\"start_time\":\"15:00\",\"title\":\"הכנות לשבת במלון\",\"description\":\"זמן להתארגנות לשבת, הדלקת נרות והכנות לארוחת הערב במלון.\",\"category\":\"free\"},\n\n{\"day_date\":\"2027-04-17\",\"start_time\":\"10:00\",\"title\":\"וילה דוריה פמפילי\",\"description\":\"הליכה בפארק הגדול והמטופח של רומא, עם שבילים רחבים, נוף ושטחים ירוקים. מתאים לטיול רגוע ברגל בשבת, בקצב נוח לכל המשתתפים.\",\"category\":\"activity\",\"location\":\"Villa Doria Pamphili\",\"wikipedia_title\":\"Villa Doria Pamphili\",\"lat\":41.8957,\"lng\":12.4580},\n{\"day_date\":\"2027-04-17\",\"start_time\":\"13:00\",\"title\":\"סעודת שבת צהריים במלון\",\"description\":\"ארוחת שבת כשרה במלון עם זמן מנוחה ושיחות משפחתיות וחברתיות.\",\"category\":\"food\",\"location\":\"Hotel Trastevere Centrale, Viale di Trastevere\",\"wikipedia_title\":null,\"lat\":41.8815,\"lng\":12.4735},\n{\"day_date\":\"2027-04-17\",\"start_time\":\"17:30\",\"title\":\"הליכה לאורך הטיבר\",\"description\":\"טיול רגלי רגוע לאורך גדת נהר הטיבר בשעות אחר הצהריים, עם נוף לשקיעה ואווירה נעימה בשכונה. ללא נסיעות או קניות בשבת.\",\"category\":\"free\",\"location\":\"Tiber River, Trastevere\",\"wikipedia_title\":null,\"lat\":41.8870,\"lng\":12.4720},\n\n{\"day_date\":\"2027-04-18\",\"start_time\":\"08:30\",\"title\":\"ארוחת בוקר וצ'ק-אאוט מהמלון\",\"description\":\"ארוחת בוקר במלון, סיום שהייה וצ'ק-אאוט. כדאי לארוז מוקדם כדי לצאת לשדה בזמן.\",\"category\":\"food\",\"location\":\"Hotel Trastevere Centrale, Viale di Trastevere\",\"wikipedia_title\":null,\"lat\":41.8815,\"lng\":12.4735},\n{\"day_date\":\"2027-04-18\",\"start_time\":\"10:00\",\"title\":\"הליכה קצרה לפונטה סיסטו\",\"description\":\"הליכה קצרה וקרובה למלון לגשר ההיסטורי על הטיבר, עם נוף נעים לנהר ולשכונה לפני היציאה לשדה.\",\"category\":\"activity\",\"location\":\"Ponte Sisto\",\"wikipedia_title\":\"Ponte Sisto\",\"lat\":41.8899,\"lng\":12.4699},\n{\"day_date\":\"2027-04-18\",\"start_time\":\"13:30\",\"title\":\"נסיעה לשדה התעופה פיומיצ'ינו\",\"description\":\"נסיעה מהמלון לשדה התעופה לפיומיצ'ינו עם רכבת או הסעה. שעת הגעה לשדה: עד 15:30, כדי להספיק לטיסה של 19:00.\",\"category\":\"transport\",\"location\":\"Fiumicino Airport\",\"wikipedia_title\":null,\"lat\":41.8003,\"lng\":12.2389}\n]}\n```"
+  }
+ ]
+}

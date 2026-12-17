@@ -6,7 +6,7 @@
  * supabase/functions/generate/day-window.ts, which caps a window at 7 days).
  */
 
-import { type FlightRow, dayRange, tripDays } from "../../supabase/functions/generate/bookings";
+import { type FlightRow, dayRange, tripDays } from "../../supabase/functions/generate/bookings.ts";
 
 /** Days per call: an 18-day trip plans in four 40-65s calls (local, 2026-11-16) instead of one 130-150s+ call. */
 export const ITINERARY_WINDOW_DAYS = 5;
