@@ -44,10 +44,12 @@ import { paidCallBudgetMs } from "../_shared/deadline.ts";
 import { MODEL_CALL_THREW_HEADER, failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
 import { SEASON_RULE, tripMonthsHe } from "./season.ts";
+import { DEFAULT_MODEL, modelFor } from "./models.ts";
 import { type ShabbatPlan, guardShabbatRows, keepsShabbat, neutralizeKosherRow, shabbatPromptLines } from "./shabbat.ts";
 import { loadShabbatPlan } from "./shabbat-lookup.ts";
 
-const MODEL = "claude-sonnet-5";
+// Model per call kind: models.ts (itineraries on Sonnet 5.5, #146; everything else here).
+const MODEL = DEFAULT_MODEL;
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 
 // Simple extraction/translation calls: less thinking, same answer, faster.
@@ -1732,6 +1734,7 @@ Never answer with the article of the surrounding city, region or country — e.g
 
     const runStart = Date.now();
     const llm = await callModel({
+      model: modelFor(body.kind),
       messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow, shabbatPlan) }],
     });
     const latencyMs = Date.now() - runStart;
