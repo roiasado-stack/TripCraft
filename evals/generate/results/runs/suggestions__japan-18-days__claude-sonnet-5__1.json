@@ -1,0 +1,281 @@
+{
+ "kind": "suggestions",
+ "fixture": "japan-18-days",
+ "model": "claude-sonnet-5",
+ "run": 1,
+ "hard": {},
+ "soft": {
+  "itemCount": 18
+ },
+ "items": [
+  {
+   "kind": "attraction",
+   "title": "מקדש סנסו-ג'י",
+   "description": "המקדש הבודהיסטי העתיק ביותר בטוקיו, ממוקם ממש באסאקוסה ליד המלון - מושלם למשה שאוהב היסטוריה, עם שדרת רחוב נקמיסה המסורתית.",
+   "tags": [
+    "history",
+    "temple",
+    "tokyo"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Sensō-ji",
+   "lat": 35.7148,
+   "lng": 139.7967
+  },
+  {
+   "kind": "attraction",
+   "title": "גן ריקוגיין",
+   "description": "גן יפני קלאסי ושקט עם אגם ושבילי הליכה, מהיפים בטוקיו בעונת עלי השלכת בנובמבר - חוויה רגועה בטבע עבור משה.",
+   "tags": [
+    "nature",
+    "garden",
+    "tokyo"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Rikugien",
+   "lat": 35.7287,
+   "lng": 139.7466
+  },
+  {
+   "kind": "attraction",
+   "title": "ארמון הקיסר של טוקיו",
+   "description": "מתחם הארמון הקיסרי עם חלקי הגנים הפתוחים לציבור וחפיר היסטורי - עניין רב להיסטוריה יחד עם טיול נעים בטבע.",
+   "tags": [
+    "history",
+    "palace",
+    "tokyo"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Tokyo Imperial Palace",
+   "lat": 35.6852,
+   "lng": 139.7528
+  },
+  {
+   "kind": "attraction",
+   "title": "מקדש פושימי אינארי",
+   "description": "אלפי שערי טוריאי אדומים המובילים במעלה ההר - אתר היסטורי ודתי מרשים, עם אפשרות להליכה בטבע להורים האוהבים גם היסטוריה וגם נוף.",
+   "tags": [
+    "history",
+    "nature",
+    "kyoto"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Fushimi Inari-taisha",
+   "lat": 34.9671,
+   "lng": 135.7727
+  },
+  {
+   "kind": "attraction",
+   "title": "קינקאקו-ג'י - הביתן הזהוב",
+   "description": "מקדש זן מרהיב מצופה זהב המשתקף באגם, אחד האתרים ההיסטוריים והנופיים המפורסמים ביותר ביפן.",
+   "tags": [
+    "history",
+    "culture",
+    "kyoto"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": "Kinkaku-ji",
+   "lat": 35.0394,
+   "lng": 135.7292
+  },
+  {
+   "kind": "attraction",
+   "title": "יער הבמבוק בארשיאמה",
+   "description": "שביל הליכה קסום בין במבוקים גבוהים, חוויית טבע ייחודית ליד קיוטו - מושלם לזוג שאוהב טבע ושקט, במיוחד בסתיו.",
+   "tags": [
+    "nature",
+    "forest",
+    "kyoto"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Arashiyama Bamboo Grove",
+   "lat": 35.0094,
+   "lng": 135.6667
+  },
+  {
+   "kind": "attraction",
+   "title": "טירת אוסקה",
+   "description": "טירה היסטורית מרשימה עם תצפית פנורמית ופארק סביבה עם עצי שלכת יפים בנובמבר - שילוב מושלם של היסטוריה וטבע.",
+   "tags": [
+    "history",
+    "castle",
+    "osaka"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": "Osaka Castle",
+   "lat": 34.6873,
+   "lng": 135.5262
+  },
+  {
+   "kind": "attraction",
+   "title": "דוטונבורי",
+   "description": "רחוב התרבות והאוכל התוסס של אוסקה עם שלטי ניאון, תעלה מוארת ומסעדות רבות - חוויה תרבותית וקולינרית עבור אסתר.",
+   "tags": [
+    "culture",
+    "food",
+    "osaka"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Dōtonbori",
+   "lat": 34.6687,
+   "lng": 135.5012
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת סושי מסורתית באסאקוסה",
+   "description": "מסעדת סושי איכותית קרובה למלון, מציעה חוויית פיינדיינינג יפנית אותנטית - מתאימה לתקציב גבוה וטעמה המעודן של אסתר.",
+   "tags": [
+    "food",
+    "sushi",
+    "tokyo"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "high",
+   "wikipedia_title": null,
+   "lat": 35.712,
+   "lng": 139.796
+  },
+  {
+   "kind": "restaurant",
+   "title": "איזקאיה מסורתית באסאקוסה",
+   "description": "מסעדה יפנית אווירתית המגישה מגוון מנות קטנות מסורתיות - חוויית תרבות אוכל יפנית מקומית.",
+   "tags": [
+    "food",
+    "culture",
+    "tokyo"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 35.711,
+   "lng": 139.799
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת קייסקי בגיון",
+   "description": "ארוחת קייסקי מסורתית רב-מנות באזור גיון ההיסטורי - חוויה קולינרית ותרבותית עשירה המתאימה לתקציב גבוה.",
+   "tags": [
+    "food",
+    "culture",
+    "kyoto"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "high",
+   "wikipedia_title": null,
+   "lat": 35.0037,
+   "lng": 135.7756
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת יודופו בארשיאמה",
+   "description": "מסעדה המתמחה בטופו רתוח מסורתי, מנה אופיינית לקיוטו - מתאימה לארוחה קלה וטעימה לאחר ביקור ביער הבמבוק.",
+   "tags": [
+    "food",
+    "vegetarian",
+    "kyoto"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 35.01,
+   "lng": 135.67
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת אוקונומיאקי בדוטונבורי",
+   "description": "מסעדה מקומית המתמחה בפנקייק היפני המפורסם אוקונומיאקי - טעימה קולינרית אותנטית של אוסקה.",
+   "tags": [
+    "food",
+    "osaka"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 34.669,
+   "lng": 135.5015
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת וואגיו יוקרתית באוסקה",
+   "description": "מסעדת סטייקים המגישה בשר וואגיו איכותי בסגנון טפאניאקי - חוויה קולינרית מפנקת המתאימה לתקציב גבוה.",
+   "tags": [
+    "food",
+    "wagyu",
+    "osaka"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "high",
+   "wikipedia_title": null,
+   "lat": 34.67,
+   "lng": 135.501
+  },
+  {
+   "kind": "tip",
+   "title": "רכישת כרטיס JR Pass",
+   "description": "מומלץ לרכוש כרטיס JR Pass מראש לפני הנסיעה - חוסך הרבה כסף וזמן בנסיעות ברכבת השינקנסן בין טוקיו, קיוטו ואוסקה.",
+   "tags": [
+    "transport",
+    "tip"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "עונת עלי השלכת (קויו)",
+   "description": "נובמבר הוא אחד החודשים היפים ביותר לצפייה בעלי השלכת האדומים-כתומים ביפן - כדאי לתכנן את הגנים ההיסטוריים בהתאם לזמן השיא.",
+   "tags": [
+    "nature",
+    "season"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "שימוש באפליקציית תרגום",
+   "description": "מומלץ להתקין אפליקציית תרגום בזמן אמת (כמו Google Translate עם מצלמה) כדי להקל על התקשורת בתפריטים ושלטים ביפנית.",
+   "tags": [
+    "language",
+    "tip"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "מזומן ואמצעי תשלום ביפן",
+   "description": "רבים מהעסקים הקטנים והמסעדות המסורתיות ביפן עדיין מעדיפים מזומן - כדאי להחזיק תמיד ין יפני במזומן, גם בתקציב גבוה.",
+   "tags": [
+    "money",
+    "tip"
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 67505,
+   "inputTokens": 1554,
+   "outputTokens": 4761,
+   "costUsd": 0.050718,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[\n{\"kind\":\"attraction\",\"title\":\"מקדש סנסו-ג'י\",\"description\":\"המקדש הבודהיסטי העתיק ביותר בטוקיו, ממוקם ממש באסאקוסה ליד המלון - מושלם למשה שאוהב היסטוריה, עם שדרת רחוב נקמיסה המסורתית.\",\"tags\":[\"history\",\"temple\",\"tokyo\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Sensō-ji\",\"lat\":35.7148,\"lng\":139.7967},\n{\"kind\":\"attraction\",\"title\":\"גן ריקוגיין\",\"description\":\"גן יפני קלאסי ושקט עם אגם ושבילי הליכה, מהיפים בטוקיו בעונת עלי השלכת בנובמבר - חוויה רגועה בטבע עבור משה.\",\"tags\":[\"nature\",\"garden\",\"tokyo\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Rikugien\",\"lat\":35.7287,\"lng\":139.7466},\n{\"kind\":\"attraction\",\"title\":\"ארמון הקיסר של טוקיו\",\"description\":\"מתחם הארמון הקיסרי עם חלקי הגנים הפתוחים לציבור וחפיר היסטורי - עניין רב להיסטוריה יחד עם טיול נעים בטבע.\",\"tags\":[\"history\",\"palace\",\"tokyo\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Tokyo Imperial Palace\",\"lat\":35.6852,\"lng\":139.7528},\n{\"kind\":\"attraction\",\"title\":\"מקדש פושימי אינארי\",\"description\":\"אלפי שערי טוריאי אדומים המובילים במעלה ההר - אתר היסטורי ודתי מרשים, עם אפשרות להליכה בטבע להורים האוהבים גם היסטוריה וגם נוף.\",\"tags\":[\"history\",\"nature\",\"kyoto\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Fushimi Inari-taisha\",\"lat\":34.9671,\"lng\":135.7727},\n{\"kind\":\"attraction\",\"title\":\"קינקאקו-ג'י - הביתן הזהוב\",\"description\":\"מקדש זן מרהיב מצופה זהב המשתקף באגם, אחד האתרים ההיסטוריים והנופיים המפורסמים ביותר ביפן.\",\"tags\":[\"history\",\"culture\",\"kyoto\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":\"Kinkaku-ji\",\"lat\":35.0394,\"lng\":135.7292},\n{\"kind\":\"attraction\",\"title\":\"יער הבמבוק בארשיאמה\",\"description\":\"שביל הליכה קסום בין במבוקים גבוהים, חוויית טבע ייחודית ליד קיוטו - מושלם לזוג שאוהב טבע ושקט, במיוחד בסתיו.\",\"tags\":[\"nature\",\"forest\",\"kyoto\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Arashiyama Bamboo Grove\",\"lat\":35.0094,\"lng\":135.6667},\n{\"kind\":\"attraction\",\"title\":\"טירת אוסקה\",\"description\":\"טירה היסטורית מרשימה עם תצפית פנורמית ופארק סביבה עם עצי שלכת יפים בנובמבר - שילוב מושלם של היסטוריה וטבע.\",\"tags\":[\"history\",\"castle\",\"osaka\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":\"Osaka Castle\",\"lat\":34.6873,\"lng\":135.5262},\n{\"kind\":\"attraction\",\"title\":\"דוטונבורי\",\"description\":\"רחוב התרבות והאוכל התוסס של אוסקה עם שלטי ניאון, תעלה מוארת ומסעדות רבות - חוויה תרבותית וקולינרית עבור אסתר.\",\"tags\":[\"culture\",\"food\",\"osaka\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Dōtonbori\",\"lat\":34.6687,\"lng\":135.5012},\n\n{\"kind\":\"restaurant\",\"title\":\"מסעדת סושי מסורתית באסאקוסה\",\"description\":\"מסעדת סושי איכותית קרובה למלון, מציעה חוויית פיינדיינינג יפנית אותנטית - מתאימה לתקציב גבוה וטעמה המעודן של אסתר.\",\"tags\":[\"food\",\"sushi\",\"tokyo\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"high\",\"wikipedia_title\":null,\"lat\":35.7120,\"lng\":139.7960},\n{\"kind\":\"restaurant\",\"title\":\"איזקאיה מסורתית באסאקוסה\",\"description\":\"מסעדה יפנית אווירתית המגישה מגוון מנות קטנות מסורתיות - חוויית תרבות אוכל יפנית מקומית.\",\"tags\":[\"food\",\"culture\",\"tokyo\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":35.7110,\"lng\":139.7990},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת קייסקי בגיון\",\"description\":\"ארוחת קייסקי מסורתית רב-מנות באזור גיון ההיסטורי - חוויה קולינרית ותרבותית עשירה המתאימה לתקציב גבוה.\",\"tags\":[\"food\",\"culture\",\"kyoto\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"high\",\"wikipedia_title\":null,\"lat\":35.0037,\"lng\":135.7756},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת יודופו בארשיאמה\",\"description\":\"מסעדה המתמחה בטופו רתוח מסורתי, מנה אופיינית לקיוטו - מתאימה לארוחה קלה וטעימה לאחר ביקור ביער הבמבוק.\",\"tags\":[\"food\",\"vegetarian\",\"kyoto\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":35.0100,\"lng\":135.6700},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת אוקונומיאקי בדוטונבורי\",\"description\":\"מסעדה מקומית המתמחה בפנקייק היפני המפורסם אוקונומיאקי - טעימה קולינרית אותנטית של אוסקה.\",\"tags\":[\"food\",\"osaka\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":34.6690,\"lng\":135.5015},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת וואגיו יוקרתית באוסקה\",\"description\":\"מסעדת סטייקים המגישה בשר וואגיו איכותי בסגנון טפאניאקי - חוויה קולינרית מפנקת המתאימה לתקציב גבוה.\",\"tags\":[\"food\",\"wagyu\",\"osaka\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"high\",\"wikipedia_title\":null,\"lat\":34.6700,\"lng\":135.5010},\n\n{\"kind\":\"tip\",\"title\":\"רכישת כרטיס JR Pass\",\"description\":\"מומלץ לרכוש כרטיס JR Pass מראש לפני הנסיעה - חוסך הרבה כסף וזמן בנסיעות ברכבת השינקנסן בין טוקיו, קיוטו ואוסקה.\",\"tags\":[\"transport\",\"tip\"]},\n{\"kind\":\"tip\",\"title\":\"עונת עלי השלכת (קויו)\",\"description\":\"נובמבר הוא אחד החודשים היפים ביותר לצפייה בעלי השלכת האדומים-כתומים ביפן - כדאי לתכנן את הגנים ההיסטוריים בהתאם לזמן השיא.\",\"tags\":[\"nature\",\"season\"]},\n{\"kind\":\"tip\",\"title\":\"שימוש באפליקציית תרגום\",\"description\":\"מומלץ להתקין אפליקציית תרגום בזמן אמת (כמו Google Translate עם מצלמה) כדי להקל על התקשורת בתפריטים ושלטים ביפנית.\",\"tags\":[\"language\",\"tip\"]},\n{\"kind\":\"tip\",\"title\":\"מזומן ואמצעי תשלום ביפן\",\"description\":\"רבים מהעסקים הקטנים והמסעדות המסורתיות ביפן עדיין מעדיפים מזומן - כדאי להחזיק תמיד ין יפני במזומן, גם בתקציב גבוה.\",\"tags\":[\"money\",\"tip\"]}\n]}"
+  }
+ ]
+}

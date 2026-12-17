@@ -1,0 +1,318 @@
+{
+ "kind": "itinerary",
+ "fixture": "budapest-partial",
+ "model": "claude-sonnet-5",
+ "run": 1,
+ "hard": {},
+ "soft": {
+  "shabbat": [],
+  "far": [],
+  "itemCount": 26
+ },
+ "items": [
+  {
+   "day_date": "2027-02-24",
+   "start_time": "09:30",
+   "title": "רובע הטירה וטירת בודה",
+   "description": "סיור ברובע ההיסטורי, חומות הטירה ונוף פנורמי על הדנובה והפרלמנט",
+   "category": "activity",
+   "location": "Buda Castle",
+   "wikipedia_title": "Buda Castle",
+   "lat": 47.4961,
+   "lng": 19.0398
+  },
+  {
+   "day_date": "2027-02-24",
+   "start_time": "11:00",
+   "title": "הגלריה הלאומית ההונגרית",
+   "description": "מוזיאון אמנות הונגרית בתוך מתחם הטירה, כולל יצירות מהמאות ה-19 וה-20",
+   "category": "activity",
+   "location": "Hungarian National Gallery",
+   "wikipedia_title": "Hungarian National Gallery",
+   "lat": 47.4958,
+   "lng": 19.0402
+  },
+  {
+   "day_date": "2027-02-24",
+   "start_time": "13:15",
+   "title": "ארוחת צהריים ברובע הטירה",
+   "description": "מסעדה הונגרית מסורתית עם נוף לעיר, מומלץ לנסות גולאש מקומי",
+   "category": "food",
+   "location": "מסעדה ברובע הטירה",
+   "wikipedia_title": null,
+   "lat": 47.4965,
+   "lng": 19.039
+  },
+  {
+   "day_date": "2027-02-24",
+   "start_time": "15:00",
+   "title": "הר גלרט ומצודת הציטדלה",
+   "description": "טיפוס קל עד לנקודת התצפית המרשימה ביותר על העיר ונהר הדנובה",
+   "category": "activity",
+   "location": "Gellért Hill",
+   "wikipedia_title": "Gellért Hill",
+   "lat": 47.4853,
+   "lng": 19.0514
+  },
+  {
+   "day_date": "2027-02-24",
+   "start_time": "18:00",
+   "title": "בזיליקת סנט אישטוון",
+   "description": "ביקור בכנסייה המרשימה ביותר בבודפשט, אפשר לעלות לכיפה לנוף (כדאי לוודא שעות פתיחה בחורף)",
+   "category": "activity",
+   "location": "St. Stephen's Basilica",
+   "wikipedia_title": "St. Stephen's Basilica, Budapest",
+   "lat": 47.5006,
+   "lng": 19.0535
+  },
+  {
+   "day_date": "2027-02-24",
+   "start_time": "20:30",
+   "title": "ארוחת ערב ובר הריסות ברובע היהודי",
+   "description": "ארוחת ערב במסעדה מקומית ולאחריה בילוי לילי באחד מברי ההריסות המפורסמים של בודפשט",
+   "category": "activity",
+   "location": "Szimpla Kert",
+   "wikipedia_title": "Szimpla Kert",
+   "lat": 47.4971,
+   "lng": 19.0637
+  },
+  {
+   "day_date": "2027-02-25",
+   "start_time": "09:30",
+   "title": "ביקור בבית האופרה ההונגרית",
+   "description": "סיור בבית האופרה המפואר של בודפשט, אחד המבנים ההיסטוריים המרשימים בעיר",
+   "category": "activity",
+   "location": "Hungarian State Opera House",
+   "wikipedia_title": "Hungarian State Opera House",
+   "lat": 47.5028,
+   "lng": 19.0556
+  },
+  {
+   "day_date": "2027-02-25",
+   "start_time": "10:45",
+   "title": "טיול בשדרת אנדרשי",
+   "description": "הליכה בשדרת הקניות והתרבות המפורסמת של בודפשט עד כיכר הגיבורים",
+   "category": "activity",
+   "location": "Andrássy Avenue",
+   "wikipedia_title": "Andrássy út",
+   "lat": 47.5095,
+   "lng": 19.07
+  },
+  {
+   "day_date": "2027-02-25",
+   "start_time": "12:30",
+   "title": "כיכר הגיבורים ופארק ורושליגט",
+   "description": "ביקור בכיכר ההיסטורית ובטירת וידהוניאד הסמוכה בפארק העירוני",
+   "category": "activity",
+   "location": "Heroes' Square & Vajdahunyad Castle",
+   "wikipedia_title": "Heroes' Square",
+   "lat": 47.5146,
+   "lng": 19.0779
+  },
+  {
+   "day_date": "2027-02-25",
+   "start_time": "14:00",
+   "title": "ארוחת צהריים באזור הפארק העירוני",
+   "description": "ארוחה במסעדה מקומית ליד פארק ורושליגט",
+   "category": "food",
+   "location": "Városliget area",
+   "wikipedia_title": null,
+   "lat": 47.516,
+   "lng": 19.081
+  },
+  {
+   "day_date": "2027-02-25",
+   "start_time": "20:00",
+   "title": "ארוחת ערב ובר קוקטיילים",
+   "description": "ארוחת ערב במסעדה בדאונטאון ואחריה בר קוקטיילים אופנתי באזור",
+   "category": "food",
+   "location": "District V, Budapest",
+   "wikipedia_title": null,
+   "lat": 47.4985,
+   "lng": 19.053
+  },
+  {
+   "day_date": "2027-02-26",
+   "start_time": "10:00",
+   "title": "בית הכנסת הגדול ברחוב דוהאני",
+   "description": "ביקור בבית הכנסת הגדול באירופה ובחצרו ההיסטורית",
+   "category": "activity",
+   "location": "Dohány Street Synagogue",
+   "wikipedia_title": "Dohány Street Synagogue",
+   "lat": 47.4973,
+   "lng": 19.0598
+  },
+  {
+   "day_date": "2027-02-26",
+   "start_time": "11:30",
+   "title": "המוזיאון הלאומי ההונגרי",
+   "description": "סיור במוזיאון המציג את ההיסטוריה וההתפתחות של הונגריה",
+   "category": "activity",
+   "location": "Hungarian National Museum",
+   "wikipedia_title": "Hungarian National Museum",
+   "lat": 47.4917,
+   "lng": 19.0658
+  },
+  {
+   "day_date": "2027-02-26",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים בדאונטאון",
+   "description": "ארוחה במסעדה מקומית באזור המרכז",
+   "category": "food",
+   "location": "Downtown Budapest",
+   "wikipedia_title": null,
+   "lat": 47.495,
+   "lng": 19.06
+  },
+  {
+   "day_date": "2027-02-26",
+   "start_time": "15:00",
+   "title": "שופינג בשדרת ואצי",
+   "description": "רחוב הקניות המרכזי של בודפשט עם חנויות, בוטיקים ומזכרות",
+   "category": "activity",
+   "location": "Váci Street",
+   "wikipedia_title": "Váci Street",
+   "lat": 47.4925,
+   "lng": 19.0534
+  },
+  {
+   "day_date": "2027-02-26",
+   "start_time": "19:30",
+   "title": "ארוחת ערב ובר ג'אז",
+   "description": "ארוחת ערב ולאחריה מועדון ג'אז או בר עם מוזיקה חיה",
+   "category": "food",
+   "location": "District VII, Budapest",
+   "wikipedia_title": null,
+   "lat": 47.4995,
+   "lng": 19.062
+  },
+  {
+   "day_date": "2027-02-27",
+   "start_time": "10:00",
+   "title": "טיול באי מרגיט",
+   "description": "הליכה רגועה באי הירוק שבלב הדנובה, גנים ושבילי הליכה",
+   "category": "activity",
+   "location": "Margaret Island",
+   "wikipedia_title": "Margaret Island",
+   "lat": 47.5283,
+   "lng": 19.0433
+  },
+  {
+   "day_date": "2027-02-27",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים",
+   "description": "ארוחה במסעדה מקומית באזור המרכז",
+   "category": "food",
+   "location": "Downtown Budapest",
+   "wikipedia_title": null,
+   "lat": 47.497,
+   "lng": 19.055
+  },
+  {
+   "day_date": "2027-02-27",
+   "start_time": "14:30",
+   "title": "קפה ניו יורק",
+   "description": "ביקור בבית הקפה ההיסטורי והמפואר של בודפשט",
+   "category": "food",
+   "location": "New York Café",
+   "wikipedia_title": "New York Café, Budapest",
+   "lat": 47.5007,
+   "lng": 19.0776
+  },
+  {
+   "day_date": "2027-02-27",
+   "start_time": "16:30",
+   "title": "שופינג ברחוב פאשן סטריט",
+   "description": "רחוב קניות אופנתי עם בוטיקים ומותגים מקומיים ובינלאומיים",
+   "category": "activity",
+   "location": "Fashion Street, Deák Ferenc utca",
+   "wikipedia_title": null,
+   "lat": 47.4989,
+   "lng": 19.054
+  },
+  {
+   "day_date": "2027-02-27",
+   "start_time": "20:00",
+   "title": "ארוחת ערב ומועדון לילה",
+   "description": "ארוחת ערב מפנקת ולאחריה מועדון לילה פופולרי בעיר",
+   "category": "food",
+   "location": "District VII, Budapest",
+   "wikipedia_title": null,
+   "lat": 47.5,
+   "lng": 19.065
+  },
+  {
+   "day_date": "2027-02-28",
+   "start_time": "08:00",
+   "title": "ארוחת בוקר במלון",
+   "description": "ארוחת בוקר אחרונה במלון לפני הצ'ק-אאוט",
+   "category": "food",
+   "location": "Danube Corner Hotel",
+   "wikipedia_title": null,
+   "lat": 47.4984,
+   "lng": 19.0538
+  },
+  {
+   "day_date": "2027-02-28",
+   "start_time": "09:00",
+   "title": "צ'ק-אאוט מהמלון",
+   "description": "סיום השהות והשארת כבודה בכספת המלון במידת הצורך",
+   "category": "transport",
+   "location": "Danube Corner Hotel",
+   "wikipedia_title": null,
+   "lat": 47.4984,
+   "lng": 19.0538
+  },
+  {
+   "day_date": "2027-02-28",
+   "start_time": "09:30",
+   "title": "טיול קצר לאורך טיילת הדנובה",
+   "description": "הליכה נעימה וקרובה למלון לאורך גדת הדנובה לפני העזיבה",
+   "category": "activity",
+   "location": "Danube Promenade",
+   "wikipedia_title": "Danube Promenade (Budapest)",
+   "lat": 47.4995,
+   "lng": 19.047
+  },
+  {
+   "day_date": "2027-02-28",
+   "start_time": "11:30",
+   "title": "זמן חופשי וקפה אחרון",
+   "description": "זמן פנוי לבית קפה או קניות אחרונות קרוב למלון",
+   "category": "free",
+   "location": "District V, Budapest",
+   "wikipedia_title": null,
+   "lat": 47.4984,
+   "lng": 19.0538
+  },
+  {
+   "day_date": "2027-02-28",
+   "start_time": "14:30",
+   "title": "נסיעה לשדה התעופה",
+   "description": "נסיעה משדה התעופה בודפשט, הגעה משוערת לשדה בסביבות 15:15 - כ-5 שעות לפני ההמראה בשעה 20:15",
+   "category": "transport",
+   "location": "Budapest Airport (BUD)",
+   "wikipedia_title": null,
+   "lat": 47.4298,
+   "lng": 19.2611
+  }
+ ],
+ "calls": [
+  {
+   "ms": 28917,
+   "inputTokens": 1922,
+   "outputTokens": 2053,
+   "costUsd": 0.024374,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[{\"day_date\":\"2027-02-24\",\"start_time\":\"09:30\",\"title\":\"רובע הטירה וטירת בודה\",\"description\":\"סיור ברובע ההיסטורי, חומות הטירה ונוף פנורמי על הדנובה והפרלמנט\",\"category\":\"activity\",\"location\":\"Buda Castle\",\"wikipedia_title\":\"Buda Castle\",\"lat\":47.4961,\"lng\":19.0398},{\"day_date\":\"2027-02-24\",\"start_time\":\"11:00\",\"title\":\"הגלריה הלאומית ההונגרית\",\"description\":\"מוזיאון אמנות הונגרית בתוך מתחם הטירה, כולל יצירות מהמאות ה-19 וה-20\",\"category\":\"activity\",\"location\":\"Hungarian National Gallery\",\"wikipedia_title\":\"Hungarian National Gallery\",\"lat\":47.4958,\"lng\":19.0402},{\"day_date\":\"2027-02-24\",\"start_time\":\"13:15\",\"title\":\"ארוחת צהריים ברובע הטירה\",\"description\":\"מסעדה הונגרית מסורתית עם נוף לעיר, מומלץ לנסות גולאש מקומי\",\"category\":\"food\",\"location\":\"מסעדה ברובע הטירה\",\"wikipedia_title\":null,\"lat\":47.4965,\"lng\":19.0390},{\"day_date\":\"2027-02-24\",\"start_time\":\"15:00\",\"title\":\"הר גלרט ומצודת הציטדלה\",\"description\":\"טיפוס קל עד לנקודת התצפית המרשימה ביותר על העיר ונהר הדנובה\",\"category\":\"activity\",\"location\":\"Gellért Hill\",\"wikipedia_title\":\"Gellért Hill\",\"lat\":47.4853,\"lng\":19.0514},{\"day_date\":\"2027-02-24\",\"start_time\":\"18:00\",\"title\":\"בזיליקת סנט אישטוון\",\"description\":\"ביקור בכנסייה המרשימה ביותר בבודפשט, אפשר לעלות לכיפה לנוף (כדאי לוודא שעות פתיחה בחורף)\",\"category\":\"activity\",\"location\":\"St. Stephen's Basilica\",\"wikipedia_title\":\"St. Stephen's Basilica, Budapest\",\"lat\":47.5006,\"lng\":19.0535},{\"day_date\":\"2027-02-24\",\"start_time\":\"20:30\",\"title\":\"ארוחת ערב ובר הריסות ברובע היהודי\",\"description\":\"ארוחת ערב במסעדה מקומית ולאחריה בילוי לילי באחד מברי ההריסות המפורסמים של בודפשט\",\"category\":\"nightlife\",\"location\":\"Szimpla Kert\",\"wikipedia_title\":\"Szimpla Kert\",\"lat\":47.4971,\"lng\":19.0637}]}"
+  },
+  {
+   "ms": 106292,
+   "inputTokens": 2266,
+   "outputTokens": 8242,
+   "costUsd": 0.086952,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[\n{\"day_date\":\"2027-02-25\",\"start_time\":\"09:30\",\"title\":\"ביקור בבית האופרה ההונגרית\",\"description\":\"סיור בבית האופרה המפואר של בודפשט, אחד המבנים ההיסטוריים המרשימים בעיר\",\"category\":\"activity\",\"location\":\"Hungarian State Opera House\",\"wikipedia_title\":\"Hungarian State Opera House\",\"lat\":47.5028,\"lng\":19.0556},\n{\"day_date\":\"2027-02-25\",\"start_time\":\"10:45\",\"title\":\"טיול בשדרת אנדרשי\",\"description\":\"הליכה בשדרת הקניות והתרבות המפורסמת של בודפשט עד כיכר הגיבורים\",\"category\":\"activity\",\"location\":\"Andrássy Avenue\",\"wikipedia_title\":\"Andrássy út\",\"lat\":47.5095,\"lng\":19.0700},\n{\"day_date\":\"2027-02-25\",\"start_time\":\"12:30\",\"title\":\"כיכר הגיבורים ופארק ורושליגט\",\"description\":\"ביקור בכיכר ההיסטורית ובטירת וידהוניאד הסמוכה בפארק העירוני\",\"category\":\"activity\",\"location\":\"Heroes' Square & Vajdahunyad Castle\",\"wikipedia_title\":\"Heroes' Square\",\"lat\":47.5146,\"lng\":19.0779},\n{\"day_date\":\"2027-02-25\",\"start_time\":\"14:00\",\"title\":\"ארוחת צהריים באזור הפארק העירוני\",\"description\":\"ארוחה במסעדה מקומית ליד פארק ורושליגט\",\"category\":\"food\",\"location\":\"Városliget area\",\"wikipedia_title\":null,\"lat\":47.5160,\"lng\":19.0810},\n{\"day_date\":\"2027-02-25\",\"start_time\":\"20:00\",\"title\":\"ארוחת ערב ובר קוקטיילים\",\"description\":\"ארוחת ערב במסעדה בדאונטאון ואחריה בר קוקטיילים אופנתי באזור\",\"category\":\"food\",\"location\":\"District V, Budapest\",\"wikipedia_title\":null,\"lat\":47.4985,\"lng\":19.0530},\n\n{\"day_date\":\"2027-02-26\",\"start_time\":\"10:00\",\"title\":\"בית הכנסת הגדול ברחוב דוהאני\",\"description\":\"ביקור בבית הכנסת הגדול באירופה ובחצרו ההיסטורית\",\"category\":\"activity\",\"location\":\"Dohány Street Synagogue\",\"wikipedia_title\":\"Dohány Street Synagogue\",\"lat\":47.4973,\"lng\":19.0598},\n{\"day_date\":\"2027-02-26\",\"start_time\":\"11:30\",\"title\":\"המוזיאון הלאומי ההונגרי\",\"description\":\"סיור במוזיאון המציג את ההיסטוריה וההתפתחות של הונגריה\",\"category\":\"activity\",\"location\":\"Hungarian National Museum\",\"wikipedia_title\":\"Hungarian National Museum\",\"lat\":47.4917,\"lng\":19.0658},\n{\"day_date\":\"2027-02-26\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים בדאונטאון\",\"description\":\"ארוחה במסעדה מקומית באזור המרכז\",\"category\":\"food\",\"location\":\"Downtown Budapest\",\"wikipedia_title\":null,\"lat\":47.4950,\"lng\":19.0600},\n{\"day_date\":\"2027-02-26\",\"start_time\":\"15:00\",\"title\":\"שופינג בשדרת ואצי\",\"description\":\"רחוב הקניות המרכזי של בודפשט עם חנויות, בוטיקים ומזכרות\",\"category\":\"activity\",\"location\":\"Váci Street\",\"wikipedia_title\":\"Váci Street\",\"lat\":47.4925,\"lng\":19.0534},\n{\"day_date\":\"2027-02-26\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב ובר ג'אז\",\"description\":\"ארוחת ערב ולאחריה מועדון ג'אז או בר עם מוזיקה חיה\",\"category\":\"food\",\"location\":\"District VII, Budapest\",\"wikipedia_title\":null,\"lat\":47.4995,\"lng\":19.0620},\n\n{\"day_date\":\"2027-02-27\",\"start_time\":\"10:00\",\"title\":\"טיול באי מרגיט\",\"description\":\"הליכה רגועה באי הירוק שבלב הדנובה, גנים ושבילי הליכה\",\"category\":\"activity\",\"location\":\"Margaret Island\",\"wikipedia_title\":\"Margaret Island\",\"lat\":47.5283,\"lng\":19.0433},\n{\"day_date\":\"2027-02-27\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים\",\"description\":\"ארוחה במסעדה מקומית באזור המרכז\",\"category\":\"food\",\"location\":\"Downtown Budapest\",\"wikipedia_title\":null,\"lat\":47.4970,\"lng\":19.0550},\n{\"day_date\":\"2027-02-27\",\"start_time\":\"14:30\",\"title\":\"קפה ניו יורק\",\"description\":\"ביקור בבית הקפה ההיסטורי והמפואר של בודפשט\",\"category\":\"food\",\"location\":\"New York Café\",\"wikipedia_title\":\"New York Café, Budapest\",\"lat\":47.5007,\"lng\":19.0776},\n{\"day_date\":\"2027-02-27\",\"start_time\":\"16:30\",\"title\":\"שופינג ברחוב פאשן סטריט\",\"description\":\"רחוב קניות אופנתי עם בוטיקים ומותגים מקומיים ובינלאומיים\",\"category\":\"activity\",\"location\":\"Fashion Street, Deák Ferenc utca\",\"wikipedia_title\":null,\"lat\":47.4989,\"lng\":19.0540},\n{\"day_date\":\"2027-02-27\",\"start_time\":\"20:00\",\"title\":\"ארוחת ערב ומועדון לילה\",\"description\":\"ארוחת ערב מפנקת ולאחריה מועדון לילה פופולרי בעיר\",\"category\":\"food\",\"location\":\"District VII, Budapest\",\"wikipedia_title\":null,\"lat\":47.5000,\"lng\":19.0650},\n\n{\"day_date\":\"2027-02-28\",\"start_time\":\"08:00\",\"title\":\"ארוחת בוקר במלון\",\"description\":\"ארוחת בוקר אחרונה במלון לפני הצ'ק-אאוט\",\"category\":\"food\",\"location\":\"Danube Corner Hotel\",\"wikipedia_title\":null,\"lat\":47.4984,\"lng\":19.0538},\n{\"day_date\":\"2027-02-28\",\"start_time\":\"09:00\",\"title\":\"צ'ק-אאוט מהמלון\",\"description\":\"סיום השהות והשארת כבודה בכספת המלון במידת הצורך\",\"category\":\"transport\",\"location\":\"Danube Corner Hotel\",\"wikipedia_title\":null,\"lat\":47.4984,\"lng\":19.0538},\n{\"day_date\":\"2027-02-28\",\"start_time\":\"09:30\",\"title\":\"טיול קצר לאורך טיילת הדנובה\",\"description\":\"הליכה נעימה וקרובה למלון לאורך גדת הדנובה לפני העזיבה\",\"category\":\"activity\",\"location\":\"Danube Promenade\",\"wikipedia_title\":\"Danube Promenade (Budapest)\",\"lat\":47.4995,\"lng\":19.0470},\n{\"day_date\":\"2027-02-28\",\"start_time\":\"11:30\",\"title\":\"זמן חופשי וקפה אחרון\",\"description\":\"זמן פנוי לבית קפה או קניות אחרונות קרוב למלון\",\"category\":\"free\",\"location\":\"District V, Budapest\",\"wikipedia_title\":null,\"lat\":47.4984,\"lng\":19.0538},\n{\"day_date\":\"2027-02-28\",\"start_time\":\"14:30\",\"title\":\"נסיעה לשדה התעופה\",\"description\":\"נסיעה משדה התעופה בודפשט, הגעה משוערת לשדה בסביבות 15:15 - כ-5 שעות לפני ההמראה בשעה 20:15\",\"category\":\"transport\",\"location\":\"Budapest Airport (BUD)\",\"wikipedia_title\":null,\"lat\":47.4298,\"lng\":19.2611}\n]}\n```"
+  }
+ ]
+}

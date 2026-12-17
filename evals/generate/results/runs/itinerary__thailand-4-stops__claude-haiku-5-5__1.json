@@ -1,0 +1,559 @@
+{
+ "kind": "itinerary",
+ "fixture": "thailand-4-stops",
+ "model": "claude-haiku-5-5",
+ "run": 1,
+ "hard": {},
+ "soft": {
+  "shabbat": [],
+  "far": [
+   "2027-02-18 18:00 הגעה לבנגקוק והתארגנות קצרה במלון ליד השדה"
+  ],
+  "itemCount": 47
+ },
+ "items": [
+  {
+   "day_date": "2027-02-07",
+   "start_time": "14:00",
+   "title": "נסיעה משדה התעופה סוורנבומי למלון",
+   "description": "נסיעה במונית או ברכבת העירונית לעבר מלון Riverside Garden בצ'רואן קרונג. כדאי להזמין מונית מראש או להשתמש באפליקציית Grab.",
+   "category": "transport",
+   "location": "Suvarnabhumi Airport",
+   "wikipedia_title": "Suvarnabhumi Airport",
+   "lat": 13.69,
+   "lng": 100.7501
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "15:30",
+   "title": "צ'ק-אין וזמן מנוחה במלון",
+   "description": "הגעה למלון, צ'ק-אין והתארגנות אחרי הטיסה הארוכה. מומלץ לנוח קצת לפני הצאת הערב.",
+   "category": "free",
+   "location": "Riverside Garden Hotel",
+   "wikipedia_title": null,
+   "lat": 13.7255,
+   "lng": 100.513
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "17:30",
+   "title": "שיטוט בשכונת טלאט נוי",
+   "description": "הליכה רגועה בסמטאות השכונה הוותיקה שליד הנהר, עם בתי עץ ישנים, קפה וחנויות קטנות. מתאים לזוג שמעדיף לגלות את העיר בקצב איטי.",
+   "category": "activity",
+   "location": "טלאט נוי, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.723,
+   "lng": 100.513
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "19:30",
+   "title": "ארוחת ערב על נהר צ'או פראיה",
+   "description": "ארוחת ערב במסעדה על גדת הנהר עם נוף לשייטות הסירות ולתאורה של בתי המקדש. כדאי להזמין מראש בתקופה זו של השנה.",
+   "category": "food",
+   "location": "נהר צ'או פראיה, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.7215,
+   "lng": 100.515
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "08:30",
+   "title": "ביקור בארמון הגדול ובוואט פרה קאו",
+   "description": "ביקור מוקדם בארמון המלכותי ובמקדש הזמרגד, לפני החום ולפני ההמונים. הקפידו על לבוש מכובד: כתפיים וברכיים מכוסות.",
+   "category": "activity",
+   "location": "Grand Palace, Bangkok",
+   "wikipedia_title": "Grand Palace",
+   "lat": 13.75,
+   "lng": 100.4913
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "11:30",
+   "title": "ביקור בוואט פו",
+   "description": "מקדש השוכב המפורסם עם פסל בודהה שוכב ענק וטקסי עיסוי תאילנדי. זמן טוב לעיסוי של שעה אחרי הביקור.",
+   "category": "activity",
+   "location": "Wat Pho",
+   "wikipedia_title": "Wat Pho",
+   "lat": 13.7465,
+   "lng": 100.4927
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים סמוך לוואט פו",
+   "description": "ארוחת צהריים תאילנדית במסעדה מקומית בסביבה, עם מנות מסורתיות כמו פאד קאפראו או טום ים.",
+   "category": "food",
+   "location": "סביבת וואט פו, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.7462,
+   "lng": 100.493
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "16:30",
+   "title": "ביקור בוואט ארון ושקיעה על הנהר",
+   "description": "חצייה של הנהר בסירת מעבורת ישנה לוואט ארון, המקדש הנוצץ על גדת הנהר. מומלץ לצפות בשקיעה מול הנהר.",
+   "category": "activity",
+   "location": "Wat Arun",
+   "wikipedia_title": "Wat Arun",
+   "lat": 13.7437,
+   "lng": 100.4888
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "19:30",
+   "title": "ערב אוכל ברחוב יאוורט",
+   "description": "שיטוט בשוק הלילה של צ׳יינה טאון (יאוורט) וטעימות של אוכל רחוב סיני-תאילנדי. אפשר לאכול בשולחנות מאולתרים לאורך הרחוב.",
+   "category": "food",
+   "location": "Yaowarat Road, Bangkok",
+   "wikipedia_title": null,
+   "lat": 13.743,
+   "lng": 100.509
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "09:30",
+   "title": "ביקור בבית ג'ים תומפסון",
+   "description": "בית העץ המשוחזר של איש העסקים האמריקאי שהפך את המשי התאילנדי לידוע בעולם, עם גן שקט ומוזיאון קטן. המקום מתאים לזוג שאוהב אדריכלות ונוף.",
+   "category": "activity",
+   "location": "Jim Thompson House",
+   "wikipedia_title": "Jim Thompson House",
+   "lat": 13.749,
+   "lng": 100.5296
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים באזור סיאם",
+   "description": "ארוחת צהריים במסעדה באזור סיאם, מרכז קניות ואוכל שנמצא קרוב לבית ג'ים תומפסון. מומלץ לשלב טעמים תאילנדיים מודרניים.",
+   "category": "food",
+   "location": "סיאם, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.7455,
+   "lng": 100.534
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "15:00",
+   "title": "זמן חופשי לשיטוט ולקניות",
+   "description": "זמן פנוי לשיטוט בחנויות, בתי קפה או מנוחה במלון לפני הערב. אפשר לשלב קנייה קטנה של מזכרות.",
+   "category": "free",
+   "location": "סיאם, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.7455,
+   "lng": 100.534
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "18:30",
+   "title": "ערב בשוק הנהר אסיאטיק",
+   "description": "ערב קניות וארוחה בשוק המסחרי שעל הנהר, עם מסעדות רבות ונוף לנהר. כדאי לקחת סירת מעבר בערב לחוויה נוספת.",
+   "category": "activity",
+   "location": "Asiatique The Riverfront, Bangkok",
+   "wikipedia_title": null,
+   "lat": 13.7045,
+   "lng": 100.5018
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "07:30",
+   "title": "נסיעה מהמלון לשדה התעופה",
+   "description": "יציאה מוקדמת מהמלון בצ'רואן קרונג לשדה, כך שהגעה עד 09:00 לפני טיסת הפנים לצ׳יאנג מאי בשעה 11:00. לוודא אם הטיסה יוצאת מסוורנבומי או מדון מואנג.",
+   "category": "transport",
+   "location": "Suvarnabhumi Airport",
+   "wikipedia_title": "Suvarnabhumi Airport",
+   "lat": 13.69,
+   "lng": 100.7501
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "11:00",
+   "title": "טיסה מבנגקוק לצ׳יאנג מאי",
+   "description": "טיסת פנים של כשעה וכרבע לצפון תאילנד. יש להגיע לשדה כשעתיים לפני ההמראה לצורך צ'ק-אין וביטחון.",
+   "category": "transport",
+   "location": "Suvarnabhumi Airport",
+   "wikipedia_title": "Suvarnabhumi Airport",
+   "lat": 13.69,
+   "lng": 100.7501
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "13:30",
+   "title": "הגעה למלון Old City Lanna House וצ'ק-אין",
+   "description": "נסיעה מהשדה למלון בעיר העתיקה של צ׳יאנג מאי, לאחר נחיתה ב-12:20. צ'ק-אין במלון ומנוחה קצרה.",
+   "category": "transport",
+   "location": "Old City Lanna House, Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.7872,
+   "lng": 98.9825
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "19:00",
+   "title": "ארוחת ערב של חאו סוי בעיר העתיקה",
+   "description": "ארוחה של חאו סוי, המרק המסורתי של צ׳יאנג מאי עם נודלס בקרי ועוף או בקר. ערב רגוע לזוג אחרי יום הטיסה.",
+   "category": "food",
+   "location": "העיר העתיקה, צ׳יאנג מאי",
+   "wikipedia_title": null,
+   "lat": 18.788,
+   "lng": 98.984
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "08:30",
+   "title": "ביקור בוואט פרה ת'אט דוי סוטפ",
+   "description": "מקדש הר מפורסם מעל צ'יאנג מאי עם נוף לעיר. מומלץ להגיע מוקדם לפני החום ולהתכונן לכמה מדרגות.",
+   "category": "activity",
+   "location": "Wat Phra That Doi Suthep",
+   "wikipedia_title": "Wat Phra That Doi Suthep",
+   "lat": 18.8048,
+   "lng": 98.9217
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "12:00",
+   "title": "ארוחת צהריים בשכונת נימן",
+   "description": "ארוחה בבתי קפה ומסעדות של השכונה הטרנדית נימנהאמין. מומלץ לטעום חאו סוי ומנות מקומיות שונות.",
+   "category": "food",
+   "location": "Nimmanhaemin Road, Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.7997,
+   "lng": 98.9678
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "15:00",
+   "title": "ביקור בוואט צ'די לואנג",
+   "description": "מקדש עתיק בלב העיר העתיקה עם פגודה גדולה מלבנים ושרידים מהמאה ה-14. מתאים לשיטוט רגוע בשעות אחר הצהריים.",
+   "category": "activity",
+   "location": "Wat Chedi Luang",
+   "wikipedia_title": "Wat Chedi Luang",
+   "lat": 18.7875,
+   "lng": 98.8677
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "18:30",
+   "title": "שיעור בישול תאילנדי",
+   "description": "שיעור בישול קצר בהדרכת שף מקומי, כולל הכנה של מנות כמו טום יאם ופאד תאי וביקור קצר בשוק. מומלץ להזמין מראש.",
+   "category": "food",
+   "location": "העיר העתיקה, צ'יאנג מאי",
+   "wikipedia_title": null,
+   "lat": 18.7883,
+   "lng": 98.9853
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "07:30",
+   "title": "נסיעה לדוי אינתנון",
+   "description": "נסיעה של כשעה וחצי לכיוון הפארק הלאומי דוי אינתנון, הנקודה הגבוהה ביותר בתאילנד. מומלץ לצאת מוקדם ולשמור על קצב נוח לאורך הדרך.",
+   "category": "transport",
+   "location": "Doi Inthanon National Park",
+   "wikipedia_title": "Doi Inthanon National Park",
+   "lat": 18.5883,
+   "lng": 98.4863
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "11:00",
+   "title": "הליכה למפל וצ'ירתאן",
+   "description": "הליכה קצרה אל מפל מרשים בתוך הפארק עם נוף לירק הצפוף של ההרים. בחודש פברואר מזג האוויר נעים להליכה.",
+   "category": "activity",
+   "location": "Wachirathan Waterfall",
+   "wikipedia_title": "Wachirathan Waterfall",
+   "lat": 18.5878,
+   "lng": 98.4865
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים בכפר צ'ום תונג",
+   "description": "ארוחה כפרית בכפר שליד הפארק, עם מנות מקומיות טריות ונוף להרים. כדאי לוודא את שעות הפתיחה של המסעדה מראש.",
+   "category": "food",
+   "location": "Chom Thong, Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.4206,
+   "lng": 98.6617
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "18:30",
+   "title": "ערב באזור שוק הלילה של צ'יאנג מאי",
+   "description": "שיטוט בשוק הלילה המרכזי, עם מגוון מאכלי רחוב, מלאכת יד וקניות קטנות. מתאים לסיום יום של נסיעה והליכה.",
+   "category": "food",
+   "location": "Chiang Mai Night Bazaar",
+   "wikipedia_title": null,
+   "lat": 18.7875,
+   "lng": 99
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "08:00",
+   "title": "ארוחת בוקר ופינוי חדר במלון",
+   "description": "ארוחת בוקר אחרונה בצ'יאנג מאי לפני הצ'ק-אאוט מהמלון Old City Lanna House.",
+   "category": "food",
+   "location": "Old City Lanna House, Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.7897,
+   "lng": 98.9842
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "10:00",
+   "title": "נסיעה לשדה התעופה של צ'יאנג מאי",
+   "description": "נסיעה לשדה התעופה כדי להגיע עד 10:40, שעתיים לפני טיסת CNX לפוקט בשעה 12:40.",
+   "category": "transport",
+   "location": "Chiang Mai International Airport",
+   "wikipedia_title": "Chiang Mai International Airport",
+   "lat": 18.7668,
+   "lng": 98.9626
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "16:00",
+   "title": "הגעה למלון Kata Hill Resort וצ'ק-אין",
+   "description": "נחיתה בפוקט בשעה 14:45, נסיעה למלון בקאטא ביץ' וצ'ק-אין. זמן מנוחה קצר אחרי הטיסה.",
+   "category": "transport",
+   "location": "Kata Hill Resort, Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.819,
+   "lng": 98.297
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "18:30",
+   "title": "שקיעה וערב קל בקאטא ביץ'",
+   "description": "הליכה קלה לאורך החוף לצפייה בשקיעה ואחר כך ארוחת ערב קלה ברחוב המסעדות שליד החוף.",
+   "category": "free",
+   "location": "Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.8195,
+   "lng": 98.296
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "09:00",
+   "title": "ביקור במקדש ואט צ'לונג",
+   "description": "אחד המקדשים החשובים בפוקט, עם מבנים מוזהבים ואווירה רגועה. מומלץ להגיע מוקדם לפני החום.",
+   "category": "activity",
+   "location": "Wat Chalong, Phuket",
+   "wikipedia_title": "Wat Chalong",
+   "lat": 7.8452,
+   "lng": 98.3386
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים של פירות ים בראוואי",
+   "description": "ארוחת פירות ים בכפר הדייגים ראוואי, במסעדות על קו המים. מומלץ לבחור את המנות לפי המחיר והמשקל.",
+   "category": "food",
+   "location": "Rawai Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.7795,
+   "lng": 98.3289
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "15:00",
+   "title": "זמן חוף רגוע בנאי הרן",
+   "description": "מנוחה על חוף נאי הרן השקט עם מים צלולים ואפשרות לשחייה. מתאים לזוג שמחפש שקט אחרי הצהריים.",
+   "category": "free",
+   "location": "Nai Harn Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.7855,
+   "lng": 98.3067
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "17:30",
+   "title": "שקיעה בכף פרומתפ",
+   "description": "צפייה בשקיעה מהכף הדרומי של פוקט, אחד המקומות היפים לשקיעות באי. כדאי להגיע מוקדם כדי למצוא מקום טוב.",
+   "category": "activity",
+   "location": "Promthep Cape, Phuket",
+   "wikipedia_title": "Promthep Cape",
+   "lat": 7.7614,
+   "lng": 98.3053
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "08:30",
+   "title": "בוקר רגוע בחוף קאטא נוי",
+   "description": "התחלה שקטה ליום בחוף קאטא נוי, פחות עמוס מקאטא ביץ' הראשי. מתאים לשחייה קלה, קפה ורגיעה לפני היום.",
+   "category": "activity",
+   "location": "חוף קאטא נוי, פוקט",
+   "wikipedia_title": null,
+   "lat": 7.813,
+   "lng": 98.2961
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "11:00",
+   "title": "ביקור בפסל הבודהה הגדול בפוקט",
+   "description": "פסל בודהה לבן וענק על הר צ'אלונג עם נוף רחב על האי. מומלץ להגיע בבוקר מוקדם יותר או אחר הצהריים כדי להימנע מחום השיא.",
+   "category": "activity",
+   "location": "הבודהה הגדול, פוקט",
+   "wikipedia_title": "Big Buddha (Phuket)",
+   "lat": 7.8278,
+   "lng": 98.3133
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים באוכל רחוב בעיר העתיקה של פוקט",
+   "description": "מסעדות קטנות ובתי קפה בבתים סיניים-פורטוגזיים צבעוניים. כדאי לנסות מנות מקומיות כמו מי פוקט ודגים טריים.",
+   "category": "food",
+   "location": "העיר העתיקה של פוקט",
+   "wikipedia_title": null,
+   "lat": 7.8843,
+   "lng": 98.3915
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "17:30",
+   "title": "שיטוט ברחוב ת'לאנג ובבתים הסיניים-פורטוגזיים",
+   "description": "הליכה ברחוב ת'לאנג ובסמטאות הסמוכות, עם בתים צבעוניים, גלריות קטנות ובתי קפה. מתאים לערב נינוח לפני ארוחת הערב.",
+   "category": "activity",
+   "location": "רחוב ת'לאנג, פוקט",
+   "wikipedia_title": null,
+   "lat": 7.8843,
+   "lng": 98.3915
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "09:00",
+   "title": "נסיעה מפוקט לאאו נאנג",
+   "description": "מעבר של כ-3.5 עד 4 שעות בדרך הראשית לכיוון מחוז קראבי, דרך מחוז פנגנגה. מומלץ להזמין טרנספר פרטי או מיניוואן מראש ולוודא את שעת האיסוף במלון.",
+   "category": "transport",
+   "location": "קאטא, פוקט",
+   "wikipedia_title": null,
+   "lat": 7.8204,
+   "lng": 98.2971
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "13:30",
+   "title": "ארוחת צהריים באאו נאנג",
+   "description": "הגעה לאאו נאנג, הנחת מזוודות בבית המלון וארוחה קלה בשדרת המסעדות ליד החוף. מתאים לתחילת ההכרות עם האזור.",
+   "category": "food",
+   "location": "אאו נאנג, קראבי",
+   "wikipedia_title": null,
+   "lat": 8.0322,
+   "lng": 98.8233
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "17:00",
+   "title": "שקיעה והליכה בחוף אאו נאנג",
+   "description": "הליכה קלה לאורך חוף אאו נאנג עם נוף לסלעי הקרסט וההרים. זמן נעים לשקיעה לפני הערב.",
+   "category": "activity",
+   "location": "חוף אאו נאנג, קראבי",
+   "wikipedia_title": null,
+   "lat": 8.0322,
+   "lng": 98.8233
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "08:00",
+   "title": "שייט לאיי פי פי",
+   "description": "יום שייט מלא בסירות ארוכות או מהירות בין איי פי פי, כולל עצירות לשנורקל ולנוף. מומלץ להזמין מראש ולוודא שסיור ארבעת האיים פעיל בעונה, ולהביא קרם הגנה ושקית לחפצים רטובים.",
+   "category": "activity",
+   "location": "איי פי פי, קראבי",
+   "wikipedia_title": "Phi Phi Islands",
+   "lat": 7.7407,
+   "lng": 98.7784
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "17:30",
+   "title": "מנוחה ושקיעה על חוף אאו נאנג",
+   "description": "חזרה לאאו נאנג אחרי השייט, מקלחת ומנוחה קצרה ואז הליכה לחוף לשקיעה. זמן רגוע לזוג לפני הערב.",
+   "category": "free",
+   "location": "חוף אאו נאנג, קראבי",
+   "wikipedia_title": null,
+   "lat": 8.0322,
+   "lng": 98.8233
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "19:00",
+   "title": "ארוחת ערב של פירות ים באאו נאנג",
+   "description": "מסעדות פירות ים בחוף אאו נאנג עם ישיבה בחוץ. כדאי לבקש דגים צלויים וכרישת שום מקומית, ולבדוק מחירים לפני ההזמנה.",
+   "category": "food",
+   "location": "אאו נאנג, קראבי",
+   "wikipedia_title": null,
+   "lat": 8.0322,
+   "lng": 98.8233
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "08:30",
+   "title": "ארוחת בוקר וצ'ק-אאוט מ-Ao Nang Bay Hotel",
+   "description": "ארוחת בוקר במלון, אריזת חדר וצ'ק-אאוט. מומלץ לשמור את החפצים החשובים בתיק יד לפני היציאה.",
+   "category": "food",
+   "location": "Ao Nang Bay Hotel, אאו נאנג",
+   "wikipedia_title": null,
+   "lat": 8.0322,
+   "lng": 98.8233
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "12:30",
+   "title": "נסיעה לשדה התעופה של קראבי",
+   "description": "נסיעה מאאו נאנג לשדה התעופה קראבי (KBV), כ-40 עד 50 דקות. ההגעה לשדה עד 14:00, שעתיים לפני הטיסה ל-BKK בשעה 16:00.",
+   "category": "transport",
+   "location": "שדה התעופה קראבי",
+   "wikipedia_title": null,
+   "lat": 8.099,
+   "lng": 98.9862
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "18:00",
+   "title": "הגעה לבנגקוק והתארגנות קצרה במלון ליד השדה",
+   "description": "נחיתה ב-BKK בשעה 17:25, יציאה מהשדה וצ'ק-אין קצר במלון הקרוב לשדה לפני הטיסה הביתית. שימו לב: אין מלון בנגקוק בהזמנות הנוכחיות, לכן יש לוודא הזמנה נפרדת.",
+   "category": "free",
+   "location": "סוורנבומי, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.69,
+   "lng": 100.7501
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "19:00",
+   "title": "נסיעה לשדה סוורנבומי לטיסה חזרה",
+   "description": "נסיעה מהמלון לשדה סוורנבומי. ההגעה לשדה עד 19:40, שלוש שעות לפני ההמראה של הטיסה ב-22:40, ולכל המאוחר 20:40.",
+   "category": "transport",
+   "location": "שדה התעופה סוורנבומי, בנגקוק",
+   "wikipedia_title": null,
+   "lat": 13.69,
+   "lng": 100.7501
+  }
+ ],
+ "calls": [
+  {
+   "ms": 34049,
+   "inputTokens": 2186,
+   "outputTokens": 6757,
+   "costUsd": 0.0035970999999999998,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[{\"day_date\":\"2027-02-07\",\"start_time\":\"14:00\",\"title\":\"נסיעה משדה התעופה סוורנבומי למלון\",\"description\":\"נסיעה במונית או ברכבת העירונית לעבר מלון Riverside Garden בצ'רואן קרונג. כדאי להזמין מונית מראש או להשתמש באפליקציית Grab.\",\"category\":\"transport\",\"location\":\"Suvarnabhumi Airport\",\"wikipedia_title\":\"Suvarnabhumi Airport\",\"lat\":13.69,\"lng\":100.7501},{\"day_date\":\"2027-02-07\",\"start_time\":\"15:30\",\"title\":\"צ'ק-אין וזמן מנוחה במלון\",\"description\":\"הגעה למלון, צ'ק-אין והתארגנות אחרי הטיסה הארוכה. מומלץ לנוח קצת לפני הצאת הערב.\",\"category\":\"free\",\"location\":\"Riverside Garden Hotel\",\"wikipedia_title\":null,\"lat\":13.7255,\"lng\":100.513},{\"day_date\":\"2027-02-07\",\"start_time\":\"17:30\",\"title\":\"שיטוט בשכונת טלאט נוי\",\"description\":\"הליכה רגועה בסמטאות השכונה הוותיקה שליד הנהר, עם בתי עץ ישנים, קפה וחנויות קטנות. מתאים לזוג שמעדיף לגלות את העיר בקצב איטי.\",\"category\":\"activity\",\"location\":\"טלאט נוי, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.723,\"lng\":100.513},{\"day_date\":\"2027-02-07\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב על נהר צ'או פראיה\",\"description\":\"ארוחת ערב במסעדה על גדת הנהר עם נוף לשייטות הסירות ולתאורה של בתי המקדש. כדאי להזמין מראש בתקופה זו של השנה.\",\"category\":\"food\",\"location\":\"נהר צ'או פראיה, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.7215,\"lng\":100.515},{\"day_date\":\"2027-02-08\",\"start_time\":\"08:30\",\"title\":\"ביקור בארמון הגדול ובוואט פרה קאו\",\"description\":\"ביקור מוקדם בארמון המלכותי ובמקדש הזמרגד, לפני החום ולפני ההמונים. הקפידו על לבוש מכובד: כתפיים וברכיים מכוסות.\",\"category\":\"activity\",\"location\":\"Grand Palace, Bangkok\",\"wikipedia_title\":\"Grand Palace\",\"lat\":13.75,\"lng\":100.4913},{\"day_date\":\"2027-02-08\",\"start_time\":\"11:30\",\"title\":\"ביקור בוואט פו\",\"description\":\"מקדש השוכב המפורסם עם פסל בודהה שוכב ענק וטקסי עיסוי תאילנדי. זמן טוב לעיסוי של שעה אחרי הביקור.\",\"category\":\"activity\",\"location\":\"Wat Pho\",\"wikipedia_title\":\"Wat Pho\",\"lat\":13.7465,\"lng\":100.4927},{\"day_date\":\"2027-02-08\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים סמוך לוואט פו\",\"description\":\"ארוחת צהריים תאילנדית במסעדה מקומית בסביבה, עם מנות מסורתיות כמו פאד קאפראו או טום ים.\",\"category\":\"food\",\"location\":\"סביבת וואט פו, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.7462,\"lng\":100.493},{\"day_date\":\"2027-02-08\",\"start_time\":\"16:30\",\"title\":\"ביקור בוואט ארון ושקיעה על הנהר\",\"description\":\"חצייה של הנהר בסירת מעבורת ישנה לוואט ארון, המקדש הנוצץ על גדת הנהר. מומלץ לצפות בשקיעה מול הנהר.\",\"category\":\"activity\",\"location\":\"Wat Arun\",\"wikipedia_title\":\"Wat Arun\",\"lat\":13.7437,\"lng\":100.4888},{\"day_date\":\"2027-02-08\",\"start_time\":\"19:30\",\"title\":\"ערב אוכל ברחוב יאוורט\",\"description\":\"שיטוט בשוק הלילה של צ׳יינה טאון (יאוורט) וטעימות של אוכל רחוב סיני-תאילנדי. אפשר לאכול בשולחנות מאולתרים לאורך הרחוב.\",\"category\":\"food\",\"location\":\"Yaowarat Road, Bangkok\",\"wikipedia_title\":null,\"lat\":13.743,\"lng\":100.509},{\"day_date\":\"2027-02-09\",\"start_time\":\"09:30\",\"title\":\"ביקור בבית ג'ים תומפסון\",\"description\":\"בית העץ המשוחזר של איש העסקים האמריקאי שהפך את המשי התאילנדי לידוע בעולם, עם גן שקט ומוזיאון קטן. המקום מתאים לזוג שאוהב אדריכלות ונוף.\",\"category\":\"activity\",\"location\":\"Jim Thompson House\",\"wikipedia_title\":\"Jim Thompson House\",\"lat\":13.749,\"lng\":100.5296},{\"day_date\":\"2027-02-09\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים באזור סיאם\",\"description\":\"ארוחת צהריים במסעדה באזור סיאם, מרכז קניות ואוכל שנמצא קרוב לבית ג'ים תומפסון. מומלץ לשלב טעמים תאילנדיים מודרניים.\",\"category\":\"food\",\"location\":\"סיאם, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.7455,\"lng\":100.534},{\"day_date\":\"2027-02-09\",\"start_time\":\"15:00\",\"title\":\"זמן חופשי לשיטוט ולקניות\",\"description\":\"זמן פנוי לשיטוט בחנויות, בתי קפה או מנוחה במלון לפני הערב. אפשר לשלב קנייה קטנה של מזכרות.\",\"category\":\"free\",\"location\":\"סיאם, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.7455,\"lng\":100.534},{\"day_date\":\"2027-02-09\",\"start_time\":\"18:30\",\"title\":\"ערב בשוק הנהר אסיאטיק\",\"description\":\"ערב קניות וארוחה בשוק המסחרי שעל הנהר, עם מסעדות רבות ונוף לנהר. כדאי לקחת סירת מעבר בערב לחוויה נוספת.\",\"category\":\"activity\",\"location\":\"Asiatique The Riverfront, Bangkok\",\"wikipedia_title\":null,\"lat\":13.7045,\"lng\":100.5018},{\"day_date\":\"2027-02-10\",\"start_time\":\"07:30\",\"title\":\"נסיעה מהמלון לשדה התעופה\",\"description\":\"יציאה מוקדמת מהמלון בצ'רואן קרונג לשדה, כך שהגעה עד 09:00 לפני טיסת הפנים לצ׳יאנג מאי בשעה 11:00. לוודא אם הטיסה יוצאת מסוורנבומי או מדון מואנג.\",\"category\":\"transport\",\"location\":\"Suvarnabhumi Airport\",\"wikipedia_title\":\"Suvarnabhumi Airport\",\"lat\":13.69,\"lng\":100.7501},{\"day_date\":\"2027-02-10\",\"start_time\":\"11:00\",\"title\":\"טיסה מבנגקוק לצ׳יאנג מאי\",\"description\":\"טיסת פנים של כשעה וכרבע לצפון תאילנד. יש להגיע לשדה כשעתיים לפני ההמראה לצורך צ'ק-אין וביטחון.\",\"category\":\"transport\",\"location\":\"Suvarnabhumi Airport\",\"wikipedia_title\":\"Suvarnabhumi Airport\",\"lat\":13.69,\"lng\":100.7501},{\"day_date\":\"2027-02-10\",\"start_time\":\"13:30\",\"title\":\"הגעה למלון Old City Lanna House וצ'ק-אין\",\"description\":\"נסיעה מהשדה למלון בעיר העתיקה של צ׳יאנג מאי, לאחר נחיתה ב-12:20. צ'ק-אין במלון ומנוחה קצרה.\",\"category\":\"transport\",\"location\":\"Old City Lanna House, Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7872,\"lng\":98.9825},{\"day_date\":\"2027-02-10\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב של חאו סוי בעיר העתיקה\",\"description\":\"ארוחה של חאו סוי, המרק המסורתי של צ׳יאנג מאי עם נודלס בקרי ועוף או בקר. ערב רגוע לזוג אחרי יום הטיסה.\",\"category\":\"food\",\"location\":\"העיר העתיקה, צ׳יאנג מאי\",\"wikipedia_title\":null,\"lat\":18.788,\"lng\":98.984}]}"
+  },
+  {
+   "ms": 30042,
+   "inputTokens": 2769,
+   "outputTokens": 6010,
+   "costUsd": 0.0032819,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[{\"day_date\":\"2027-02-11\",\"start_time\":\"08:30\",\"title\":\"ביקור בוואט פרה ת'אט דוי סוטפ\",\"description\":\"מקדש הר מפורסם מעל צ'יאנג מאי עם נוף לעיר. מומלץ להגיע מוקדם לפני החום ולהתכונן לכמה מדרגות.\",\"category\":\"activity\",\"location\":\"Wat Phra That Doi Suthep\",\"wikipedia_title\":\"Wat Phra That Doi Suthep\",\"lat\":18.8048,\"lng\":98.9217},{\"day_date\":\"2027-02-11\",\"start_time\":\"12:00\",\"title\":\"ארוחת צהריים בשכונת נימן\",\"description\":\"ארוחה בבתי קפה ומסעדות של השכונה הטרנדית נימנהאמין. מומלץ לטעום חאו סוי ומנות מקומיות שונות.\",\"category\":\"food\",\"location\":\"Nimmanhaemin Road, Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7997,\"lng\":98.9678},{\"day_date\":\"2027-02-11\",\"start_time\":\"15:00\",\"title\":\"ביקור בוואט צ'די לואנג\",\"description\":\"מקדש עתיק בלב העיר העתיקה עם פגודה גדולה מלבנים ושרידים מהמאה ה-14. מתאים לשיטוט רגוע בשעות אחר הצהריים.\",\"category\":\"activity\",\"location\":\"Wat Chedi Luang\",\"wikipedia_title\":\"Wat Chedi Luang\",\"lat\":18.7875,\"lng\":98.8677},{\"day_date\":\"2027-02-11\",\"start_time\":\"18:30\",\"title\":\"שיעור בישול תאילנדי\",\"description\":\"שיעור בישול קצר בהדרכת שף מקומי, כולל הכנה של מנות כמו טום יאם ופאד תאי וביקור קצר בשוק. מומלץ להזמין מראש.\",\"category\":\"food\",\"location\":\"העיר העתיקה, צ'יאנג מאי\",\"wikipedia_title\":null,\"lat\":18.7883,\"lng\":98.9853},{\"day_date\":\"2027-02-12\",\"start_time\":\"07:30\",\"title\":\"נסיעה לדוי אינתנון\",\"description\":\"נסיעה של כשעה וחצי לכיוון הפארק הלאומי דוי אינתנון, הנקודה הגבוהה ביותר בתאילנד. מומלץ לצאת מוקדם ולשמור על קצב נוח לאורך הדרך.\",\"category\":\"transport\",\"location\":\"Doi Inthanon National Park\",\"wikipedia_title\":\"Doi Inthanon National Park\",\"lat\":18.5883,\"lng\":98.4863},{\"day_date\":\"2027-02-12\",\"start_time\":\"11:00\",\"title\":\"הליכה למפל וצ'ירתאן\",\"description\":\"הליכה קצרה אל מפל מרשים בתוך הפארק עם נוף לירק הצפוף של ההרים. בחודש פברואר מזג האוויר נעים להליכה.\",\"category\":\"activity\",\"location\":\"Wachirathan Waterfall\",\"wikipedia_title\":\"Wachirathan Waterfall\",\"lat\":18.5878,\"lng\":98.4865},{\"day_date\":\"2027-02-12\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים בכפר צ'ום תונג\",\"description\":\"ארוחה כפרית בכפר שליד הפארק, עם מנות מקומיות טריות ונוף להרים. כדאי לוודא את שעות הפתיחה של המסעדה מראש.\",\"category\":\"food\",\"location\":\"Chom Thong, Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.4206,\"lng\":98.6617},{\"day_date\":\"2027-02-12\",\"start_time\":\"18:30\",\"title\":\"ערב באזור שוק הלילה של צ'יאנג מאי\",\"description\":\"שיטוט בשוק הלילה המרכזי, עם מגוון מאכלי רחוב, מלאכת יד וקניות קטנות. מתאים לסיום יום של נסיעה והליכה.\",\"category\":\"food\",\"location\":\"Chiang Mai Night Bazaar\",\"wikipedia_title\":null,\"lat\":18.7875,\"lng\":99.0000},{\"day_date\":\"2027-02-13\",\"start_time\":\"08:00\",\"title\":\"ארוחת בוקר ופינוי חדר במלון\",\"description\":\"ארוחת בוקר אחרונה בצ'יאנג מאי לפני הצ'ק-אאוט מהמלון Old City Lanna House.\",\"category\":\"food\",\"location\":\"Old City Lanna House, Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7897,\"lng\":98.9842},{\"day_date\":\"2027-02-13\",\"start_time\":\"10:00\",\"title\":\"נסיעה לשדה התעופה של צ'יאנג מאי\",\"description\":\"נסיעה לשדה התעופה כדי להגיע עד 10:40, שעתיים לפני טיסת CNX לפוקט בשעה 12:40.\",\"category\":\"transport\",\"location\":\"Chiang Mai International Airport\",\"wikipedia_title\":\"Chiang Mai International Airport\",\"lat\":18.7668,\"lng\":98.9626},{\"day_date\":\"2027-02-13\",\"start_time\":\"16:00\",\"title\":\"הגעה למלון Kata Hill Resort וצ'ק-אין\",\"description\":\"נחיתה בפוקט בשעה 14:45, נסיעה למלון בקאטא ביץ' וצ'ק-אין. זמן מנוחה קצר אחרי הטיסה.\",\"category\":\"transport\",\"location\":\"Kata Hill Resort, Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8190,\"lng\":98.2970},{\"day_date\":\"2027-02-13\",\"start_time\":\"18:30\",\"title\":\"שקיעה וערב קל בקאטא ביץ'\",\"description\":\"הליכה קלה לאורך החוף לצפייה בשקיעה ואחר כך ארוחת ערב קלה ברחוב המסעדות שליד החוף.\",\"category\":\"free\",\"location\":\"Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8195,\"lng\":98.2960},{\"day_date\":\"2027-02-14\",\"start_time\":\"09:00\",\"title\":\"ביקור במקדש ואט צ'לונג\",\"description\":\"אחד המקדשים החשובים בפוקט, עם מבנים מוזהבים ואווירה רגועה. מומלץ להגיע מוקדם לפני החום.\",\"category\":\"activity\",\"location\":\"Wat Chalong, Phuket\",\"wikipedia_title\":\"Wat Chalong\",\"lat\":7.8452,\"lng\":98.3386},{\"day_date\":\"2027-02-14\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים של פירות ים בראוואי\",\"description\":\"ארוחת פירות ים בכפר הדייגים ראוואי, במסעדות על קו המים. מומלץ לבחור את המנות לפי המחיר והמשקל.\",\"category\":\"food\",\"location\":\"Rawai Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.7795,\"lng\":98.3289},{\"day_date\":\"2027-02-14\",\"start_time\":\"15:00\",\"title\":\"זמן חוף רגוע בנאי הרן\",\"description\":\"מנוחה על חוף נאי הרן השקט עם מים צלולים ואפשרות לשחייה. מתאים לזוג שמחפש שקט אחרי הצהריים.\",\"category\":\"free\",\"location\":\"Nai Harn Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.7855,\"lng\":98.3067},{\"day_date\":\"2027-02-14\",\"start_time\":\"17:30\",\"title\":\"שקיעה בכף פרומתפ\",\"description\":\"צפייה בשקיעה מהכף הדרומי של פוקט, אחד המקומות היפים לשקיעות באי. כדאי להגיע מוקדם כדי למצוא מקום טוב.\",\"category\":\"activity\",\"location\":\"Promthep Cape, Phuket\",\"wikipedia_title\":\"Promthep Cape\",\"lat\":7.7614,\"lng\":98.3053}]}\n```"
+  },
+  {
+   "ms": 53066,
+   "inputTokens": 3523,
+   "outputTokens": 10616,
+   "costUsd": 0.0056603,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[{\"day_date\":\"2027-02-15\",\"start_time\":\"08:30\",\"title\":\"בוקר רגוע בחוף קאטא נוי\",\"description\":\"התחלה שקטה ליום בחוף קאטא נוי, פחות עמוס מקאטא ביץ' הראשי. מתאים לשחייה קלה, קפה ורגיעה לפני היום.\",\"category\":\"activity\",\"location\":\"חוף קאטא נוי, פוקט\",\"wikipedia_title\":null,\"lat\":7.8130,\"lng\":98.2961},{\"day_date\":\"2027-02-15\",\"start_time\":\"11:00\",\"title\":\"ביקור בפסל הבודהה הגדול בפוקט\",\"description\":\"פסל בודהה לבן וענק על הר צ'אלונג עם נוף רחב על האי. מומלץ להגיע בבוקר מוקדם יותר או אחר הצהריים כדי להימנע מחום השיא.\",\"category\":\"activity\",\"location\":\"הבודהה הגדול, פוקט\",\"wikipedia_title\":\"Big Buddha (Phuket)\",\"lat\":7.8278,\"lng\":98.3133},{\"day_date\":\"2027-02-15\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים באוכל רחוב בעיר העתיקה של פוקט\",\"description\":\"מסעדות קטנות ובתי קפה בבתים סיניים-פורטוגזיים צבעוניים. כדאי לנסות מנות מקומיות כמו מי פוקט ודגים טריים.\",\"category\":\"food\",\"location\":\"העיר העתיקה של פוקט\",\"wikipedia_title\":null,\"lat\":7.8843,\"lng\":98.3915},{\"day_date\":\"2027-02-15\",\"start_time\":\"17:30\",\"title\":\"שיטוט ברחוב ת'לאנג ובבתים הסיניים-פורטוגזיים\",\"description\":\"הליכה ברחוב ת'לאנג ובסמטאות הסמוכות, עם בתים צבעוניים, גלריות קטנות ובתי קפה. מתאים לערב נינוח לפני ארוחת הערב.\",\"category\":\"activity\",\"location\":\"רחוב ת'לאנג, פוקט\",\"wikipedia_title\":null,\"lat\":7.8843,\"lng\":98.3915},{\"day_date\":\"2027-02-16\",\"start_time\":\"09:00\",\"title\":\"נסיעה מפוקט לאאו נאנג\",\"description\":\"מעבר של כ-3.5 עד 4 שעות בדרך הראשית לכיוון מחוז קראבי, דרך מחוז פנגנגה. מומלץ להזמין טרנספר פרטי או מיניוואן מראש ולוודא את שעת האיסוף במלון.\",\"category\":\"transport\",\"location\":\"קאטא, פוקט\",\"wikipedia_title\":null,\"lat\":7.8204,\"lng\":98.2971},{\"day_date\":\"2027-02-16\",\"start_time\":\"13:30\",\"title\":\"ארוחת צהריים באאו נאנג\",\"description\":\"הגעה לאאו נאנג, הנחת מזוודות בבית המלון וארוחה קלה בשדרת המסעדות ליד החוף. מתאים לתחילת ההכרות עם האזור.\",\"category\":\"food\",\"location\":\"אאו נאנג, קראבי\",\"wikipedia_title\":null,\"lat\":8.0322,\"lng\":98.8233},{\"day_date\":\"2027-02-16\",\"start_time\":\"17:00\",\"title\":\"שקיעה והליכה בחוף אאו נאנג\",\"description\":\"הליכה קלה לאורך חוף אאו נאנג עם נוף לסלעי הקרסט וההרים. זמן נעים לשקיעה לפני הערב.\",\"category\":\"activity\",\"location\":\"חוף אאו נאנג, קראבי\",\"wikipedia_title\":null,\"lat\":8.0322,\"lng\":98.8233},{\"day_date\":\"2027-02-17\",\"start_time\":\"08:00\",\"title\":\"שייט לאיי פי פי\",\"description\":\"יום שייט מלא בסירות ארוכות או מהירות בין איי פי פי, כולל עצירות לשנורקל ולנוף. מומלץ להזמין מראש ולוודא שסיור ארבעת האיים פעיל בעונה, ולהביא קרם הגנה ושקית לחפצים רטובים.\",\"category\":\"activity\",\"location\":\"איי פי פי, קראבי\",\"wikipedia_title\":\"Phi Phi Islands\",\"lat\":7.7407,\"lng\":98.7784},{\"day_date\":\"2027-02-17\",\"start_time\":\"17:30\",\"title\":\"מנוחה ושקיעה על חוף אאו נאנג\",\"description\":\"חזרה לאאו נאנג אחרי השייט, מקלחת ומנוחה קצרה ואז הליכה לחוף לשקיעה. זמן רגוע לזוג לפני הערב.\",\"category\":\"free\",\"location\":\"חוף אאו נאנג, קראבי\",\"wikipedia_title\":null,\"lat\":8.0322,\"lng\":98.8233},{\"day_date\":\"2027-02-17\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב של פירות ים באאו נאנג\",\"description\":\"מסעדות פירות ים בחוף אאו נאנג עם ישיבה בחוץ. כדאי לבקש דגים צלויים וכרישת שום מקומית, ולבדוק מחירים לפני ההזמנה.\",\"category\":\"food\",\"location\":\"אאו נאנג, קראבי\",\"wikipedia_title\":null,\"lat\":8.0322,\"lng\":98.8233},{\"day_date\":\"2027-02-18\",\"start_time\":\"08:30\",\"title\":\"ארוחת בוקר וצ'ק-אאוט מ-Ao Nang Bay Hotel\",\"description\":\"ארוחת בוקר במלון, אריזת חדר וצ'ק-אאוט. מומלץ לשמור את החפצים החשובים בתיק יד לפני היציאה.\",\"category\":\"food\",\"location\":\"Ao Nang Bay Hotel, אאו נאנג\",\"wikipedia_title\":null,\"lat\":8.0322,\"lng\":98.8233},{\"day_date\":\"2027-02-18\",\"start_time\":\"12:30\",\"title\":\"נסיעה לשדה התעופה של קראבי\",\"description\":\"נסיעה מאאו נאנג לשדה התעופה קראבי (KBV), כ-40 עד 50 דקות. ההגעה לשדה עד 14:00, שעתיים לפני הטיסה ל-BKK בשעה 16:00.\",\"category\":\"transport\",\"location\":\"שדה התעופה קראבי\",\"wikipedia_title\":null,\"lat\":8.0990,\"lng\":98.9862},{\"day_date\":\"2027-02-18\",\"start_time\":\"18:00\",\"title\":\"הגעה לבנגקוק והתארגנות קצרה במלון ליד השדה\",\"description\":\"נחיתה ב-BKK בשעה 17:25, יציאה מהשדה וצ'ק-אין קצר במלון הקרוב לשדה לפני הטיסה הביתית. שימו לב: אין מלון בנגקוק בהזמנות הנוכחיות, לכן יש לוודא הזמנה נפרדת.\",\"category\":\"free\",\"location\":\"סוורנבומי, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.6900,\"lng\":100.7501},{\"day_date\":\"2027-02-18\",\"start_time\":\"19:00\",\"title\":\"נסיעה לשדה סוורנבומי לטיסה חזרה\",\"description\":\"נסיעה מהמלון לשדה סוורנבומי. ההגעה לשדה עד 19:40, שלוש שעות לפני ההמראה של הטיסה ב-22:40, ולכל המאוחר 20:40.\",\"category\":\"transport\",\"location\":\"שדה התעופה סוורנבומי, בנגקוק\",\"wikipedia_title\":null,\"lat\":13.6900,\"lng\":100.7501}]}"
+  }
+ ]
+}
