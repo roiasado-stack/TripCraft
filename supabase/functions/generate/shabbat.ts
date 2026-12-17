@@ -152,7 +152,7 @@ const wordRe = (alts: string, flags = "u") => new RegExp(`(?<!\\p{L})${PREFIX}(?
 
 // "כשר"/"כשרה"/"כשרים"/"כשרות", with a "לא" before or "(ל)מהדרין" after, as one claim.
 const KOSHER_CLAIM = new RegExp(
-  `(?:(?<!\\p{L})לא\\s+)?(?<!\\p{L})${PREFIX}(?:כשר(?:ה|ים|ות)?|kosher)(?!\\p{L})(?:\\s+ל?מהדרין(?!\\p{L}))?`,
+  `(?:(?<!\\p{L})לא\\s+)?(?<!\\p{L})${PREFIX}(?:כשר(?:ה|ים|ות)?|kosher)(?!\\p{L})(?:\\s+(?:ל?מהדרין|מלאה?)(?!\\p{L}))?`,
   "giu",
 );
 // Telling the traveller to check is the wanted wording, not a claim.
@@ -170,8 +170,11 @@ function tidy(s: string): string {
     .trim();
 }
 
-// Someone who keeps kosher ("מקפידים על אוכל כשר", "שומרי כשרות") is not a claim about a place.
+// Someone who keeps kosher ("מקפידים על אוכל כשר", "שומרי כשרות", "משפחה ששומרת כשרות") is not a
+// claim about a place.
 const OBSERVER = new RegExp(`(?<!\\p{L})${PREFIX}(?:מקפיד(?:ה|ים|ות)?|שומר(?:ת|ים|ות|י)?|מי)(?!\\p{L})`, "u");
+// …but a place that "keeps kosher" ("מסעדה ששומרת כשרות") is a claim about that place.
+const PLACE = new RegExp(`(?<!\\p{L})${PREFIX}(?:מסעד(?:ה|ת|ות)|מלון|בית|בתי|מקום|מקומות|מאפי(?:ה|ית)|פיצרי(?:ה|ית)|קייטרינג|מטבח|דוכן|שף)(?!\\p{L})`, "u");
 const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]/;
 
 /**
@@ -180,13 +183,27 @@ const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]/;
  * כשרות", "תעודת כשרות") and claims only right after a feminine plural ("מסעדות כשרות").
  */
 function isKosherClaim(text: string, index: number, match: string): boolean {
+  if (/מהדרין/u.test(match)) return true;
   const clause = text.slice(0, index).split(CLAUSE_END).pop() ?? "";
   const prevWords = clause.trim().split(/\s+/).filter(Boolean);
-  if (prevWords.slice(-3).some((w) => OBSERVER.test(w))) return false;
+  const near = prevWords.slice(-4);
+  const obs = near.findIndex((w) => OBSERVER.test(w));
+  if (obs >= 0) return PLACE.test(near[obs - 1] ?? ""); // a place that keeps kosher is a claim
   const core = /כשר(?:ה|ים|ות)?|kosher/iu.exec(match)?.[0] ?? "";
-  if (core === "כשרות") return /ות$/u.test(prevWords[prevWords.length - 1] ?? "");
-  return true;
+  if (core !== "כשרות") return true; // the adjectives
+  if (/^ו?ש?ב/u.test(match.replace(/^לא\s+/u, ""))) return true; // "ארוחה בכשרות …"
+  const prev = prevWords[prevWords.length - 1] ?? "";
+  const prev2 = prevWords[prevWords.length - 2] ?? "";
+  if (/ות$/u.test(prev) || /^ו?(?:עם|בעל|בעלת|בעלי)$/u.test(prev)) return true; // "מסעדות כשרות", "עם כשרות"
+  // "תעודת / השגחת כשרות" belongs to a place only when attached to one ("בית חב״ד עם תעודת כשרות").
+  if (/^ו?ב?(?:תעודת|השגחת)$/u.test(prev)) return /^ו?(?:עם|בעל|בעלת|בעלי)$/u.test(prev2) || PLACE.test(prev2);
+  return false;
 }
+
+const CLAIM_LEAD = new RegExp(
+  `(?:\\s+ו?ש?(?:עם|בעל|בעלת|בעלי|ב?תעודת|ב?השגחת|על|שומר(?:ת|ים|ות)?|מקפיד(?:ה|ים|ות)?))+\\s*$`,
+  "u",
+);
 
 /** `text` with every unsourced kosher claim removed; `changed` says whether there was one. */
 export function stripKosherClaims(text: string): { text: string; changed: boolean } {
@@ -197,7 +214,9 @@ export function stripKosherClaims(text: string): { text: string; changed: boolea
   for (const m of masked.matchAll(KOSHER_CLAIM)) {
     if (!isKosherClaim(masked, m.index ?? 0, m[0])) continue;
     changed = true;
-    out += text.slice(last, m.index);
+    // The words that only tie the claim to its place go with it ("עם תעודת", "שומרת", "מקפידה על").
+    const lead = CLAIM_LEAD.exec(text.slice(last, m.index));
+    out += text.slice(last, (m.index ?? 0) - (lead?.[0].length ?? 0));
     last = (m.index ?? 0) + m[0].length;
   }
   if (!changed) return { text, changed: false };
@@ -252,17 +271,19 @@ const SHABBAT_ITEM = wordRe(
   ["(?:סעודת|ארוחת|קבלת|מנוחת|ליל|כניסת|צאת)\\s+ה?שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
 );
 // Not "hotel": the model may file "מנוחה במלון" or a Shabbat meal there; the words decide.
-// "ללא כניסה בתשלום", "בלי כניסה בתשלום ובלי קניות", "הכול בחינם וללא נסיעה": what follows a
-// negation (up to 3 words, until punctuation or a new "ו…" clause) is what the item avoids.
-// Not "לא": "לא לפספס את המוזיאון" is a museum.
+// "ללא כניסה בתשלום", "בלי כניסה בתשלום ובלי קניות", "הכול בחינם וללא נסיעה": a forbidden word
+// right after a negation (or after one of NEGATION_LINKS) is what the item avoids, so it doesn't
+// count. Only that word: in "ללא מונית ברכבת", "ללא גלוטן במסעדה" or "בלי מדריך לשוק" the train,
+// restaurant and market still count. Not "לא": "לא לפספס את המוזיאון" is a museum.
+const NEGATION_LINKS = "כניסה|צורך|דמי|עלות";
 const NEGATED = new RegExp(
-  `(?<!\\p{L})ו?(?:בלי|ללא|בלא|אין|without)(?!\\p{L})(?:\\s+(?!ו)[^\\s,.;:!?()\u2013\u2014]+){1,3}`,
+  `(?<!\\p{L})ו?(?:בלי|ללא|בלא|אין|without)\\s+(?:(?:${NEGATION_LINKS})\\s+)?([^\\s,.;:!?()\u2013\u2014]+)`,
   "giu",
 );
 
-/** `text` with every negated phrase blanked out, so its words don't count as forbidden. */
+/** `text` with each negated forbidden word blanked out, so it doesn't count. */
 export function withoutNegated(text: string): string {
-  return text.replace(NEGATED, (m) => " ".repeat(m.length));
+  return text.replace(NEGATED, (m, word: string) => (FORBIDDEN.test(word) ? " ".repeat(m.length) : m));
 }
 
 const TRAVEL_CATEGORIES = new Set(["transport", "flight"]);

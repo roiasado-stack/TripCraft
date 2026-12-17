@@ -142,11 +142,16 @@ describe("forbiddenOnShabbat", () => {
     expect(f("הליכה לאורך הטיבר", "הכול בחינם וללא נסיעה")).toBe(false);
     expect(f("גן בורגזה ברגל", "אין צורך בכרטיס")).toBe(false);
     expect(withoutNegated("בלי כניסה בתשלום ובלי קניות").trim()).toBe("");
+    expect(withoutNegated("ללא גלוטן")).toBe("ללא גלוטן");
   });
   it("a negation covers only its own phrase", () => {
     expect(f("הליכה", "ללא כניסה בתשלום, ואחר כך נסיעה במונית")).toBe(true);
     expect(f("הליכה", "בלי כרטיס ונסיעה במונית חזרה")).toBe(true);
     expect(f("הליכה", "לא לפספס את המוזיאון")).toBe(true);
+    expect(f("הליכה", "ללא מונית ברכבת")).toBe(true);
+    expect(f("ארוחת בוקר", "ללא גלוטן במסעדה", "food")).toBe(true);
+    expect(f("כניסה ללא תשלום למוזיאון")).toBe(true);
+    expect(f("הליכה בלי מדריך לשוק")).toBe(true);
   });
   it("matches whole words only", () => {
     expect(f("טעימות שוקולד במלון")).toBe(false); // not שוק
@@ -190,6 +195,17 @@ describe("stripKosherClaims / neutralizeKosherRow", () => {
   it("still takes out a claim that a place is kosher", () => {
     expect(stripKosherClaims("שתי מסעדות כשרות ליד הגטו").text).toBe("שתי מסעדות ליד הגטו");
     expect(stripKosherClaims("מקפידים על כשרות? יש כאן מסעדה כשרה").text).toBe("מקפידים על כשרות? יש כאן מסעדה");
+    expect(stripKosherClaims("מסעדה ששומרת כשרות ליד הגטו").changed).toBe(true);
+    expect(stripKosherClaims("ארוחה במסעדה שומרת כשרות").changed).toBe(true);
+    expect(stripKosherClaims("המסעדה שומרת כשרות").changed).toBe(true);
+    expect(stripKosherClaims("המסעדה מקפידה על כשרות מלאה").changed).toBe(true);
+    expect(stripKosherClaims("מסעדה עם כשרות מהדרין").changed).toBe(true);
+    expect(stripKosherClaims("ארוחה בכשרות מהדרין").changed).toBe(true);
+    expect(stripKosherClaims("בית חב״ד עם תעודת כשרות").changed).toBe(true);
+    expect(stripKosherClaims("מסעדה עם כשרות של הרבנות").changed).toBe(true);
+    expect(stripKosherClaims("בית חב״ד עם תעודת כשרות").text).toBe("בית חב״ד");
+    expect(stripKosherClaims("המסעדה מקפידה על כשרות מלאה").text).toBe("המסעדה");
+    expect(stripKosherClaims("ארוחת ערב במסעדה ששומרת כשרות, ליד הגטו").text).toBe("ארוחת ערב במסעדה, ליד הגטו");
   });
   it("leaves the wanted wording and unrelated words alone", () => {
     expect(stripKosherClaims("כדאי לבדוק כשרות במקום")).toEqual({ text: "כדאי לבדוק כשרות במקום", changed: false });
