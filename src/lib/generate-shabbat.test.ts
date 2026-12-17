@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FALLBACK_CANDLES,
   KOSHER_CHECK_NOTE,
+  MAX_SHABBAT_PROMPT_LINES,
   type ShabbatPlan,
   estimatedShabbatDays,
   forbiddenOnShabbat,
@@ -97,6 +98,14 @@ describe("shabbatPromptLines", () => {
     expect(s).toContain("כשרות");
     expect(s).not.toContain("שמירת שבת");
   });
+  it("lists at most MAX_SHABBAT_PROMPT_LINES days, then the general rule", () => {
+    const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10));
+    const plan: ShabbatPlan = { estimated: false, days: days.map((date) => ({ date, candles: "18:45", havdalah: null, holiday: "חג", restricted: true })) };
+    const s = shabbatPromptLines(plan, days);
+    expect(s.split("\n").filter((l) => /^  \d{4}-/.test(l))).toHaveLength(MAX_SHABBAT_PROMPT_LINES);
+    expect(s).toContain("אותו כלל");
+    expect(s.length).toBeLessThan(3500);
+  });
   it("says when the times are an estimate", () => {
     const s = shabbatPromptLines({ estimated: true, days: estimatedShabbatDays("2026-12-18", "2026-12-19") }, ["2026-12-18", "2026-12-19"]);
     expect(s).toContain("לא ידוע");
@@ -134,6 +143,11 @@ describe("forbiddenOnShabbat", () => {
     expect(f("ארוחת שבת במסעדת המלון", "הוזמנה ושולמה מראש", "food")).toBe(false);
     expect(f("מנוחה במלון", null, "hotel")).toBe(false);
     expect(f("נסיעה לבית הכנסת", null, "transport")).toBe(true);
+    // "שבת" alone isn't a Shabbat item: a museum "on Shabbat morning" is still a museum.
+    expect(f("ביקור במוזיאון בשבת בבוקר")).toBe(true);
+    expect(f("קבלת שבת בבית הכנסת")).toBe(false);
+    expect(f("קניות לפני שבת")).toBe(true);
+    expect(f("סיור שבת בשוק")).toBe(true);
   });
 });
 

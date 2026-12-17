@@ -39,6 +39,13 @@ export type ShabbatPlan = {
 /** Friday cut-off when the real candle-lighting time is unknown: early on purpose (winter, far north). */
 export const FALLBACK_CANDLES = "15:00";
 const MAX_DAYS = 60;
+/**
+ * Day lines the prompt lists at most. The itinerary's cost hold assumes its prompt stays under
+ * ~20k tokens (cost-hold.ts); 20 lines keep this block near 1k tokens even for a crafted
+ * whole-trip request (the app plans long trips in windows of a few days). Days past the cap are
+ * still covered by the general rule and by guardShabbatRows.
+ */
+export const MAX_SHABBAT_PROMPT_LINES = 20;
 
 /** True when someone on the trip keeps kosher, which is how the app marks Shabbat observance. */
 export function keepsShabbat(participants: { preferences?: string[] | null }[] | null | undefined): boolean {
@@ -119,6 +126,8 @@ export function shabbatPromptLines(plan: ShabbatPlan, days: string[]): string {
       return "";
     })
     .filter(Boolean);
+  const more = dayLines.length > MAX_SHABBAT_PROMPT_LINES;
+  if (more) dayLines.splice(MAX_SHABBAT_PROMPT_LINES, dayLines.length, "  ובכל שבת וחג נוספים בימים שאתה מתכנן — אותו כלל.");
 
   const lines: string[] = [];
   if (dayLines.length) {
@@ -221,7 +230,7 @@ const FORBIDDEN = wordRe(
 // A title that is plainly a Shabbat item is kept even with a forbidden word nearby
 // ("סעודת שבת בבית חב״ד ליד השוק").
 const SHABBAT_ITEM = wordRe(
-  ["שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
+  ["(?:סעודת|ארוחת|קבלת|מנוחת|ליל|כניסת|צאת)\\s+ה?שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
 );
 // Not "hotel": the model may file "מנוחה במלון" or a Shabbat meal there; the words decide.
 const TRAVEL_CATEGORIES = new Set(["transport", "flight"]);
