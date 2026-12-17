@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Check, FileUp, PencilLine, Plus, Trash2, User
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Field, GroupedList, Input, Segmented } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { ImportBookings, personKey, type BookingsImportResult } from "@/components/ImportBookings";
 import { ImportParticipants } from "@/components/ImportParticipants";
 import type { ParsedParticipant } from "@/lib/import-participants";
@@ -397,7 +398,13 @@ export default function AgentNewTripPage() {
                 חסר יעד. מלאו את שדה „יעד" כדי ליצור את הטיול.
               </button>
             )}
-            <Button size="lg" variant="accent" className="w-full" loading={saving} disabled={!destination.trim()} onClick={create}>
+            <Button
+              size="lg"
+              // Missing destination: a plain grey "not yet" look instead of the accent at half opacity,
+              // which read as a pale amber button rather than a disabled one. ghost has no shadow-pop.
+              variant={destination.trim() ? "accent" : "ghost"}
+              className={cn("w-full", !destination.trim() && "bg-muted text-muted-foreground disabled:opacity-100")}
+              loading={saving} disabled={!destination.trim()} onClick={create}>
               <Check className="size-5" />
               יצירת הטיול
             </Button>
