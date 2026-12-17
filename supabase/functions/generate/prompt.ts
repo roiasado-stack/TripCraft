@@ -14,6 +14,7 @@ import {
 import { type DayWindow, clipToWindow } from "./day-window.ts";
 import type { GenerateKind } from "./kinds.ts";
 import { SEASON_RULE, tripMonthsHe } from "./season.ts";
+import { type ShabbatPlan, shabbatPromptLines } from "./shabbat.ts";
 
 type Participant = {
   name: string;
@@ -144,6 +145,8 @@ export function buildPrompt(
   existing: ExistingRow[] = [],
   bookings: Bookings = { stays: [], flights: [] },
   window: DayWindow | null = null,
+  // #127: set only when a participant keeps Shabbat; null leaves the prompt exactly as before.
+  shabbat: ShabbatPlan | null = null,
 ): string {
   const { trip, participants, kind, tune } = body;
   // Only the days the traveller is actually there: the trip dates clipped to the flights.
@@ -233,7 +236,7 @@ ${scope}
 - ${allPlanned ? "כל פריט בשעה הגיונית ביחס לפריטים הקיימים באותו יום." : "3-5 פריטים לכל יום שאתה מתכנן, בסדר הגיוני לפי שעות (בוקר/צהריים/ערב). אסור להשאיר יום שאתה מתכנן בלי פריטים — גם ימי טיסות ומעבר: נסיעה לשדה סביב הטיסות, הגעה וצ'ק-אין, ופעילות ערב ביעד אם הזמן מאפשר."}
 - התאם לקצב המשתתפים (ילדים/מבוגרים) ולהעדפות.
 - ${SEASON_RULE}
-- day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}
+- day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}${shabbat ? shabbatPromptLines(shabbat, days) : ""}
 - ${WIKIPEDIA_TITLE_RULE}
 - lat/lng: קואורדינטות עשרוניות משוערות אך אמיתיות של המקום הספציפי, לפי הידע שלך (הערכה טובה מספיקה לסמן על מפה, לא נדרשת דיוק סקר-קרקע). לפריטים כלליים ללא מקום מסוים (כמו "זמן חופשי") — השמט lat/lng.
 - בקיצורים עבריים (כמו חב״ד, אונסק״ו, ארה״ב) כתוב את הגרשיים בתו ״ ולא במירכאות " — מירכאות רגילות שוברות את ה-JSON.`;
