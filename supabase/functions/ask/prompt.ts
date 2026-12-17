@@ -30,11 +30,11 @@ export function describeParticipants(list: Participant[]): string {
     .join("\n");
 }
 
-export type KnowledgeDestination = "cyprus" | "rome" | "batumi";
+export type KnowledgeDestination = "cyprus" | "rome" | "batumi" | "athens" | "dubai";
 
 /**
  * trip.destination is free text the user typed in the wizard (e.g. "רודוס,
- * יוון"), not a fixed enum — so matching the 3 destinations the knowledge
+ * יוון"), not a fixed enum — so matching the 5 destinations the knowledge
  * base actually covers has to be a keyword match, not an exact one. A trip
  * to anywhere else correctly returns null, and find_kosher's caller must
  * treat that as "not covered by the curated layer" without calling the
@@ -43,6 +43,7 @@ export type KnowledgeDestination = "cyprus" | "rome" | "batumi";
  * City names only, never a country: the Rome data says nothing about Milan,
  * and "Georgia" is also a US state, while the data is Batumi only. Cyprus is
  * the exception — its items cover Larnaca, Limassol and Paphos, and say which.
+ * "dubai" also takes Abu Dhabi: its items cover both cities and say which.
  * Whole words only ("roma" must not match "Romania"), allowing the Hebrew
  * prefixes ב/ל/מ/ו ("טיול ברומא").
  */
@@ -50,6 +51,8 @@ const DESTINATION_KEYWORDS: Record<KnowledgeDestination, string[]> = {
   cyprus: ["קפריסין", "cyprus", "לרנקה", "larnaca", "לימסול", "limassol", "איה נאפה", "ayia napa", "פאפוס", "paphos"],
   rome: ["רומא", "rome", "roma"],
   batumi: ["באטומי", "batumi"],
+  athens: ["אתונה", "athens", "athina"],
+  dubai: ["דובאי", "dubai", "אבו דאבי", "abu dhabi"],
 };
 
 const HEBREW_PREFIXES = ["", "ב", "ל", "מ", "ו", "וב", "ול", "ומ", "ה"];
