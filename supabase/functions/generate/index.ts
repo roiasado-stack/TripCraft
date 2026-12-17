@@ -1400,13 +1400,14 @@ ${AGENDA_RULES}`,
     // window is refused before any model call (the reservation is released in
     // finally), so it can't widen what one capped call plans.
     let dayWindow: DayWindow | null = null;
+    let tripDestination = "";
     if (body.kind === "itinerary") {
       const { data: dates, error: datesError } = await supabase
         .from("trips")
-        .select("start_date, end_date")
+        .select("destination, start_date, end_date")
         .eq("id", body.trip_id)
         .maybeSingle();
-      const tripDates = (dates ?? null) as { start_date: string | null; end_date: string | null } | null;
+      const tripDates = (dates ?? null) as { destination: string | null; start_date: string | null; end_date: string | null } | null;
       // Unreadable dates: fail closed rather than plan from the request's (the hold is released in finally).
       if (datesError || !tripDates) {
         return new Response(JSON.stringify({ error: "trip not found" }), {
@@ -1415,6 +1416,9 @@ ${AGENDA_RULES}`,
         });
       }
       body.trip = { ...body.trip, start_date: tripDates.start_date, end_date: tripDates.end_date };
+      // #127: the Shabbat lookup geocodes the trip's stored destination (it writes the shared
+      // kosher_cache), never the request's. The prompt keeps using the request's, as before.
+      tripDestination = (tripDates.destination ?? "").trim().slice(0, 200);
       const parsedWindow = parseDayWindow(body.days, tripDates.start_date, tripDates.end_date);
       if (!parsedWindow.ok) {
         return new Response(JSON.stringify({ error: "bad_window" }), {
@@ -1706,15 +1710,6 @@ Never answer with the article of the surrounding city, region or country — e.g
       }
     }
 
-    // #127: a trip where someone keeps Shabbat (the "kosher" preference, as on the itinerary
-    // screen) gets that day's Shabbat window in the prompt and a check on every row below.
-    // Any other trip skips all of it: no lookup, same prompt, same rows.
-    const observant = keepsShabbat(body.participants);
-    const shabbatPlan: ShabbatPlan | null =
-      observant && body.kind === "itinerary"
-        ? await loadShabbatPlan(adminDb(), body.trip.destination, body.trip.start_date, body.trip.end_date)
-        : null;
-
     // A window that falls wholly outside the days the traveller is there
     // (before landing, after flying home) has nothing to plan: no model call.
     if (
@@ -1725,6 +1720,15 @@ Never answer with the article of the surrounding city, region or country — e.g
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
+
+    // #127: a trip where someone keeps Shabbat (the "kosher" preference, as on the itinerary
+    // screen) gets that day's Shabbat window in the prompt and a check on every row below.
+    // Any other trip skips all of it: no lookup, same prompt, same rows.
+    const observant = keepsShabbat(body.participants);
+    const shabbatPlan: ShabbatPlan | null =
+      observant && body.kind === "itinerary"
+        ? await loadShabbatPlan(adminDb(), tripDestination, body.trip.start_date, body.trip.end_date)
+        : null;
 
     const runStart = Date.now();
     const llm = await callModel({
