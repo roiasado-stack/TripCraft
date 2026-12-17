@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, Check, FileUp, PencilLine, Plus, Trash2, Users, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -61,6 +61,7 @@ export default function AgentNewTripPage() {
   const [itinerary, setItinerary] = useState<ParsedItem[]>([]);
   // The trip type follows the travellers until the agent picks one (abada-promises phase 4).
   const [tripTypePick, setTripTypePick] = useState<TripType | null>(null);
+  const destinationRef = useRef<HTMLInputElement>(null);
   const tripType = tripTypePick ?? defaultTripType(travellers);
 
   const phoneInvalid = clientPhone.trim() !== "" && !normalizePhone(clientPhone);
@@ -277,7 +278,12 @@ export default function AgentNewTripPage() {
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="טיול לרומא" />
             </Field>
             <Field label="יעד" hint={destination.trim() || !scans.length ? undefined : "לא זוהה יעד מהמסמכים — צריך למלא."}>
-              <Input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="לדוגמה: רומא, איטליה" />
+              <Input
+                ref={destinationRef}
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder="לדוגמה: רומא, איטליה"
+              />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="יציאה">
@@ -370,11 +376,27 @@ export default function AgentNewTripPage() {
       )}
 
       <ImportParticipants open={peopleOpen} onClose={() => setPeopleOpen(false)} onConfirm={onPeopleImported} />
-      <ImportBookings open={importOpen} onClose={() => setImportOpen(false)} onConfirm={onImported} context="agent" />
+      <ImportBookings
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onConfirm={onImported}
+        onManual={() => setStep(1)}
+        context="agent"
+      />
 
       {step === 1 && (
         <div className="material safe-bottom fixed inset-x-0 bottom-0 z-40 border-t lg:start-64 border-separator px-4 py-3">
-          <div className="mx-auto max-w-lg lg:max-w-2xl lg:px-4">
+          <div className="mx-auto flex max-w-lg flex-col gap-2 lg:max-w-2xl lg:px-4">
+            {/* The only thing that blocks "create" up front: say it, and take her to the field. */}
+            {!destination.trim() && (
+              <button
+                type="button"
+                onClick={() => destinationRef.current?.focus()}
+                className="type-footnote min-h-11 text-center font-semibold text-destructive"
+              >
+                חסר יעד. מלאו את שדה „יעד" כדי ליצור את הטיול.
+              </button>
+            )}
             <Button size="lg" variant="accent" className="w-full" loading={saving} disabled={!destination.trim()} onClick={create}>
               <Check className="size-5" />
               יצירת הטיול
