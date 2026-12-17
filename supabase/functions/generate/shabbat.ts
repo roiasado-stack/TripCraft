@@ -170,6 +170,24 @@ function tidy(s: string): string {
     .trim();
 }
 
+// Someone who keeps kosher ("מקפידים על אוכל כשר", "שומרי כשרות") is not a claim about a place.
+const OBSERVER = new RegExp(`(?<!\\p{L})${PREFIX}(?:מקפיד(?:ה|ים|ות)?|שומר(?:ת|ים|ות|י)?|מי)(?!\\p{L})`, "u");
+const CLAUSE_END = /[,.;:!?()\n\u2013\u2014]/;
+
+/**
+ * Whether the match at `index` says a place or meal IS kosher. "כשר / כשרה / כשרים" are adjectives
+ * and claim, unless the clause is about someone who keeps kosher. "כשרות" is the noun ("מקפידים על
+ * כשרות", "תעודת כשרות") and claims only right after a feminine plural ("מסעדות כשרות").
+ */
+function isKosherClaim(text: string, index: number, match: string): boolean {
+  const clause = text.slice(0, index).split(CLAUSE_END).pop() ?? "";
+  const prevWords = clause.trim().split(/\s+/).filter(Boolean);
+  if (prevWords.slice(-3).some((w) => OBSERVER.test(w))) return false;
+  const core = /כשר(?:ה|ים|ות)?|kosher/iu.exec(match)?.[0] ?? "";
+  if (core === "כשרות") return /ות$/u.test(prevWords[prevWords.length - 1] ?? "");
+  return true;
+}
+
 /** `text` with every unsourced kosher claim removed; `changed` says whether there was one. */
 export function stripKosherClaims(text: string): { text: string; changed: boolean } {
   const masked = text.replace(KOSHER_CHECK, (m) => "\u0000".repeat(m.length));
@@ -177,6 +195,7 @@ export function stripKosherClaims(text: string): { text: string; changed: boolea
   let out = "";
   let last = 0;
   for (const m of masked.matchAll(KOSHER_CLAIM)) {
+    if (!isKosherClaim(masked, m.index ?? 0, m[0])) continue;
     changed = true;
     out += text.slice(last, m.index);
     last = (m.index ?? 0) + m[0].length;
@@ -233,6 +252,19 @@ const SHABBAT_ITEM = wordRe(
   ["(?:סעודת|ארוחת|קבלת|מנוחת|ליל|כניסת|צאת)\\s+ה?שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
 );
 // Not "hotel": the model may file "מנוחה במלון" or a Shabbat meal there; the words decide.
+// "ללא כניסה בתשלום", "בלי כניסה בתשלום ובלי קניות", "הכול בחינם וללא נסיעה": what follows a
+// negation (up to 3 words, until punctuation or a new "ו…" clause) is what the item avoids.
+// Not "לא": "לא לפספס את המוזיאון" is a museum.
+const NEGATED = new RegExp(
+  `(?<!\\p{L})ו?(?:בלי|ללא|בלא|אין|without)(?!\\p{L})(?:\\s+(?!ו)[^\\s,.;:!?()\u2013\u2014]+){1,3}`,
+  "giu",
+);
+
+/** `text` with every negated phrase blanked out, so its words don't count as forbidden. */
+export function withoutNegated(text: string): string {
+  return text.replace(NEGATED, (m) => " ".repeat(m.length));
+}
+
 const TRAVEL_CATEGORIES = new Set(["transport", "flight"]);
 
 /** Whether an item inside the Shabbat window is something a Shabbat observer can't do. */
@@ -241,7 +273,7 @@ export function forbiddenOnShabbat(row: { title: string; description: string | n
   // A plainly Shabbat title wins ("תפילה בבית הכנסת ליד המוזיאון", "ארוחת שבת במסעדת המלון" —
   // the prompt asks for Shabbat meals arranged and paid in advance).
   if (SHABBAT_ITEM.test(row.title)) return false;
-  return FORBIDDEN.test(`${row.title} ${row.description ?? ""} ${row.location ?? ""}`);
+  return FORBIDDEN.test(withoutNegated(`${row.title} ${row.description ?? ""} ${row.location ?? ""}`));
 }
 
 export type ItineraryGuardRow = {

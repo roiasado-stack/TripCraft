@@ -12,6 +12,7 @@ import {
   shabbatConflict,
   shabbatPromptLines,
   stripKosherClaims,
+  withoutNegated,
 } from "../../supabase/functions/generate/shabbat";
 
 // Rome, a Friday landing (the #83 eval fixture's shape). Times are test data in Hebcal's format.
@@ -133,6 +134,20 @@ describe("forbiddenOnShabbat", () => {
     expect(f("מנוחה במלון", null, "free")).toBe(false);
     expect(f("טיול רגלי בפארק וילה בורגזה")).toBe(false);
   });
+  // Real items from the Rome re-run (Sonnet 5.5, 17.12): 9 of 9 dropped walks were permitted.
+  it("ignores what an item says it avoids (בלי / ללא / אין)", () => {
+    expect(f("הליכה בגבעת הג׳אניקולו", "תצפית על כל העיר, ללא כניסה בתשלום")).toBe(false);
+    expect(f("טיול רגלי ברובע", "בלי כניסה בתשלום ובלי קניות")).toBe(false);
+    expect(f("הליכה לפיאצה נבונה", "ללא תשלום")).toBe(false);
+    expect(f("הליכה לאורך הטיבר", "הכול בחינם וללא נסיעה")).toBe(false);
+    expect(f("גן בורגזה ברגל", "אין צורך בכרטיס")).toBe(false);
+    expect(withoutNegated("בלי כניסה בתשלום ובלי קניות").trim()).toBe("");
+  });
+  it("a negation covers only its own phrase", () => {
+    expect(f("הליכה", "ללא כניסה בתשלום, ואחר כך נסיעה במונית")).toBe(true);
+    expect(f("הליכה", "בלי כרטיס ונסיעה במונית חזרה")).toBe(true);
+    expect(f("הליכה", "לא לפספס את המוזיאון")).toBe(true);
+  });
   it("matches whole words only", () => {
     expect(f("טעימות שוקולד במלון")).toBe(false); // not שוק
     expect(f("מבנה מורכב ויפה")).toBe(false); // not רכב
@@ -157,6 +172,24 @@ describe("stripKosherClaims / neutralizeKosherRow", () => {
     expect(stripKosherClaims("מסעדה כשרה למהדרין בטרסטוורה").text).toBe("מסעדה בטרסטוורה");
     expect(stripKosherClaims("ארוחת ערב במסעדה הכשרה Ba'Ghetto, תפריט חלבי").text).toBe("ארוחת ערב במסעדה Ba'Ghetto, תפריט חלבי");
     expect(stripKosherClaims("Kosher pizza").text).toBe("pizza");
+  });
+  // Real descriptions from the Rome re-run that were corrupted before (7 rows counted as kosher_fixed).
+  it("leaves text that claims nothing about a place", () => {
+    for (const t of [
+      "מי שמקפיד על כשרות צריך לבדוק כשרות מראש",
+      "אלי ורותי מקפידים על כשרות, לכן הארוחה במלון",
+      "כדאי לשאול על תעודת השגחה ותעודת כשרות",
+      "למשפחה ששומרת כשרות: להביא אוכל מהבית",
+      "רמת הכשרות משתנה ממקום למקום",
+      "מקפידים על אוכל כשר",
+    ]) {
+      expect(stripKosherClaims(t)).toEqual({ text: t, changed: false });
+    }
+    expect(neutralizeKosherRow({ title: "ארוחת ערב במלון", description: "אלי ורותי מקפידים על כשרות, לכן…" }).changed).toBe(false);
+  });
+  it("still takes out a claim that a place is kosher", () => {
+    expect(stripKosherClaims("שתי מסעדות כשרות ליד הגטו").text).toBe("שתי מסעדות ליד הגטו");
+    expect(stripKosherClaims("מקפידים על כשרות? יש כאן מסעדה כשרה").text).toBe("מקפידים על כשרות? יש כאן מסעדה");
   });
   it("leaves the wanted wording and unrelated words alone", () => {
     expect(stripKosherClaims("כדאי לבדוק כשרות במקום")).toEqual({ text: "כדאי לבדוק כשרות במקום", changed: false });
@@ -192,6 +225,16 @@ describe("guardShabbatRows — the code-side check", () => {
     expect(g.items[2].row.description).toBe(KOSHER_CHECK_NOTE);
     // Untouched items are the same objects (their raw model item rides along).
     expect(g.items[0]).toBe(items[0]);
+  });
+  it("Rome re-run: a permitted Shabbat walk and a cautious note survive untouched", () => {
+    const items = [
+      row({ day_date: "2026-12-19", start_time: "15:00", title: "הליכה בגבעת הג׳אניקולו", description: "תצפית על העיר, ללא כניסה בתשלום וללא נסיעה" }),
+      row({ day_date: "2026-12-19", start_time: "12:30", title: "סעודת שבת במלון", description: "אלי ורותי מקפידים על כשרות, לכן הוזמנה מראש", category: "food" }),
+    ];
+    const g = guardShabbatRows(items, ROME);
+    expect(g).toEqual({ items, shabbatDropped: 0, kosherFixed: 0 });
+    expect(g.items[0]).toBe(items[0]);
+    expect(g.items[1]).toBe(items[1]);
   });
   it("with the estimate, Friday from the cut-off and all of Saturday count", () => {
     const plan: ShabbatPlan = { estimated: true, days: estimatedShabbatDays("2026-12-18", "2026-12-19") };
