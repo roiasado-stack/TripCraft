@@ -129,9 +129,11 @@ describe("forbiddenOnShabbat", () => {
     expect(f("מבנה מורכב ויפה")).toBe(false); // not רכב
     expect(f("בשוק")).toBe(true);
   });
-  it("a forbidden word in the title wins over a Shabbat word", () => {
-    expect(f("ארוחת שבת במסעדה", null, "food")).toBe(true);
-    expect(f("שוק השבת")).toBe(true);
+  it("a plainly Shabbat title wins over a forbidden word, but never over travel", () => {
+    expect(f("תפילה בבית הכנסת הגדול ליד המוזיאון היהודי")).toBe(false);
+    expect(f("ארוחת שבת במסעדת המלון", "הוזמנה ושולמה מראש", "food")).toBe(false);
+    expect(f("מנוחה במלון", null, "hotel")).toBe(false);
+    expect(f("נסיעה לבית הכנסת", null, "transport")).toBe(true);
   });
 });
 

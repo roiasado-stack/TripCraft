@@ -1712,9 +1712,7 @@ Never answer with the article of the surrounding city, region or country — e.g
     const observant = keepsShabbat(body.participants);
     const shabbatPlan: ShabbatPlan | null =
       observant && body.kind === "itinerary"
-        ? await loadShabbatPlan(adminDb(), body.trip.destination, body.trip.start_date, body.trip.end_date, (q) =>
-          translateHebrewQuery(q, "generate_geocode_translate")
-        )
+        ? await loadShabbatPlan(adminDb(), body.trip.destination, body.trip.start_date, body.trip.end_date)
         : null;
 
     // A window that falls wholly outside the days the traveller is there

@@ -7,6 +7,16 @@
 import { geocodeDestination, shabbatTimes } from "../ask/kosher.ts";
 import { type ShabbatPlan, estimatedShabbatDays } from "./shabbat.ts";
 
+/**
+ * No paid translation from inside an itinerary run: a held sub-call would replace the run's own
+ * cost hold (one reservation slot per request). Throwing also keeps geocodeDestination from
+ * caching the Hebrew miss, so the itinerary screen's own lookup (which can translate) still runs.
+ * A destination only a translation can place, and not yet cached by that screen, gets the estimate.
+ */
+async function noTranslation(): Promise<string> {
+  throw new Error("no translation inside generate");
+}
+
 /** Never wait longer than this for geocode + Hebcal before planning with the estimate. */
 export const SHABBAT_LOOKUP_TIMEOUT_MS = 10_000;
 
@@ -20,12 +30,11 @@ export async function loadShabbatPlan(
   destination: string,
   startDate: string | null,
   endDate: string | null,
-  translate: (q: string) => Promise<string>,
 ): Promise<ShabbatPlan> {
   const estimate = (): ShabbatPlan => ({ days: estimatedShabbatDays(startDate, endDate), estimated: true });
   if (!startDate || !endDate) return estimate();
   const lookup = async (): Promise<ShabbatPlan | null> => {
-    const geo = await geocodeDestination(db, destination, translate);
+    const geo = await geocodeDestination(db, destination, noTranslation);
     if (!geo.point) return null;
     const info = await shabbatTimes(db, geo.point.lat, geo.point.lng, startDate, endDate);
     return info ? { days: info.days, estimated: false } : null;

@@ -218,19 +218,21 @@ const FORBIDDEN = wordRe(
     "השכרה", "השכרת", "אופניים", "קורקינט", "קורקינטים", "וספה", "טרקטורון", "ספא",
   ].join("|"),
 );
-// A title that is plainly a Shabbat item keeps a forbidden word in its description from dropping it
+// A title that is plainly a Shabbat item is kept even with a forbidden word nearby
 // ("סעודת שבת בבית חב״ד ליד השוק").
 const SHABBAT_ITEM = wordRe(
   ["שבת", "תפילה", "תפילת", "בית\\s+ה?כנסת", "בתי\\s+כנסת", "חב[\"״]ד", "קידוש", "הבדלה", "מנוחה", "סעודה", "סעודת"].join("|"),
 );
-const TRAVEL_CATEGORIES = new Set(["transport", "flight", "hotel"]);
+// Not "hotel": the model may file "מנוחה במלון" or a Shabbat meal there; the words decide.
+const TRAVEL_CATEGORIES = new Set(["transport", "flight"]);
 
 /** Whether an item inside the Shabbat window is something a Shabbat observer can't do. */
 export function forbiddenOnShabbat(row: { title: string; description: string | null; location?: string | null; category: string }): boolean {
   if (TRAVEL_CATEGORIES.has(row.category)) return true;
-  if (FORBIDDEN.test(row.title)) return true;
+  // A plainly Shabbat title wins ("תפילה בבית הכנסת ליד המוזיאון", "ארוחת שבת במסעדת המלון" —
+  // the prompt asks for Shabbat meals arranged and paid in advance).
   if (SHABBAT_ITEM.test(row.title)) return false;
-  return FORBIDDEN.test(`${row.description ?? ""} ${row.location ?? ""}`);
+  return FORBIDDEN.test(`${row.title} ${row.description ?? ""} ${row.location ?? ""}`);
 }
 
 export type ItineraryGuardRow = {
