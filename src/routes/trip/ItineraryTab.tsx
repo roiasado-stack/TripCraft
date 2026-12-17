@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FileUp, Flame, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { ItineraryItem, ShabbatDay, ShabbatInfo } from "@/lib/types";
@@ -68,7 +69,12 @@ export default function ItineraryTab() {
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const [shabbat, setShabbat] = useState<ShabbatInfo | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
+  // ?add=1 (the agency trip screen's "add an activity" button): open the "+" sheet on arrival.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [addOpen, setAddOpen] = useState(() => canEdit && searchParams.get("add") === "1");
+  useEffect(() => {
+    if (searchParams.has("add")) setSearchParams((p) => { p.delete("add"); return p; }, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [actionsFor, setActionsFor] = useState<ItineraryItem | null>(null);
 
   // Shabbat / yom tov times (Hebcal, via the ask function — no model, no

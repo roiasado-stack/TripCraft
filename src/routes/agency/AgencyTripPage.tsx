@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronRight, ExternalLink, Trash2, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, ExternalLink, Plus, Trash2, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { deleteTripWithFiles } from "@/lib/delete-trip";
 import type { ItineraryItem, TripClient } from "@/lib/types";
-import { Badge, Button, Card, Input, Modal, Spinner } from "@/components/ui";
+import { Badge, Button, buttonClass, Card, Input, Modal, Spinner } from "@/components/ui";
+import { can } from "@/lib/permissions";
 import { useToast } from "@/hooks/use-toast";
 import { EXTERNAL_REF_MAX, IMPORT_SOURCE_LABEL, isImportSource, normalizeExternalRef } from "@/lib/agency-import";
 import { Flag } from "@/components/Flag";
@@ -27,32 +28,54 @@ type DaySummary = { day: string; titles: string[] };
  * RLS); "open in the trip app" opens the traveller screen (as the owner) in a new tab.
  */
 export default function AgencyTripPage() {
-  const { trip, participants, reloadTrip } = useTrip();
+  const { trip, role, participants, reloadTrip, reloadParticipants } = useTrip();
   const [client, setClient] = useState<TripClient | null>(null);
   const [days, setDays] = useState<DaySummary[] | null>(null);
+  // Whether the trip has any document: decides what the empty itinerary explains.
+  const [hasDocs, setHasDocs] = useState(false);
+
+  // A load that finishes after the agent moved to another trip must not show the old one.
+  const currentTripId = useRef(trip.id);
+  currentTripId.current = trip.id;
+
+  const loadSummary = useCallback(async (id: string) => {
+    const [{ data: c }, { data: items }, { count: docs }] = await Promise.all([
+      supabase.from("trip_clients").select("*").eq("trip_id", id).maybeSingle(),
+      supabase
+        .from("itinerary_items")
+        .select("day_date, title, start_time, sort_order")
+        .eq("trip_id", id),
+      supabase.from("documents").select("id", { count: "exact", head: true }).eq("trip_id", id),
+    ]);
+    if (currentTripId.current !== id) return;
+    setClient((c as TripClient | null) ?? null);
+    setHasDocs((docs ?? 0) > 0);
+    const byDay = new Map<string, string[]>();
+    for (const it of sortItinerary((items as Pick<ItineraryItem, "day_date" | "title" | "start_time" | "sort_order">[] | null) ?? [])) {
+      byDay.set(it.day_date, [...(byDay.get(it.day_date) ?? []), it.title]);
+    }
+    setDays([...byDay].map(([day, titles]) => ({ day, titles })));
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [{ data: c }, { data: items }] = await Promise.all([
-        supabase.from("trip_clients").select("*").eq("trip_id", trip.id).maybeSingle(),
-        supabase
-          .from("itinerary_items")
-          .select("day_date, title, start_time, sort_order")
-          .eq("trip_id", trip.id),
-      ]);
-      if (cancelled) return;
-      setClient((c as TripClient | null) ?? null);
-      const byDay = new Map<string, string[]>();
-      for (const it of sortItinerary((items as Pick<ItineraryItem, "day_date" | "title" | "start_time" | "sort_order">[] | null) ?? [])) {
-        byDay.set(it.day_date, [...(byDay.get(it.day_date) ?? []), it.title]);
-      }
-      setDays([...byDay].map(([day, titles]) => ({ day, titles })));
-    })();
-    return () => {
-      cancelled = true;
+    setDays(null);
+    void loadSummary(trip.id);
+  }, [trip.id, loadSummary]);
+
+  // Back on this tab (the itinerary and the trip app open in a new tab): reload what
+  // they may have changed, quietly — what's on screen stays until the new rows arrive.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadSummary(trip.id);
+      void reloadTrip();
+      void reloadParticipants();
     };
-  }, [trip.id]);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+    // reloadTrip / reloadParticipants are new functions each render; the trip id is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trip.id, loadSummary]);
 
   /** After the send panel saved the client's details, so the heading shows the new name. */
   const reloadClient = async () => {
@@ -150,9 +173,24 @@ export default function AgencyTripPage() {
               <Spinner />
             </div>
           ) : days.length === 0 ? (
-            <p className="type-footnote rounded-2xl bg-card px-4 py-5 text-center text-muted-foreground">
-              עוד אין פעילויות במסלול.
-            </p>
+            <div className="flex flex-col items-center gap-3 rounded-2xl bg-card px-4 py-5 text-center">
+              <p className="type-body text-muted-foreground">
+                {hasDocs
+                  ? "המסלול נבנה מהמסמכים, ואין בהם תוכנית יומית. אפשר להוסיף פעילויות בעצמכם או לקבל מסלול מוצע מה-AI."
+                  : "עוד אין פעילויות במסלול. אפשר להוסיף פעילויות בעצמכם או לקבל מסלול מוצע מה-AI."}
+              </p>
+              {can(role, "edit") && (
+                <a
+                  href={`/trip/${trip.id}/itinerary?add=1`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("primary", "lg", "w-full sm:w-auto")}
+                >
+                  <Plus className="size-5" aria-hidden />
+                  הוספת פעילות למסלול
+                </a>
+              )}
+            </div>
           ) : (
             <div className="divide-y divide-separator overflow-hidden rounded-2xl bg-card text-card-foreground">
               {days.map((d) => (

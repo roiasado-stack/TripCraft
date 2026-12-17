@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { AlertTriangle, Clock, FilePlus, Loader2, Sparkles, Trash2, X } from "lucide-react";
+import { AlertTriangle, Clock, FilePlus, Loader2, PencilLine, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
 import { useToast } from "@/hooks/use-toast";
@@ -268,6 +268,7 @@ export function ImportBookings({
   onClose,
   onConfirm,
   context = "wizard",
+  onManual,
 }: {
   open: boolean;
   onClose: () => void;
@@ -276,6 +277,8 @@ export function ImportBookings({
   /** Receives the reviewed trip basics, travellers and bookings (with their
    *  original files). Nothing is written by this component — the caller stages it. */
   onConfirm: (result: BookingsImportResult) => void;
+  /** The way out when no file was recognised: close the scan and fill the trip in by hand. */
+  onManual?: () => void;
 }) {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -400,7 +403,11 @@ export function ImportBookings({
     if (aiError) {
       toast.error(scanErrorMessage(aiError, ""));
     } else if (recognized === 0) {
-      toast.error("לא זוהו הזמנות בקבצים שנבחרו — נסה קבצים ברורים יותר.");
+      toast.error(
+        onManual
+          ? "לא זוהו הזמנות בקבצים שנבחרו. אפשר לנסות קובץ אחר או למלא ידנית."
+          : "לא זוהו הזמנות בקבצים שנבחרו — נסה קבצים ברורים יותר.",
+      );
     } else if (recognized < batch.length) {
       toast.success(`זוהו ${recognized} מתוך ${batch.length} קבצים 🧾`);
     } else {
@@ -587,6 +594,29 @@ export function ImportBookings({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* Nothing recognised: say why it may happen, and offer the manual path instead of a dead end. */}
+          {onManual && !scanning && skipped > 0 && active.length === 0 && (
+            <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-muted/60 p-3">
+              <p className="text-sm">
+                {items.some((i) => i.status === "unknown")
+                  ? `${skipped === 1 ? "לא זיהינו הזמנה בקובץ." : "לא זיהינו הזמנות בקבצים."} זה קורה בצילום מטושטש או חתוך, בקובץ מוגן בסיסמה, או במסמך שאינו טיסה, מלון או רכב.`
+                  : "הסריקה לא הצליחה."}{" "}
+                אפשר לנסות קובץ אחר, או למלא את פרטי הטיול ידנית ולצרף את הקבצים אחר כך במסמכי הטיול.
+              </p>
+              <Button
+                size="lg"
+                variant="primary"
+                onClick={() => {
+                  close();
+                  onManual();
+                }}
+              >
+                <PencilLine className="size-5" />
+                מילוי ידני
+              </Button>
             </div>
           )}
 
