@@ -199,6 +199,20 @@ export function TimeSelect({
   );
 }
 
+/** A clock time as "HH:MM" ("" = none; "HH:MM:SS" from the database is fine), like a native time input. */
+export function TimeInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const hour = value.slice(0, 2);
+  const minute = value.slice(3, 5);
+  return (
+    <TimeSelect
+      hour={hour}
+      minute={minute}
+      // "--" as the hour clears the time; minutes picked first start from 00.
+      onChange={(h, m) => onChange(h || (!hour && m) ? `${h || "00"}:${m || "00"}` : "")}
+    />
+  );
+}
+
 /** A wall-clock moment as "YYYY-MM-DDTHH:MM" ("" = none), like a native datetime-local input. */
 export function DateTimeInput({
   label,
