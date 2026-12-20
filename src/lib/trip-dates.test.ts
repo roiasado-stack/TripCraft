@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   countdownLabel,
   dateRangeHeb,
   dayCount,
   daysFrom,
+  formatDayMonthYear,
   localDateString,
+  parseDayMonthYear,
   parseLocalDate,
   tripLength,
   tripPhase,
@@ -90,5 +92,43 @@ describe("tripLength / localDateString", () => {
 
   it("formats the local calendar day, even just after midnight", () => {
     expect(localDateString(new Date(2026, 9, 7, 0, 30))).toBe("2026-10-07");
+  });
+});
+
+describe("formatDayMonthYear / parseDayMonthYear", () => {
+  it("shows the day first", () => {
+    expect(formatDayMonthYear("2027-02-16")).toBe("16/02/2027");
+    expect(formatDayMonthYear("")).toBe("");
+    expect(formatDayMonthYear(null)).toBe("");
+    expect(formatDayMonthYear("not a date")).toBe("");
+  });
+
+  it("reads the day first, with the separators people type", () => {
+    for (const t of ["16/02/2027", "16/2/2027", " 16.2.2027 ", "16-02-2027", "16 2 2027", "16022027"])
+      expect(parseDayMonthYear(t)).toBe("2027-02-16");
+    expect(parseDayMonthYear("03/04/2027")).toBe("2027-04-03");
+  });
+
+  it("takes a two-digit year only once the typing is over", () => {
+    expect(parseDayMonthYear("16/2/20")).toBeNull();
+    expect(parseDayMonthYear("16/2/27", { shortYear: true })).toBe("2027-02-16");
+  });
+
+  it("rejects days that don't exist and the American order", () => {
+    for (const t of ["31/02/2027", "29/02/2027", "02/16/2027", "0/1/2027", "16/2", "16/2/202", "מחר", ""])
+      expect(parseDayMonthYear(t, { shortYear: true })).toBeNull();
+    expect(parseDayMonthYear("29/02/2028")).toBe("2028-02-29");
+  });
+
+  it("gives back the same calendar day in any time zone", () => {
+    for (const tz of ["Asia/Jerusalem", "America/Los_Angeles", "Pacific/Auckland", "Africa/Cairo"]) {
+      vi.stubEnv("TZ", tz);
+      try {
+        for (const iso of ["2027-02-16", "2026-04-24", "2026-03-27"])
+          expect(parseDayMonthYear(formatDayMonthYear(iso))).toBe(iso);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    }
   });
 });
