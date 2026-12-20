@@ -30,18 +30,32 @@ export type AnalyticsEvent =
 type Params = Record<string, string | number | boolean>;
 
 const SAFE_HASHES = new Set(["", "#demo", "#example", "#features"]);
+/** Which of our links brought the visitor. Set by us or the ad platform, never anything personal. */
+const CAMPAIGN_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+const SAFE_QUERY_KEYS = new Set(["audience", "fbclid", "gclid", ...CAMPAIGN_KEYS]);
 
 /**
  * The page path a tracker may report for this location, or null when the trackers must stay off.
- * Only these screens qualify, with no query except `?audience=` and no unknown hash.
+ * Only these screens qualify, with no query except `?audience=` and campaign tags, and no unknown hash.
  */
 export function trackablePath(loc: { pathname: string; search: string; hash: string }): string | null {
   if (!SAFE_HASHES.has(loc.hash)) return null;
-  for (const key of new URLSearchParams(loc.search).keys()) if (key !== "audience") return null;
+  for (const key of new URLSearchParams(loc.search).keys()) if (!SAFE_QUERY_KEYS.has(key)) return null;
   const path = loc.pathname.replace(/\/+$/, "") || "/";
   if (path === "/" || path === "/agents" || path === "/new") return path;
   if (/^\/trip\/[0-9a-f-]{36}\/created$/i.test(path)) return "/trip/created";
   return null;
+}
+
+/** The campaign tags alone ("?utm_source=…"), or "": Google Analytics reads them from the page address. */
+export function campaignQuery(search: string): string {
+  const all = new URLSearchParams(search);
+  const kept = new URLSearchParams();
+  for (const key of CAMPAIGN_KEYS) {
+    const value = all.get(key);
+    if (value) kept.set(key, value);
+  }
+  return kept.size > 0 ? `?${kept}` : "";
 }
 
 /** Browser-level "don't track me" signals. */
@@ -85,7 +99,7 @@ function startGa(path: string) {
   w.gtag("js", new Date());
   // The automatic page_view would report the raw URL; send our own, sanitized one.
   w.gtag("config", GA_ID, { send_page_view: false });
-  w.gtag("event", "page_view", { page_location: `${location.origin}${path}`, page_path: path });
+  w.gtag("event", "page_view", { page_location: `${location.origin}${path}${campaignQuery(location.search)}`, page_path: path });
   loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
 }
 

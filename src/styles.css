@@ -112,6 +112,8 @@
  * because npm run rules reads the dark tokens from it. */
 @media not print {
 .dark {
+  /* Native parts (select lists, the date picker, scrollbars) follow the app's theme, not the OS. */
+  color-scheme: dark;
   --background: oklch(0.17 0.035 258);
   --foreground: oklch(0.97 0.005 250);
   --card: oklch(0.225 0.035 258);

@@ -12,6 +12,32 @@ export function parseLocalDate(value: string | null | undefined): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
+/** "2026-11-15" → "15/11/2026", the order Israelis write; "" for empty/invalid. */
+export function formatDayMonthYear(value: string | null | undefined): string {
+  if (!parseLocalDate(value)) return "";
+  const [y, m, d] = value!.slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/**
+ * A typed date, day first ("16/2/2027", "16.02.2027", "16022027") → "2027-02-16", or null when it
+ * isn't a real day. `shortYear` also takes "16/2/27": only when the typing is over, because on the
+ * way to 2027 the field passes through "16/2/20".
+ */
+export function parseDayMonthYear(text: string, { shortYear = false } = {}): string | null {
+  const t = text.trim();
+  const m = /^(\d{1,2})[/.\-\s]+(\d{1,2})[/.\-\s]+(\d{4}|\d{2})$/.exec(t) ?? /^(\d{2})(\d{2})(\d{4})$/.exec(t);
+  if (!m || (m[3].length === 2 && !shortYear)) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  if (year < 1900 || year > 2100) return null;
+  const d = new Date(year, month - 1, day);
+  // 31/02 rolls over to March: not a date anyone meant.
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+  return localDateString(d);
+}
+
 /**
  * True for a timestamp that carries an offset ("…T21:05:00+00:00", "…Z"): an instant,
  * whose date prefix is the UTC day — not the traveller's. Date-only strings and
