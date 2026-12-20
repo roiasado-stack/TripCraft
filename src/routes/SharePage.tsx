@@ -461,7 +461,7 @@ function SharedTrip({ en }: { en: typeof SHARE_EN | null }) {
       {/* An agent's page carries only the agency's brand: no TripCraft credit. */}
       {!isAgencyPage && (
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          {en?.builtWith ?? "נבנה עם"} <span className="font-bold">TripCraft</span> 🌴
+          {en?.builtWith ?? "נבנה עם"} <span className="font-bold">TripCraft</span>
         </p>
       )}
       <LegalLinks className={cn(isAgencyPage ? "mt-8" : "mt-2", "print:hidden")} />

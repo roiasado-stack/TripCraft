@@ -4,10 +4,11 @@ import {
   ArrowLeft,
   CalendarDays,
   Check,
+  Clock,
   FileText,
   FileUp,
-  LogIn,
   Play,
+  ShieldCheck,
   Sparkles,
   Users,
   UtensilsCrossed,
@@ -20,6 +21,7 @@ import { LandingExample, LandingProof } from "@/components/LandingExample";
 import { AgentDemoForm } from "@/components/AgentDemoForm";
 import { cn } from "@/lib/utils";
 import { LEGAL } from "@/lib/legal";
+import { LIVE_EXAMPLE_SLUG } from "@/lib/landing-content";
 import { track } from "@/lib/analytics";
 
 /*
@@ -43,7 +45,7 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: UtensilsCrossed,
     title: "כשרות ושבת",
-    text: "מקומות אוכל כשרים ובתי חב״ד ליד היעד, עם סימון ברור של מה מאומת ומה לא, וזמני שבת וחג ביעד.",
+    text: "מקומות אוכל כשרים ובתי חב״ד ליד היעד, עם סימון של מה מאומת ומה לא, וזמני שבת וחג ביעד. לפני שמסתמכים, כדאי לוודא את הכשרות מול המקום.",
   },
   {
     icon: Sparkles,
@@ -71,9 +73,13 @@ const HERO_VIDEO_SRC = "";
 const HERO_VIDEO_POSTER = "";
 /* Until a self-hosted file exists, the demo plays from YouTube (privacy-enhanced domain, loaded only on click). */
 const HERO_YOUTUBE_ID = "BxaGWvhj1cY";
+/* A frame of that video, served by us so nothing is requested from YouTube before the click.
+   Replacing the video means replacing this image and the length. */
+const HERO_YOUTUBE_POSTER = "/demo/hero-poster.webp";
+const HERO_YOUTUBE_LENGTH = "0:45";
 
-/* Where the main CTAs go. Sign in / sign up first, then straight into the new-trip wizard. */
-const CREATE_TRIP_HREF = "/auth?next=/new";
+/* Where the main CTAs go: sign up first, then straight into the new-trip wizard. "כניסה" in the header is for existing users. */
+const CREATE_TRIP_HREF = "/auth?mode=signup&next=/new";
 /* Agent demo request form (built on /agents in a later step) and the public sample trip page. */
 const AGENT_DEMO_HREF = "/agents#demo";
 const SAMPLE_TRIP_HREF = "/sample-trip";
@@ -86,7 +92,7 @@ const AUDIENCE_TABS: { value: Audience; label: string }[] = [
 ];
 
 const TRAVELER_BULLETS = [
-  "העלאת הזמנה ← טיול מוכן בדקה",
+  "העלאת הזמנה ← טיול מוכן בדקות",
   "מסלול יום אחר יום מותאם להרכב שלכם",
   "כשרות ושבת - מסעדות, בתי חב״ד, זמני כניסת שבת",
   "סוכן AI בעברית שעונה על שאלות לפי הטיול שלכם",
@@ -135,8 +141,8 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
             <span className="block text-primary">קיבלתם טיול שלם.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-balance text-[17px] leading-relaxed text-muted-foreground">
-            מעלים PDF או צילום מסך של ההזמנה, <span className="whitespace-nowrap">ו-TripCraft</span> בונה מסלול יום-אחר-יום בעברית - טיסות, מלון, כשרות,
-            שבת, מסעדות, אטרקציות וסוכן AI שעונה על הכל.
+            מעלים PDF או צילום מסך של ההזמנה, <span className="whitespace-nowrap">ו-TripCraft</span> בונה מסלול יום-אחר-יום בעברית: טיסות, מלון, כשרות,
+            שבת, מסעדות, אטרקציות וסוכן AI שעונה לפי הטיול שלכם.
           </p>
           <Link
             to={CREATE_TRIP_HREF}
@@ -147,8 +153,19 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
             <ArrowLeft className="ms-2 size-5" />
           </Link>
           <p className="mt-3 text-balance text-sm text-muted-foreground">
-            בלי כרטיס אשראי • בעברית מלאה • מתאים לשומרי כשרות ושבת
+            <span className="whitespace-nowrap">טיול אחד חינם בתקופת הניסיון</span> •{" "}
+            <span className="whitespace-nowrap">בלי כרטיס אשראי</span> •{" "}
+            <span className="whitespace-nowrap">מתאים לשומרי כשרות ושבת</span>
           </p>
+          {LIVE_EXAMPLE_SLUG && (
+            <Link
+              to={`/share/${LIVE_EXAMPLE_SLUG}`}
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 px-2 font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              צפו בטיול לדוגמה ברומא, בלי הרשמה
+              <ArrowLeft className="size-4" />
+            </Link>
+          )}
 
           <HeroVideo />
         </section>
@@ -175,12 +192,35 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
         </div>
       </section>
 
+      <section className="mx-auto max-w-5xl px-4 sm:px-6">
+        <Card className="p-6 sm:p-8">
+          <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+            <ShieldCheck className="size-6 shrink-0 text-primary" />
+            הפרטיות שלכם
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+            אפשר להיכנס עם מייל וסיסמה או עם חשבון Google. בכניסה עם Google אנחנו מקבלים ממנה רק את השם וכתובת
+            המייל שלכם, כדי ליצור את החשבון. אנחנו לא מוכרים מידע ולא משתמשים בו לפרסום.
+          </p>
+          <Link
+            to="/privacy"
+            className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            למדיניות הפרטיות המלאה
+          </Link>
+        </Card>
+      </section>
+
       <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6">
         <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">מוכנים לטיול הבא?</h2>
-        <p className="mt-2 text-muted-foreground">נכנסים, יוצרים טיול ומזמינים את כל מי שנוסע.</p>
-        <Link to="/auth" className={buttonClass("primary", "lg", "mt-6")}>
-          <LogIn className="size-5" />
-          כניסה / הרשמה
+        <p className="mt-2 text-muted-foreground">נרשמים, יוצרים טיול ומזמינים את כל מי שנוסע.</p>
+        <Link
+          to={CREATE_TRIP_HREF}
+          onClick={() => track("click_create_trip", { location: "bottom" })}
+          className={buttonClass("primary", "lg", "mt-6 w-full sm:w-auto")}
+        >
+          צרו את הטיול שלי בחינם
+          <ArrowLeft className="ms-2 size-5" />
         </Link>
       </section>
 
@@ -202,10 +242,6 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
               דוגמה לטיול
             </a>
           </nav>
-          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            אפשר להיכנס עם מייל וסיסמה או עם חשבון Google. בכניסה עם Google אנחנו מקבלים ממנה רק את השם וכתובת
-            המייל שלכם, כדי ליצור את החשבון. אנחנו לא מוכרים מידע ולא משתמשים בו לפרסום.
-          </p>
           <LegalLinks className="gap-x-5 gap-y-2 text-sm font-semibold" />
           <a href={`mailto:${LEGAL.contactEmail}`} dir="ltr" className="text-sm text-muted-foreground underline underline-offset-2">
             {LEGAL.contactEmail}
@@ -364,11 +400,24 @@ function YouTubeDemo() {
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      className="grid aspect-video w-full place-items-center rounded-3xl border border-border bg-card shadow-pop transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label="הפעלת סרטון ההדגמה"
+      className="group block w-full overflow-hidden rounded-3xl border border-border bg-card text-start shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground">
-        <Play className="size-7" />
+      <span className="relative block">
+        <img src={HERO_YOUTUBE_POSTER} alt="" width={1280} height={720} className="block aspect-video w-full object-cover" />
+        {/* Low, between the phone and the headline drawn in the frame, so it covers neither. */}
+        <span className="absolute inset-x-0 bottom-[6%] flex justify-center">
+          <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-pop transition group-hover:scale-105">
+            <Play className="size-7 fill-current" />
+          </span>
+        </span>
+      </span>
+      <span className="flex items-center justify-between gap-3 px-4 py-3">
+        <span className="font-display font-bold">צפו איך הזמנה הופכת לטיול</span>
+        <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
+          <Clock className="size-4" aria-hidden />
+          <span className="sr-only">אורך הסרטון</span>
+          <bdi dir="ltr">{HERO_YOUTUBE_LENGTH}</bdi>
+        </span>
       </span>
     </button>
   );

@@ -6,12 +6,7 @@ import { readScanFile } from "@/lib/scan-file";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Chip, Field, Input, Modal, Segmented } from "@/components/ui";
 import { wallOf } from "@/lib/flight-form";
-
-// Same 24h select pattern as TransportTab.tsx: a native datetime-local input's
-// hour format follows the OS/browser locale, not the page's lang="he" — a date
-// input plus explicit 00-23 / 00-59 <select>s sidesteps that entirely.
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+import { DateInput, TimeSelect } from "@/components/DateInput";
 
 /** A ticket / voucher time stays a wall clock ("YYYY-MM-DDTHH:MM"), never read in the browser's zone. */
 function wallParts(value: string | null): { date: string; hour: string; minute: string } {
@@ -146,36 +141,10 @@ function DateTimeFields({
   return (
     <div className="grid grid-cols-2 gap-2">
       <Field label={dateLabel}>
-        <Input type="date" value={date} onChange={(e) => set(e.target.value, hour, minute)} />
+        <DateInput label={dateLabel} value={date} onChange={(value) => set(value, hour, minute)} />
       </Field>
       <Field label={timeLabel}>
-        <div className="flex items-center gap-1">
-          <select
-            value={hour}
-            onChange={(e) => set(date, e.target.value, minute)}
-            className="h-12 flex-1 rounded-2xl border border-input bg-card px-1 text-center text-sm"
-          >
-            <option value="">--</option>
-            {HOURS.map((h) => (
-              <option key={h} value={h}>
-                {h}
-              </option>
-            ))}
-          </select>
-          <span className="font-bold text-muted-foreground">:</span>
-          <select
-            value={minute}
-            onChange={(e) => set(date, hour, e.target.value)}
-            className="h-12 flex-1 rounded-2xl border border-input bg-card px-1 text-center text-sm"
-          >
-            <option value="">--</option>
-            {MINUTES.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
+        <TimeSelect hour={hour} minute={minute} onChange={(h, m) => set(date, h, m)} />
       </Field>
     </div>
   );
@@ -277,17 +246,17 @@ function HotelFields({
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="צ'ק אין">
-          <Input
-            type="date"
+          <DateInput
+            label="צ'ק אין"
             value={data.check_in ?? ""}
-            onChange={(e) => patch({ check_in: e.target.value || null })}
+            onChange={(value) => patch({ check_in: value || null })}
           />
         </Field>
         <Field label="צ'ק אאוט">
-          <Input
-            type="date"
+          <DateInput
+            label="צ'ק אאוט"
             value={data.check_out ?? ""}
-            onChange={(e) => patch({ check_out: e.target.value || null })}
+            onChange={(value) => patch({ check_out: value || null })}
           />
         </Field>
       </div>

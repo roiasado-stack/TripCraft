@@ -35,12 +35,8 @@ import {
   loadZoneOf,
   type ZoneOf,
 } from "@/lib/flight-form";
+import { DateInput, TimeSelect } from "@/components/DateInput";
 
-// A native datetime-local input's hour format follows the OS/browser locale,
-// not the page's lang="he" — on a Windows box set to English that renders an
-// AM/PM picker no matter what we do to the page. A date input plus explicit
-// 00-23 / 00-59 <select>s sidesteps that entirely: always 24-hour, everywhere.
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
 const DURATION_HOURS = Array.from({ length: 21 }, (_, i) => String(i));
 
@@ -124,40 +120,6 @@ function transferToDraft(t: Transfer): TransferDraft {
     phone: t.phone ?? "",
     notes: t.notes ?? "",
   };
-}
-
-/** 24-hour hour:minute pickers (see HOURS above for why not a native time input). */
-function TimeSelect({
-  hour,
-  minute,
-  onChange,
-}: {
-  hour: string;
-  minute: string;
-  onChange: (hour: string, minute: string) => void;
-}) {
-  const cls = "h-12 flex-1 rounded-2xl border border-input bg-card px-1 text-center text-sm";
-  return (
-    <div className="flex items-center gap-1">
-      <select value={hour} onChange={(e) => onChange(e.target.value, minute)} className={cls} aria-label="שעה">
-        <option value="">--</option>
-        {HOURS.map((h) => (
-          <option key={h} value={h}>
-            {h}
-          </option>
-        ))}
-      </select>
-      <span className="font-bold text-muted-foreground">:</span>
-      <select value={minute} onChange={(e) => onChange(hour, e.target.value)} className={cls} aria-label="דקות">
-        <option value="">--</option>
-        {MINUTES.map((m) => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
 }
 
 type SheetAction = {
@@ -767,10 +729,10 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
 
             <div className="grid grid-cols-2 gap-2">
               <Field label="תאריך המראה">
-                <Input
-                  type="date"
+                <DateInput
+                  label="תאריך המראה"
                   value={editing.depart_date}
-                  onChange={(e) => setEditing({ ...editing, depart_date: e.target.value })}
+                  onChange={(value) => setEditing({ ...editing, depart_date: value })}
                 />
               </Field>
               <Field label="שעת המראה (24 שעות)">
@@ -823,10 +785,10 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
               <>
                 <div className="grid grid-cols-2 gap-2">
                   <Field label="תאריך נחיתה">
-                    <Input
-                      type="date"
+                    <DateInput
+                      label="תאריך נחיתה"
                       value={editing.arrive_date}
-                      onChange={(e) => setEditing({ ...editing, arrive_date: e.target.value })}
+                      onChange={(value) => setEditing({ ...editing, arrive_date: value })}
                     />
                   </Field>
                   <Field label="שעת נחיתה (24 שעות)">
@@ -892,18 +854,18 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label="הגעה">
-                <Input
-                  type="date"
+                <DateInput
+                  label="הגעה"
                   value={editingStay.check_in}
-                  onChange={(e) => setEditingStay({ ...editingStay, check_in: e.target.value })}
+                  onChange={(value) => setEditingStay({ ...editingStay, check_in: value })}
                 />
               </Field>
               <Field label="עזיבה">
-                <Input
-                  type="date"
+                <DateInput
+                  label="עזיבה"
                   value={editingStay.check_out}
                   min={editingStay.check_in || undefined}
-                  onChange={(e) => setEditingStay({ ...editingStay, check_out: e.target.value })}
+                  onChange={(value) => setEditingStay({ ...editingStay, check_out: value })}
                 />
               </Field>
             </div>
@@ -987,10 +949,10 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label="תאריך איסוף">
-                <Input
-                  type="date"
+                <DateInput
+                  label="תאריך איסוף"
                   value={editingTransfer.pickup_date}
-                  onChange={(e) => setEditingTransfer({ ...editingTransfer, pickup_date: e.target.value })}
+                  onChange={(value) => setEditingTransfer({ ...editingTransfer, pickup_date: value })}
                 />
               </Field>
               <Field label="שעת איסוף (24 שעות)">
@@ -1012,11 +974,11 @@ export default function TransportTab({ embedded = false }: { embedded?: boolean 
             {editingTransfer.kind === "car_rental" && (
               <div className="grid grid-cols-2 gap-2">
                 <Field label="תאריך החזרה">
-                  <Input
-                    type="date"
+                  <DateInput
+                    label="תאריך החזרה"
                     value={editingTransfer.return_date}
                     min={editingTransfer.pickup_date || undefined}
-                    onChange={(e) => setEditingTransfer({ ...editingTransfer, return_date: e.target.value })}
+                    onChange={(value) => setEditingTransfer({ ...editingTransfer, return_date: value })}
                   />
                 </Field>
                 <Field label="שעת החזרה (24 שעות)">

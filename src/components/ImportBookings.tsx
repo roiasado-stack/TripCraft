@@ -21,6 +21,7 @@ import {
   type VoucherFlightData,
   type VoucherHotelData,
 } from "@/components/ImportVoucher";
+import { DateInput } from "@/components/DateInput";
 
 // An agency trip easily has 10+ files (each traveller's own tickets, domestic
 // flights, one voucher per hotel). 8 cut real trips short (2026-11-15). Scans
@@ -652,22 +653,22 @@ export function ImportBookings({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="יציאה">
-                <Input
-                  type="date"
+                <DateInput
+                  label="יציאה"
                   value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
+                  onChange={(value) => {
+                    setStartDate(value);
                     setTouched((t) => ({ ...t, dates: true }));
                   }}
                 />
               </Field>
               <Field label="חזרה">
-                <Input
-                  type="date"
+                <DateInput
+                  label="חזרה"
                   value={endDate}
                   min={startDate || undefined}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
+                  onChange={(value) => {
+                    setEndDate(value);
                     setTouched((t) => ({ ...t, dates: true }));
                   }}
                 />

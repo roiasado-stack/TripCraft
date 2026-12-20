@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { searchDestinationPhoto } from "@/lib/ai";
 import { isPhotoUrl, isTripPhotoUrl } from "@/lib/photo-url";
 import { ImageCredit } from "@/components/MediaCard";
+import { DateInput } from "@/components/DateInput";
 
 export default function HomeTab() {
   const { trip, role, participants, openShare, reloadTrip } = useTrip();
@@ -399,7 +400,7 @@ export default function HomeTab() {
           </p>
           {trip.start_date ? (
             <Field label="תאריך התחלה חדש" hint="כל התאריכים יזוזו בהתאם. בלי תאריך — התאריכים יישארו כמו בטיול המקורי.">
-              <Input type="date" value={newStart} onChange={(e) => setNewStart(e.target.value)} />
+              <DateInput label="תאריך התחלה חדש" value={newStart} onChange={setNewStart} />
             </Field>
           ) : (
             <p className="text-sm text-muted-foreground">לטיול הזה אין תאריך התחלה, ולכן התאריכים יועתקו כמו שהם.</p>
