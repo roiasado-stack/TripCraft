@@ -177,7 +177,8 @@ export function TimeSelect({
 }) {
   const cls = "h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-1 text-center text-sm";
   return (
-    <div className="flex items-center gap-1">
+    // A clock reads hour:minute from left to right in Hebrew too; in the page's RTL flow 12:15 showed as 15:12.
+    <div dir="ltr" className="flex items-center gap-1">
       <select value={hour} onChange={(e) => onChange(e.target.value, minute)} className={cls} aria-label="שעה">
         <option value="">--</option>
         {HOURS.map((h) => (
