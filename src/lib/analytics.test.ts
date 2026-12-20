@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { track, trackablePath } from "./analytics";
+import { campaignQuery, track, trackablePath } from "./analytics";
 
 const loc = (pathname: string, search = "", hash = "") => ({ pathname, search, hash });
 const TRIP = "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b";
@@ -16,6 +16,15 @@ describe("trackablePath", () => {
     expect(trackablePath(loc("/", "?audience=agent"))).toBe("/");
     expect(trackablePath(loc("/agents", "", "#demo"))).toBe("/agents");
     expect(trackablePath(loc("/", "", "#example"))).toBe("/");
+  });
+
+  it("keeps working on a link from an ad or a post, and drops the tags from the path", () => {
+    expect(trackablePath(loc("/", "?utm_source=instagram&utm_medium=social&utm_campaign=rome"))).toBe("/");
+    expect(trackablePath(loc("/agents", "?utm_source=email&audience=agent"))).toBe("/agents");
+    expect(trackablePath(loc("/", "?fbclid=abc"))).toBe("/");
+    expect(trackablePath(loc("/", "?utm_source=instagram&code=abc123"))).toBeNull();
+    expect(trackablePath(loc("/", "?utm_source=instagram&token=abc123"))).toBeNull();
+    expect(trackablePath(loc("/share/abc123def456", "?utm_source=instagram"))).toBeNull();
   });
 
   it("reports the created-trip screen without the trip id", () => {
@@ -38,6 +47,16 @@ describe("trackablePath", () => {
     expect(trackablePath(loc("/trip/created"))).toBeNull();
     expect(trackablePath(loc("/settings"))).toBeNull();
     expect(trackablePath(loc("/agency/new"))).toBeNull();
+  });
+});
+
+describe("campaignQuery", () => {
+  it("passes on the campaign tags and nothing else", () => {
+    expect(campaignQuery("?utm_source=instagram&audience=agent&fbclid=abc&utm_campaign=rome")).toBe(
+      "?utm_source=instagram&utm_campaign=rome",
+    );
+    expect(campaignQuery("?audience=agent")).toBe("");
+    expect(campaignQuery("")).toBe("");
   });
 });
 

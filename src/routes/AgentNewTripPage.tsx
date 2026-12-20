@@ -26,6 +26,7 @@ import {
 } from "@/lib/trip-drafts";
 import { AGE_RANGES } from "@/lib/trip-options";
 import { normalizePhone } from "@/lib/whatsapp";
+import { DateInput } from "@/components/DateInput";
 
 const STEP_LABELS = ["מסמכים", "בדיקה", "שליחה"];
 // Labels only: four emoji-prefixed segments don't fit a phone-width row.
@@ -130,7 +131,7 @@ export default function AgentNewTripPage() {
     let savedStays: StayDraft[] = [];
     let clientError = false;
     try {
-      const res = await createImportedTrip(user.id, imp, { trip_type: tripType, budget_level: "mid", cover_emoji: "🌴" });
+      const res = await createImportedTrip(user.id, imp, { trip_type: tripType, budget_level: "mid" });
       tripId = res.trip.id;
       failedChildren = res.failedChildren;
       savedStays = res.savedStays;
@@ -288,10 +289,10 @@ export default function AgentNewTripPage() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="יציאה">
-                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <DateInput label="יציאה" value={startDate} onChange={setStartDate} />
               </Field>
               <Field label="חזרה">
-                <Input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
+                <DateInput label="חזרה" value={endDate} min={startDate || undefined} onChange={setEndDate} />
               </Field>
             </div>
           </section>

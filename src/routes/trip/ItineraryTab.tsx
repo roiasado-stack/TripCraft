@@ -20,6 +20,7 @@ import { localDateString, parseLocalDate } from "@/lib/trip-dates";
 import { isPhotoUrl } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
 import { shabbatConflict } from "../../../supabase/functions/generate/shabbat";
+import { DateInput } from "@/components/DateInput";
 
 /**
  * Departure-day flights leave from the origin airport, so scoping them to the
@@ -530,7 +531,7 @@ export default function ItineraryTab() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="תאריך">
-                <Input type="date" value={editing.day_date} onChange={(e) => setEditing({ ...editing, day_date: e.target.value })} />
+                <DateInput label="תאריך" value={editing.day_date} onChange={(value) => setEditing({ ...editing, day_date: value })} />
               </Field>
               <Field label="שעה">
                 <Input type="time" value={editing.start_time} onChange={(e) => setEditing({ ...editing, start_time: e.target.value })} />

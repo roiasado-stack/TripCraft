@@ -17,7 +17,7 @@ export default function AuthPage() {
   const [params] = useSearchParams();
   const next = safeReturnPath(params.get("next"));
   const toast = useToast();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -131,6 +131,18 @@ export default function AuthPage() {
                 </button>
               </div>
 
+              {/* Came from "create my trip" on the landing page: say what is free and what happens next. */}
+              {mode === "signup" && next === "/new" && (
+                <div className="mb-5 rounded-2xl bg-primary-soft p-4">
+                  <p className="font-bold">טיול אחד חינם בתקופת הניסיון, בלי כרטיס אשראי</p>
+                  <ol className="mt-2 list-inside list-decimal space-y-1 text-sm">
+                    <li>נרשמים עם מייל או עם Google</li>
+                    <li>בהרשמה עם מייל: לוחצים על הקישור שנשלח אליכם</li>
+                    <li>מעלים הזמנה או בוחרים יעד, והטיול נבנה</li>
+                  </ol>
+                </div>
+              )}
+
               <form onSubmit={submit} className="flex flex-col gap-4">
                 {mode === "signup" && (
                   <div>
@@ -167,7 +179,7 @@ export default function AuthPage() {
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="לפחות 6 תווים"
+                      placeholder={mode === "signup" ? "לפחות 6 תווים" : undefined}
                       autoComplete={mode === "signin" ? "current-password" : "new-password"}
                       required
                       minLength={6}

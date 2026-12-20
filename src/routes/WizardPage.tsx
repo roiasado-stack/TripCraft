@@ -34,11 +34,11 @@ import { localDateString } from "@/lib/trip-dates";
 import {
   AGE_RANGES,
   BUDGET_LEVELS,
-  COVER_EMOJIS,
   PREFERENCES,
   TRIP_TYPES,
   tripDuration,
 } from "@/lib/trip-options";
+import { DateInput, DateTimeInput } from "@/components/DateInput";
 
 type TaskStatus = "running" | "done" | "failed";
 type BuildState = { suggestions: TaskStatus | null; itinerary: TaskStatus | null; docs: TaskStatus | null };
@@ -69,7 +69,6 @@ export default function WizardPage() {
   const [endDate, setEndDate] = useState("");
   const [tripType, setTripType] = useState<string>("family");
   const [budget, setBudget] = useState<string>("mid");
-  const [emoji, setEmoji] = useState<string>("🌴");
   // Agent-only, and only for an organized trip — a private traveler planning
   // their own trip has no "guide" to name. See migration 009.
   const [guideName, setGuideName] = useState("");
@@ -112,7 +111,6 @@ export default function WizardPage() {
           end_date: endDate || null,
           trip_type: tripType,
           budget_level: budget,
-          cover_emoji: emoji,
           guide_name: isAgent && tripType === "organized" ? guideName.trim() || null : null,
           guide_phone: isAgent && tripType === "organized" ? guidePhone.trim() || null : null,
         },
@@ -315,7 +313,7 @@ export default function WizardPage() {
         <StepBasics
           {...{
             destination, setDestination, title, setTitle, startDate, setStartDate, endDate, setEndDate,
-            tripType, setTripType, budget, setBudget, emoji, setEmoji, duration,
+            tripType, setTripType, budget, setBudget, duration,
             isAgent, guideName, setGuideName, guidePhone, setGuidePhone,
           }}
           onImportBookings={() => {
@@ -349,7 +347,6 @@ export default function WizardPage() {
         <StepReview
           title={effectiveTitle}
           destination={destination}
-          emoji={emoji}
           duration={duration}
           tripType={tripType}
           participants={participants}
@@ -436,8 +433,6 @@ function StepBasics(p: {
   setTripType: (v: string) => void;
   budget: string;
   setBudget: (v: string) => void;
-  emoji: string;
-  setEmoji: (v: string) => void;
   duration: number | null;
   isAgent: boolean;
   guideName: string;
@@ -485,18 +480,18 @@ function StepBasics(p: {
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="יציאה">
-          <Input
-            type="date"
+          <DateInput
+            label="יציאה"
             value={p.startDate}
             min={localDateString(new Date())}
-            onChange={(e) => p.setStartDate(e.target.value)}
+            onChange={p.setStartDate}
           />
         </Field>
         <Field label="חזרה">
-          <Input type="date" value={p.endDate} min={p.startDate || undefined} onChange={(e) => p.setEndDate(e.target.value)} />
+          <DateInput label="חזרה" value={p.endDate} min={p.startDate || undefined} onChange={p.setEndDate} />
         </Field>
       </div>
-      {p.duration && p.duration > 0 && (
+      {(p.duration ?? 0) > 0 && (
         <p className="-mt-2 text-sm font-medium text-primary">{p.duration} ימים של כיף 🌞</p>
       )}
 
@@ -544,23 +539,6 @@ function StepBasics(p: {
       <div>
         <Label>תקציב</Label>
         <Segmented options={BUDGET_LEVELS.map((b) => ({ value: b.value, label: b.label, emoji: b.emoji }))} value={p.budget} onChange={p.setBudget} />
-      </div>
-
-      <div>
-        <Label>אייקון לטיול</Label>
-        <div className="flex flex-wrap gap-2">
-          {COVER_EMOJIS.map((em) => (
-            <button
-              key={em}
-              onClick={() => p.setEmoji(em)}
-              className={`grid size-11 place-items-center rounded-2xl border text-xl transition ${
-                p.emoji === em ? "border-primary bg-primary-soft" : "border-border bg-card"
-              }`}
-            >
-              {em}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
@@ -739,7 +717,7 @@ function StepLogistics({
               <Input placeholder="לשדה" value={f.to_airport} onChange={(e) => patchFlight(i, { to_airport: e.target.value })} />
             </div>
             <Field label="המראה">
-              <Input type="datetime-local" value={f.depart_at} onChange={(e) => patchFlight(i, { depart_at: e.target.value })} />
+              <DateTimeInput label="המראה" value={f.depart_at} onChange={(value) => patchFlight(i, { depart_at: value })} />
             </Field>
           </Card>
         ))}
@@ -771,10 +749,10 @@ function StepLogistics({
             <Input placeholder="כתובת" value={s.address} onChange={(e) => patchStay(i, { address: e.target.value })} />
             <div className="grid grid-cols-2 gap-2">
               <Field label="צ'ק אין">
-                <Input type="date" value={s.check_in} onChange={(e) => patchStay(i, { check_in: e.target.value })} />
+                <DateInput label="צ'ק אין" value={s.check_in} onChange={(value) => patchStay(i, { check_in: value })} />
               </Field>
               <Field label="צ'ק אאוט">
-                <Input type="date" value={s.check_out} onChange={(e) => patchStay(i, { check_out: e.target.value })} />
+                <DateInput label="צ'ק אאוט" value={s.check_out} onChange={(value) => patchStay(i, { check_out: value })} />
               </Field>
             </div>
             <Input placeholder="מספר הזמנה" value={s.booking_ref} onChange={(e) => patchStay(i, { booking_ref: e.target.value })} />
@@ -815,7 +793,7 @@ function StepLogistics({
             <Input placeholder="ספק" value={t.provider} onChange={(e) => patchTransfer(i, { provider: e.target.value })} />
             <Input placeholder="נקודת איסוף" value={t.pickup_location} onChange={(e) => patchTransfer(i, { pickup_location: e.target.value })} />
             <Field label="מועד">
-              <Input type="datetime-local" value={t.pickup_at} onChange={(e) => patchTransfer(i, { pickup_at: e.target.value })} />
+              <DateTimeInput label="מועד" value={t.pickup_at} onChange={(value) => patchTransfer(i, { pickup_at: value })} />
             </Field>
           </Card>
         ))}
@@ -840,7 +818,6 @@ function StepLogistics({
 function StepReview(p: {
   title: string;
   destination: string;
-  emoji: string;
   duration: number | null;
   tripType: string;
   participants: PartDraft[];
@@ -864,7 +841,7 @@ function StepReview(p: {
       </div>
       <Card className="flex items-center gap-4 p-4">
         <div className="grid size-16 place-items-center rounded-2xl bg-gradient-sea text-3xl">
-          <Flag destination={p.destination} fallback={p.emoji} className="w-10" />
+          <Flag destination={p.destination} className="w-10" />
         </div>
         <div>
           <div className="text-lg font-bold">{p.title || "טיול חדש"}</div>

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { daysBetween, destinationFlag, flagCountryCode, formatDayHeb, formatHeb, formatTimeHeb } from "./trip-options";
+import flagSource from "../components/Flag.tsx?raw";
+import { DESTINATION_FLAGS, daysBetween, destinationFlag, flagCountryCode, formatDayHeb, formatHeb, formatTimeHeb } from "./trip-options";
 
 describe("destinationFlag", () => {
   it("matches a city or a country anywhere in the text", () => {
@@ -14,6 +15,21 @@ describe("destinationFlag", () => {
 
   it("prefers the longer key when two start at the same spot", () => {
     expect(destinationFlag("סיני")).toBe("🇪🇬");
+  });
+
+  it("knows the Seychelles, and names that contain another country's key", () => {
+    expect(destinationFlag("מאהה")).toBe("🇸🇨");
+    expect(destinationFlag("איי סיישל")).toBe("🇸🇨");
+    expect(destinationFlag("סינגפור")).toBe("🇸🇬");
+    expect(destinationFlag("טוניס")).toBe("🇹🇳");
+    expect(destinationFlag("פרובאנס")).toBe("🇫🇷");
+    expect(destinationFlag("פרו ובוליביה")).toBe("🇵🇪");
+  });
+
+  it("has a drawn flag in Flag.tsx for every country in the list", () => {
+    const drawn = new Set(/JSX\.Element> = \{([^}]*)\}/.exec(flagSource)![1].match(/\b[A-Z]{2}\b/g));
+    const missing = DESTINATION_FLAGS.filter(([, flag]) => !drawn.has(flagCountryCode(flag)!));
+    expect(missing).toEqual([]);
   });
 
   it("returns null when nothing matches", () => {

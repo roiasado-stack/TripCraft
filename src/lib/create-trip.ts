@@ -23,7 +23,6 @@ export type NewTripFields = {
   end_date: string | null;
   trip_type: string;
   budget_level: string;
-  cover_emoji: string;
   guide_name?: string | null;
   guide_phone?: string | null;
 };
@@ -189,7 +188,7 @@ export async function uploadSourceDocs(
 export async function createImportedTrip(
   userId: string,
   imp: BookingImport,
-  extra: Pick<NewTripFields, "trip_type" | "budget_level" | "cover_emoji">,
+  extra: Pick<NewTripFields, "trip_type" | "budget_level">,
 ): Promise<Awaited<ReturnType<typeof insertTripWithDrafts>> & { clientError: boolean }> {
   const res = await insertTripWithDrafts({
     userId,
