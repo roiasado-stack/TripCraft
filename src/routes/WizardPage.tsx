@@ -86,7 +86,8 @@ export default function WizardPage() {
   const effectiveTitle = title.trim() || (destination.trim() ? `טיול ל${destination.trim()}` : "");
 
   const canNext = () => {
-    if (step === 0) return destination.trim().length > 0;
+    // The return field itself says why (DateInput's min).
+    if (step === 0) return destination.trim().length > 0 && !(startDate && endDate && endDate < startDate);
     return true;
   };
 
