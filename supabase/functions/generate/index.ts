@@ -15,10 +15,7 @@ import {
   type FlightRow,
   type StayRow,
   flightWindow,
-  itineraryBookingLines,
   outsideTrip,
-  partyLine,
-  staysLines,
   tripDays,
 } from "./bookings.ts";
 import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
@@ -26,7 +23,8 @@ import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCh
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
-import { type GenerateKind, isGenerateKind } from "./kinds.ts";
+import { isGenerateKind } from "./kinds.ts";
+import { type Body, type Bookings, type ExistingRow, buildPrompt, normalizeTitle } from "./prompt.ts";
 import {
   LENGTH_CHECKED_RUN_KINDS,
   MAX_TOKENS,
@@ -43,8 +41,12 @@ import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.t
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
 import { MODEL_CALL_THREW_HEADER, failedCallCostUsd, modelCallFailureMessage } from "../_shared/model-call.ts";
 import { PLACE_QUERY_MAX_CHARS, clampParticipants, clampTrip, generateBodyCap } from "../_shared/prompt-limits.ts";
+import { DEFAULT_MODEL, modelFor } from "./models.ts";
+import { type ShabbatPlan, guardShabbatRows, keepsShabbat, neutralizeKosherRow } from "./shabbat.ts";
+import { loadShabbatPlan } from "./shabbat-lookup.ts";
 
-const MODEL = "claude-sonnet-5";
+// Model per call kind: models.ts (itineraries on Sonnet 5.5, #146; everything else here).
+const MODEL = DEFAULT_MODEL;
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 
 // Simple extraction/translation calls: less thinking, same answer, faster.
@@ -87,237 +89,6 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-type Participant = {
-  name: string;
-  age: number | null;
-  age_range: string | null;
-  preferences: string[];
-};
-
-type PassportImage = { media_type: string; data: string };
-
-type Body = {
-  trip_id: string;
-  /** Checked against GENERATE_KINDS (kinds.ts) before anything is held. */
-  kind: GenerateKind;
-  /** For kind: "place_resolve" — optional location bias (the item's coordinates). */
-  lat?: number | null;
-  lng?: number | null;
-  /** For kind: "place_photo" — a Google place ID stored by an earlier place_resolve. */
-  place_id?: string;
-  images?: PassportImage[];
-  /** For kind: "voucher" — the document category the user picked before uploading, if any.
-   *  Narrows/primes classification; the model's own `doc_type` in the response stays authoritative. */
-  hint?: "flight" | "hotel" | "car" | "other";
-  tune?: string | null;
-  /** For kind: "photo" (free-text place, resolved to a Wikipedia article) or kind: "geocode" (place to look up). */
-  query?: string;
-  /** For kind: "photo": "destination" when `query` is a whole trip destination (city, country,
-   *  several places) rather than one venue — the hero photo of the trip screen. */
-  scope?: "place" | "destination";
-  trip: {
-    destination: string;
-    trip_type: string;
-    budget_level: string | null;
-    start_date: string | null;
-    end_date: string | null;
-  };
-  participants: Participant[];
-  /** The browser's IANA zone; flight times go into the prompt on that clock (as in `ask`). */
-  time_zone?: string;
-  /** For kind: "itinerary" — plan only trip days from..to (1 = start_date); validated by parseDayWindow. */
-  days?: unknown;
-};
-
-/** The trip's stays and flights, read server-side under the caller's RLS. */
-type Bookings = { stays: StayRow[]; flights: FlightRow[] };
-
-const TUNE_HE: Record<string, string> = {
-  more_kids: "התאם יותר לילדים — פעילויות ידידותיות למשפחות עם ילדים.",
-  calmer: "הפוך את הקצב לרגוע יותר — פחות פעילויות ליום, יותר מנוחה.",
-  cheaper: "התמקד באפשרויות זולות או חינמיות, תקציב נמוך.",
-  more_active: "הוסף יותר פעילות, ספורט והרפתקאות.",
-};
-
-function describeParticipants(list: Participant[]): string {
-  if (!list.length) return "לא צוינו משתתפים.";
-  return list
-    .map((p) => {
-      const age = p.age != null ? `גיל ${p.age}` : p.age_range ? `טווח גילאים ${p.age_range}` : "גיל לא ידוע";
-      const prefs = p.preferences?.length ? `, מעדיף: ${p.preferences.join(", ")}` : "";
-      return `- ${p.name} (${age}${prefs})`;
-    })
-    .join("\n");
-}
-
-/**
- * Title key used to spot the same place twice: drops any parenthetical
- * ("קברי המלכים (Tombs of the Kings)" == "קברי המלכים"), Hebrew niqqud and
- * cantillation, quotes (incl. ״ ׳), other punctuation/symbols (incl. maqaf), lowercases
- * Latin and collapses whitespace. Falls back to the un-stripped form when the
- * whole title was inside parentheses, so it only comes back empty for a title
- * with no letters or digits at all.
- */
-function normalizeTitle(title: string): string {
-  const clean = (s: string) =>
-    s
-      .replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, "")
-      // Quotes/gershayim sit inside a word (אונסק״ו == אונסקו) — delete them;
-      // any other punctuation or symbol (hyphen, maqaf, comma…) separates words.
-      .replace(/["'`\u05F3\u05F4\u2018\u2019\u201C\u201D]/g, "")
-      .replace(/[\p{P}\p{S}]/gu, " ")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-  const s = title.normalize("NFKC");
-  return clean(s.replace(/\([^)]*\)/g, " ")) || clean(s);
-}
-
-/** What the trip already holds — fed into the prompt so a repeated AI press adds new places. */
-type ExistingRow = {
-  title: string;
-  image_url: string | null;
-  kind?: string | null;
-  day_date?: string | null;
-  start_time?: string | null;
-  category?: string | null;
-};
-
-// Shared prompt rule for AI-generated suggestions/itinerary. The title is
-// looked up verbatim (wikipediaPhoto) — no search — so a null here means an
-// honest "no photo" rather than a photo of some other place.
-const WIKIPEDIA_TITLE_RULE =
-  `wikipedia_title: הכותרת המדויקת של הערך בוויקיפדיה האנגלית על המקום הספציפי הזה (למשל "Eiffel Tower" או "Tombs of the Kings (Paphos)"), או null. מלא רק אם אתה בטוח שקיים ערך בוויקיפדיה האנגלית בדיוק על המקום הזה. null למסעדות, ארוחות, בתי עסק, מלונות, טיפים, תחבורה, זמן חופשי וכל דבר שאין לו ערך משלו. לעולם אל תחזיר את הערך של העיר, האזור או המדינה שבהם המקום נמצא (לא "Paphos" למסעדה בפאפוס) — במקרה כזה החזר null.`;
-
-// Upper bound on existing titles listed in the prompt (the server-side
-// duplicate filter still checks every existing row).
-const MAX_EXISTING_IN_PROMPT = 60;
-// A long trip is planned window by window, so by its last window the earlier
-// ones already hold ~20 items each; all of them have to reach the prompt, or
-// the latest days (last in day order, so cut first) get repeated.
-const MAX_EXISTING_ITINERARY_IN_PROMPT = 150;
-
-/** Existing rows with duplicate titles collapsed, in the given order, capped for the prompt. */
-function uniqueForPrompt(rows: ExistingRow[], limit = MAX_EXISTING_IN_PROMPT): ExistingRow[] {
-  const seen = new Set<string>();
-  const out: ExistingRow[] = [];
-  for (const r of rows) {
-    const key = normalizeTitle(r.title);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(r);
-    if (out.length >= limit) break;
-  }
-  return out;
-}
-
-function buildPrompt(
-  body: Body,
-  existing: ExistingRow[] = [],
-  bookings: Bookings = { stays: [], flights: [] },
-  window: DayWindow | null = null,
-): string {
-  const { trip, participants, kind, tune } = body;
-  // Only the days the traveller is actually there: the trip dates clipped to the flights.
-  const allDays = tripDays(trip.start_date, trip.end_date, bookings.flights, body.time_zone);
-  // A long trip's itinerary is asked for a few days at a time (day-window.ts).
-  const days = clipToWindow(allDays, trip.start_date, window);
-  const tuneLine = tune && TUNE_HE[tune] ? `\nכיוונון מיוחד: ${TUNE_HE[tune]}` : "";
-  const party = partyLine(participants, trip.trip_type);
-
-  const context = `יעד: ${trip.destination}
-סוג טיול: ${trip.trip_type}
-תקציב: ${trip.budget_level ?? "לא צוין"}
-תאריכים: ${trip.start_date ?? "?"} עד ${trip.end_date ?? "?"}${allDays.length ? ` (${allDays.length} ימים)` : ""}
-משתתפים:
-${describeParticipants(participants)}${party ? `\n${party}` : ""}${tuneLine}`;
-
-  if (kind === "suggestions") {
-    // Place kinds first so the capped list keeps the entries most likely to be re-suggested.
-    const saved = uniqueForPrompt([...existing].sort((a, b) => (a.kind === "tip" ? 1 : 0) - (b.kind === "tip" ? 1 : 0)));
-    const savedLines = saved.length
-      ? `
-- כבר שמורים בטיול — אל תציע אותם שוב, וגם לא וריאציות שלהם (אותו מקום בשם אחר, בכתיב אחר או באנגלית). הצע רק מקומות וטיפים חדשים:
-${saved.map((r) => r.title).join("; ")}
-- אם אין מספיק מקומות חדשים ואמיתיים — החזר פחות פריטים. אל תמציא מקומות ואל תחזור על הקיימים.`
-      : "";
-    const stays = staysLines(bookings.stays);
-    const staysBlock = stays ? `\nלינה (הזמנות):\n${stays}\nפזר את ההמלצות בין הערים שבהן לנים.` : "";
-    return `${context}${staysBlock}
-
-צור המלצות מותאמות אישית לטיול הזה. החזר JSON בלבד, ללא טקסט נוסף, במבנה:
-{"items":[{"kind":"attraction|restaurant|tip","title":"שם בעברית","description":"תיאור קצר בעברית (1-2 משפטים) כולל למה זה מתאים למשתתפים","tags":["תג1","תג2"],"age_min":0,"age_max":99,"price_level":"low|mid|high","wikipedia_title":"כותרת הערך בוויקיפדיה האנגלית או null","lat":32.0853,"lng":34.7818}]}
-
-דרישות:
-- 8 אטרקציות, 6 מסעדות, 4 טיפים מקומיים.
-- התאם לגילאים ולהעדפות שצוינו. אם יש ילדים קטנים — הוסף אפשרויות מתאימות.
-- אם צוין כשרות/צמחונות — התייחס לכך במסעדות. לעולם אל תכתוב שמסעדה "כשרה" ואל תוסיף תג "כשר" — אין לך מקור מאומת לכשרות. אפשר לכתוב "כדאי לבדוק כשרות ותעודת השגחה במקום".
-- מקומות אמיתיים וידועים ב${trip.destination}. כל הטקסט בעברית.${savedLines}
-- ${WIKIPEDIA_TITLE_RULE}
-- lat/lng: קואורדינטות עשרוניות משוערות אך אמיתיות של המקום הספציפי, לפי הידע שלך (הערכה טובה מספיקה לסמן על מפה, לא נדרשת דיוק סקר-קרקע). לטיפים כלליים שאינם מקום ספציפי — השמט lat/lng.
-- בקיצורים עבריים (כמו חב״ד, אונסק״ו, ארה״ב) כתוב את הגרשיים בתו ״ ולא במירכאות " — מירכאות רגילות שוברות את ה-JSON.`;
-  }
-
-  if (kind === "itinerary") {
-    const dayList = days.length ? days.join(", ") : "צור 3 ימים לדוגמה";
-    // Which days already hold items decides the scope: plan only the empty
-    // days, or — when every day is taken (or there are no trip dates to tell) —
-    // add just a few complementary activities instead of a second full plan.
-    const plannedDays = new Set(existing.map((r) => r.day_date).filter((d): d is string => !!d));
-    const emptyDays = days.filter((d) => !plannedDays.has(d));
-    const allPlanned = existing.length > 0 && emptyDays.length === 0;
-    let existingLines = "";
-    if (existing.length) {
-      const byDay = new Map<string, string[]>();
-      for (const r of uniqueForPrompt(existing, MAX_EXISTING_ITINERARY_IN_PROMPT)) {
-        const day = r.day_date ?? "?";
-        const time = r.start_time ? `${r.start_time.slice(0, 5)} ` : "";
-        byDay.set(day, [...(byDay.get(day) ?? []), `${time}${r.title}`]);
-      }
-      const perDay = [...byDay.entries()]
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([day, titles]) => `${day}: ${titles.join("; ")}`)
-        .join("\n");
-      const scope = allPlanned
-        ? "- לכל הימים כבר יש פריטים — אל תבנה מסלול שני. הוסף רק 2-5 פעילויות חדשות באמת בסך הכול, שמשלימות את הקיים, בימים ובשעות שבהם הן מתאימות."
-        : `- תכנן רק את הימים שעדיין אין בהם פריטים: ${emptyDays.join(", ")}. אל תוסיף פריטים לימים שכבר יש בהם פריטים.`;
-      existingLines = `
-- פריטים שכבר קיימים במסלול, לפי יום:
-${perDay}
-${scope}
-- לעולם אל תחזור על פעילות או מקום שכבר קיימים במסלול — גם לא בשם אחר, בכתיב אחר או ביום אחר.`;
-    }
-    const bookingBlock = itineraryBookingLines(bookings.stays, bookings.flights, days, body.time_zone);
-    const windowLine =
-      days.length && days.length < allDays.length
-        ? `\nהטיול ארוך ומתוכנן בחלקים: עכשיו תכנן רק את הימים ${days[0]} עד ${days[days.length - 1]}. שאר הימים מתוכננים בנפרד.`
-        : "";
-    return `${context}${bookingBlock ? `\n${bookingBlock}` : ""}
-
-צור מסלול יומי מוצע. הימים: ${dayList}${windowLine}
-החזר JSON בלבד במבנה:
-{"items":[{"day_date":"YYYY-MM-DD","start_time":"HH:MM","title":"שם הפעילות בעברית","description":"פרטים קצרים","category":"activity|food|transport|free","location":"שם מקום","wikipedia_title":"כותרת הערך בוויקיפדיה האנגלית או null","lat":32.0853,"lng":34.7818}]}
-
-דרישות:
-- ${allPlanned ? "כל פריט בשעה הגיונית ביחס לפריטים הקיימים באותו יום." : "3-5 פריטים לכל יום שאתה מתכנן, בסדר הגיוני לפי שעות (בוקר/צהריים/ערב). אסור להשאיר יום שאתה מתכנן בלי פריטים — גם ימי טיסות ומעבר: נסיעה לשדה סביב הטיסות, הגעה וצ'ק-אין, ופעילות ערב ביעד אם הזמן מאפשר."}
-- התאם לקצב המשתתפים (ילדים/מבוגרים) ולהעדפות.
-- day_date חייב להיות אחד מהתאריכים שצוינו. כל הטקסט בעברית.${existingLines}
-- ${WIKIPEDIA_TITLE_RULE}
-- lat/lng: קואורדינטות עשרוניות משוערות אך אמיתיות של המקום הספציפי, לפי הידע שלך (הערכה טובה מספיקה לסמן על מפה, לא נדרשת דיוק סקר-קרקע). לפריטים כלליים ללא מקום מסוים (כמו "זמן חופשי") — השמט lat/lng.
-- בקיצורים עבריים (כמו חב״ד, אונסק״ו, ארה״ב) כתוב את הגרשיים בתו ״ ולא במירכאות " — מירכאות רגילות שוברות את ה-JSON.`;
-  }
-
-  return `${context}
-
-צור רשימת ציוד/צ'קליסט מותאמת לטיול הזה. החזר JSON בלבד במבנה:
-{"items":[{"title":"שם הפריט בעברית","is_shared":true}]}
-
-דרישות:
-- 15-25 פריטים. is_shared=true לפריטים משותפים למשפחה, false לפריטים אישיים.
-- התאם למשתתפים (תינוקות/ילדים), ליעד, לעונה ולהעדפות. כל הטקסט בעברית.
-- בקיצורים עבריים (כמו חב״ד, אונסק״ו, ארה״ב) כתוב את הגרשיים בתו ״ ולא במירכאות " — מירכאות רגילות שוברות את ה-JSON.`;
-}
 
 /**
  * Anthropic responses aren't guaranteed to put the reply in content[0] — a
@@ -1391,13 +1162,14 @@ ${AGENDA_RULES}`,
     // window is refused before any model call (the reservation is released in
     // finally), so it can't widen what one capped call plans.
     let dayWindow: DayWindow | null = null;
+    let tripDestination = "";
     if (body.kind === "itinerary") {
       const { data: dates, error: datesError } = await supabase
         .from("trips")
-        .select("start_date, end_date")
+        .select("destination, start_date, end_date")
         .eq("id", body.trip_id)
         .maybeSingle();
-      const tripDates = (dates ?? null) as { start_date: string | null; end_date: string | null } | null;
+      const tripDates = (dates ?? null) as { destination: string | null; start_date: string | null; end_date: string | null } | null;
       // Unreadable dates: fail closed rather than plan from the request's (the hold is released in finally).
       if (datesError || !tripDates) {
         return new Response(JSON.stringify({ error: "trip not found" }), {
@@ -1406,6 +1178,9 @@ ${AGENDA_RULES}`,
         });
       }
       body.trip = { ...body.trip, start_date: tripDates.start_date, end_date: tripDates.end_date };
+      // #127: the Shabbat lookup geocodes the trip's stored destination (it writes the shared
+      // kosher_cache), never the request's. The prompt keeps using the request's, as before.
+      tripDestination = (tripDates.destination ?? "").trim().slice(0, 200);
       const parsedWindow = parseDayWindow(body.days, tripDates.start_date, tripDates.end_date);
       if (!parsedWindow.ok) {
         return new Response(JSON.stringify({ error: "bad_window" }), {
@@ -1708,9 +1483,19 @@ Never answer with the article of the surrounding city, region or country — e.g
       });
     }
 
+    // #127: a trip where someone keeps Shabbat (the "kosher" preference, as on the itinerary
+    // screen) gets that day's Shabbat window in the prompt and a check on every row below.
+    // Any other trip skips all of it: no lookup, same prompt, same rows.
+    const observant = keepsShabbat(body.participants);
+    const shabbatPlan: ShabbatPlan | null =
+      observant && body.kind === "itinerary"
+        ? await loadShabbatPlan(adminDb(), tripDestination, body.trip.start_date, body.trip.end_date)
+        : null;
+
     const runStart = Date.now();
     const llm = await callModel({
-      messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow) }],
+      model: modelFor(body.kind),
+      messages: [{ role: "user", content: buildPrompt(body, existing, bookings, dayWindow, shabbatPlan) }],
     });
     const latencyMs = Date.now() - runStart;
 
@@ -1758,6 +1543,8 @@ Never answer with the article of the surrounding city, region or country — e.g
 
     let inserted = 0;
     let dupStats = "";
+    // #127 diagnostics: Shabbat rows dropped / kosher claims fixed (only on trips that keep Shabbat).
+    let guardStats = "";
 
     // Both AI-generated kinds get one Wikipedia lookup per item, keyed off the
     // model's own `wikipedia_title` — the exact article about that place (see
@@ -1892,9 +1679,19 @@ Never answer with the article of the surrounding city, region or country — e.g
           },
         };
       }).filter(({ row }) => row.title);
-      const kept = dropDuplicates(built);
+      let kept = dropDuplicates(built);
       const dupDropped = built.length - kept.length;
       if (!kept.length) return await noNewItems(dupDropped ? "all_duplicates" : "no_valid_rows", dupDropped);
+      // #127: no "כשר" without a source, for a trip that keeps kosher (the prompt already asks).
+      if (observant) {
+        let kosherFixed = 0;
+        kept = kept.map((k) => {
+          const n = neutralizeKosherRow(k.row);
+          if (n.changed) kosherFixed++;
+          return { ...k, row: n.row };
+        });
+        if (kosherFixed) guardStats = ` kosher_fixed=${kosherFixed}`;
+      }
       const photoResults = await lookupPhotos(kept.map((k) => k.raw), (i) => i.kind === "tip" || i.kind === "gear");
       const { rows, cleared } = clearSharedPhotos(kept.map((k, idx) => ({ ...k.row, image_url: photoUrlAt(photoResults, idx) })));
       const { error } = await supabase.from("suggestions").insert(rows);
@@ -1933,8 +1730,16 @@ Never answer with the article of the surrounding city, region or country — e.g
         // Backstop for the prompt's booking rules: nothing on a day the traveller isn't there,
         // before landing, or after take-off home.
         .filter(({ row }) => !outsideTrip(row, tripDayList, flightTimes));
-      const kept = dropDuplicates(built);
+      let kept = dropDuplicates(built);
       const dupDropped = built.length - kept.length;
+      // #127: the code-side check behind the prompt. Drops what a Shabbat observer can't do inside
+      // Shabbat / yom tov and takes "כשר" without a source out of the rest.
+      if (shabbatPlan) {
+        const guarded = guardShabbatRows(kept, shabbatPlan);
+        kept = guarded.items;
+        guardStats = ` shabbat_dropped=${guarded.shabbatDropped} kosher_fixed=${guarded.kosherFixed}${shabbatPlan.estimated ? " shabbat_estimated" : ""}`;
+        if (!kept.length && guarded.shabbatDropped) return await noNewItems("all_shabbat", dupDropped);
+      }
       if (!kept.length) return await noNewItems(dupDropped ? "all_duplicates" : "no_valid_rows", dupDropped);
       const photoResults = await lookupPhotos(kept.map((k) => k.raw), (i) => i.category === "transport" || i.category === "free");
       const { rows, cleared } = clearSharedPhotos(kept.map((k, idx) => ({ ...k.row, image_url: photoUrlAt(photoResults, idx) })));
@@ -1965,7 +1770,7 @@ Never answer with the article of the surrounding city, region or country — e.g
       costUsd,
       latencyMs,
       status: "ok",
-      errorMessage: `diag: stop=${payload?.stop_reason} json_blocks=${jsonBlocks} items=${items.length} rows=${inserted}${dupStats ? ` ${dupStats}` : ""}${photoStats ? ` ${photoStats}` : ""}`,
+      errorMessage: `diag: stop=${payload?.stop_reason} json_blocks=${jsonBlocks} items=${items.length} rows=${inserted}${dupStats ? ` ${dupStats}` : ""}${guardStats}${photoStats ? ` ${photoStats}` : ""}`,
     });
     return new Response(JSON.stringify({ ok: true, inserted }), {
       headers: { ...cors, "Content-Type": "application/json" },

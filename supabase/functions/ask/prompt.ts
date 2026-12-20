@@ -30,11 +30,11 @@ export function describeParticipants(list: Participant[]): string {
     .join("\n");
 }
 
-export type KnowledgeDestination = "cyprus" | "rome" | "batumi";
+export type KnowledgeDestination = "cyprus" | "rome" | "batumi" | "athens" | "dubai";
 
 /**
  * trip.destination is free text the user typed in the wizard (e.g. "רודוס,
- * יוון"), not a fixed enum — so matching the 3 destinations the knowledge
+ * יוון"), not a fixed enum — so matching the 5 destinations the knowledge
  * base actually covers has to be a keyword match, not an exact one. A trip
  * to anywhere else correctly returns null, and find_kosher's caller must
  * treat that as "not covered by the curated layer" without calling the
@@ -43,6 +43,7 @@ export type KnowledgeDestination = "cyprus" | "rome" | "batumi";
  * City names only, never a country: the Rome data says nothing about Milan,
  * and "Georgia" is also a US state, while the data is Batumi only. Cyprus is
  * the exception — its items cover Larnaca, Limassol and Paphos, and say which.
+ * "dubai" also takes Abu Dhabi: its items cover both cities and say which.
  * Whole words only ("roma" must not match "Romania"), allowing the Hebrew
  * prefixes ב/ל/מ/ו ("טיול ברומא").
  */
@@ -50,6 +51,8 @@ const DESTINATION_KEYWORDS: Record<KnowledgeDestination, string[]> = {
   cyprus: ["קפריסין", "cyprus", "לרנקה", "larnaca", "לימסול", "limassol", "איה נאפה", "ayia napa", "פאפוס", "paphos"],
   rome: ["רומא", "rome", "roma"],
   batumi: ["באטומי", "batumi"],
+  athens: ["אתונה", "athens", "athina"],
+  dubai: ["דובאי", "dubai", "אבו דאבי", "abu dhabi"],
 };
 
 const HEBREW_PREFIXES = ["", "ב", "ל", "מ", "ו", "וב", "ול", "ומ", "ה"];
@@ -266,7 +269,8 @@ export const INSTRUCTIONS = `אתה סוכן נסיעות ישראלי שמלו�
 - אם צוינה כשרות או צמחונות אצל מישהו מהמשתתפים, התייחס לזה בכל המלצה על אוכל — ולשאלות כשרות ספציפיות, השתמש בכלי find_kosher.
 - תשובה קצרה וקונקרטית. 2-5 משפטים, בלי הקדמות ובלי "אשמח לעזור".
 - מקומות אמיתיים בלבד. אם אתה לא בטוח שמקום קיים או פתוח — אמור זאת במפורש במקום להמציא.
-- אין לך גישה לאינטרנט ולא למחירים, שעות פתיחה, מזג אוויר או תנועה עדכניים. אם נשאלת על אחד מאלה — אמור בפירוש שאין לך את המידע העדכני, ואל תציע הערכה כללית במקום, אפילו "בדרך כלל".
+- אין לך גישה לאינטרנט ולא למחירים, שעות פתיחה, מזג אוויר או תנועה עדכניים. אל תציע הערכה כללית במקום, אפילו "בדרך כלל". כשהשאלה תלויה במידע כזה (למשל "מה עושים ביום גשום?") — פתח בתשובה עצמה: תוכנית או רעיונות קונקרטיים מתוך הטיול. אל תפתח במה שאין לך. רק בסוף, במשפט קצר אחד, כתוב שכדאי לבדוק את התחזית / שעות הפתיחה / המחירים מול המקור. אם המשתמש שואל ישירות מה המחיר, השעה או התחזית — אמור בקצרה שאין לך את המידע העדכני ואיפה לבדוק.
+- התחשב בחודש של הטיול (מתאריכי הטיול). אל תמליץ על מקומות עונתיים שבדרך כלל סגורים בחודשים האלה (כמו פארקי מים, מועדוני חוף או שייט עונתי בחורף). אל תכתוב בוודאות שמקום סגור או פתוח. אם אינך בטוח שמקום פתוח בעונה — העדף חלופה, או כתוב שכדאי לוודא שהוא פתוח.
 - אל תציע מחדש מקומות שכבר מופיעים ברשימת ההמלצות השמורות.
 - אל תוסיף מספרים שלא מופיעים במקור שקיבלת — מרחקים, זמני נסיעה, מחירים או שעות. אם המקום שנמצא הוא בעיר אחרת מהיעד, ציין את שם העיר בלבד (למשל "בלרנקה"), בלי להעריך כמה זה רחוק.
 - ענה בטקסט חופשי רגיל בעברית — אל תחזיר JSON ואל תעטוף את התשובה במבנה כלשהו. בלי Markdown: בלי כוכביות, כותרות או טבלאות. הטקסט שאתה כותב הוא התשובה שהמשתמש רואה.

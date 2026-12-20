@@ -31,3 +31,6 @@ tsconfig.tsbuildinfo
 
 # Business office of the agent team — strategy, costs, drafts. Private; repo is public.
 business/
+
+# Lock of a paid eval run in progress.
+evals/generate/results/run.lock

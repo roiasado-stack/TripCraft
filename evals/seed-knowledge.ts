@@ -4,8 +4,9 @@
  * it into public.knowledge_chunks — service_role key required (this table
  * has no anon/authenticated grants, so the anon key can't write to it).
  *
- * Usage:
- *   node --env-file=.env evals/seed-knowledge.ts
+ * Usage (SEED_TARGET_REF must name the project the URL points at, because
+ * this wipes and refills the whole table):
+ *   SEED_TARGET_REF=<project-ref> node --env-file=.env evals/seed-knowledge.ts
  *
  * Needs in .env: VOYAGE_API_KEY, VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  * (the last one only here — never in client code, never deployed).
@@ -46,6 +47,15 @@ async function main() {
     console.error("VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must both be set in .env");
     process.exit(1);
   }
+
+  // The seed deletes every row first, so a wrong URL would empty another
+  // project's knowledge base. Refuse unless the caller names the target.
+  const ref = new URL(supabaseUrl).hostname.split(".")[0];
+  if (process.env.SEED_TARGET_REF !== ref) {
+    console.error(`Refusing to seed: VITE_SUPABASE_URL points at "${ref}". Set SEED_TARGET_REF=${ref} to confirm.`);
+    process.exit(1);
+  }
+  console.log(`Seeding project ${ref}`);
 
   const supabase = createClient(supabaseUrl, serviceKey);
 

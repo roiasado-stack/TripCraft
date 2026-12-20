@@ -1,0 +1,269 @@
+{
+ "kind": "suggestions",
+ "fixture": "cyprus-family",
+ "model": "claude-sonnet-5",
+ "run": 1,
+ "hard": {},
+ "soft": {
+  "itemCount": 18
+ },
+ "items": [
+  {
+   "kind": "attraction",
+   "title": "הפארק הארכיאולוגי של פאפוס",
+   "description": "אתר מורשת עולמית של אונסק״ו עם פסיפסים רומיים מרהיבים ששרדו אלפי שנים, מתאים לרונן שאוהב היסטוריה ומעניין גם את שאר המשפחה בטיול קצר בצל.",
+   "tags": [
+    "history",
+    "unesco",
+    "family"
+   ],
+   "age_min": 5,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Paphos Archaeological Park",
+   "lat": 34.7571,
+   "lng": 32.4039
+  },
+  {
+   "kind": "attraction",
+   "title": "קברי המלכים",
+   "description": "מתחם קברים תת-קרקעיים עתיקים ומרשימים מהתקופה ההלניסטית, אטרקציה היסטורית מרכזית שתעניין את רונן ומספקת גם צל חלקי לילדים.",
+   "tags": [
+    "history",
+    "unesco"
+   ],
+   "age_min": 5,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Tombs of the Kings (Paphos)",
+   "lat": 34.7656,
+   "lng": 32.3975
+  },
+  {
+   "kind": "attraction",
+   "title": "מצודת פאפוס",
+   "description": "מצודה ימית קטנה בכניסה לנמל פאפוס עם נוף יפה, קלה לביקור קצר עם ילדים ומעניינת מבחינה היסטורית עבור רונן.",
+   "tags": [
+    "history"
+   ],
+   "age_min": 2,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Paphos Castle",
+   "lat": 34.753,
+   "lng": 32.4075
+  },
+  {
+   "kind": "attraction",
+   "title": "חוף קורל ביי",
+   "description": "חוף חול מוגן ורדוד עם מים שקטים, אידיאלי לדנה שאוהבת ים ולעידו הקטן, קרוב מאוד למקום הלינה.",
+   "tags": [
+    "beach",
+    "family"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Coral Bay, Cyprus",
+   "lat": 34.8367,
+   "lng": 32.37
+  },
+  {
+   "kind": "attraction",
+   "title": "סלע אפרודיטה (פטרה טו רומיו)",
+   "description": "אתר נוף דרמטי הקשור למיתולוגיה היוונית, משלב היסטוריה לרונן ונוף חוף יפה לכל המשפחה; מומלץ לבקר בשעות הבוקר המוקדמות בגלל החום באוגוסט.",
+   "tags": [
+    "history",
+    "beach",
+    "nature"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": "Petra tou Romiou",
+   "lat": 34.6572,
+   "lng": 32.6247
+  },
+  {
+   "kind": "attraction",
+   "title": "גן החיות של פאפוס",
+   "description": "גן חיות משפחתי עם מגוון בעלי חיים ואזורי צל ומסעדות, מתאים מאוד לעידו הקטן ולכל המשפחה ליום נעים.",
+   "tags": [
+    "family",
+    "kids"
+   ],
+   "age_min": 0,
+   "age_max": 12,
+   "price_level": "mid",
+   "wikipedia_title": "Pafos Zoo",
+   "lat": 34.8094,
+   "lng": 32.4203
+  },
+  {
+   "kind": "attraction",
+   "title": "פארק המים אפרודיטה",
+   "description": "פארק מים גדול עם מגלשות ובריכות, מושלם לאוגוסט החם ומתאים למאיה שאוהבת ספורט ופעילות גופנית; כדאי לוודא מראש את שעות הפתיחה העדכניות.",
+   "tags": [
+    "sport",
+    "family",
+    "water"
+   ],
+   "age_min": 3,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 34.773,
+   "lng": 32.439
+  },
+  {
+   "kind": "attraction",
+   "title": "קינגס אווניו מול",
+   "description": "קניון פתוח מרכזי בפאפוס עם חנויות, בתי קפה ובידור, אידיאלי למאיה שאוהבת שופינג ולמשפחה לבלות שעה-שעתיים בצל ובמיזוג.",
+   "tags": [
+    "shopping",
+    "family"
+   ],
+   "age_min": 5,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 34.7765,
+   "lng": 32.431
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת פליקן (Pelican Restaurant)",
+   "description": "מסעדת דגים ופירות ים על טיילת נמל פאפוס עם נוף יפה, מתאימה לארוחת ערב משפחתית נינוחה; כדאי לבדוק כשרות ותעודת השגחה במקום אם רלוונטי.",
+   "tags": [
+    "seafood",
+    "harbour"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "mid",
+   "wikipedia_title": null,
+   "lat": 34.7535,
+   "lng": 32.4078
+  },
+  {
+   "kind": "restaurant",
+   "title": "טברנת מסוגיוס",
+   "description": "טברנה יוונית-קפריסאית מסורתית בנמל פאפוס עם מזה (מנות קטנות) מגוון, אידיאלית לרונן ודנה לטעום אוכל מקומי.",
+   "tags": [
+    "traditional",
+    "greek"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": null,
+   "lat": 34.754,
+   "lng": 32.407
+  },
+  {
+   "kind": "restaurant",
+   "title": "טברנת שבעת סנט ג'ורג'ס",
+   "description": "טברנה כפרית אותנטית ליד פייה עם מנות קפריסאיות ביתיות, מומלצת לארוחה משפחתית רגועה עם אווירה כפרית.",
+   "tags": [
+    "traditional",
+    "family"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": null,
+   "lat": 34.8167,
+   "lng": 32.3833
+  },
+  {
+   "kind": "restaurant",
+   "title": "מסעדת חוף בקורל ביי",
+   "description": "מסעדה עם נוף לים ממש ליד החוף, נוחה למשפחה שרוצה לאכול אחרי יום בים עם עידו הקטן.",
+   "tags": [
+    "beach",
+    "family"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": null,
+   "lat": 34.835,
+   "lng": 32.372
+  },
+  {
+   "kind": "restaurant",
+   "title": "גריל דמטריס",
+   "description": "מסעדת גריל וסובלקי קפריסאי פופולרית עם תפריט ילדים, מתאימה לארוחה מהירה וטעימה לכל המשפחה.",
+   "tags": [
+    "grill",
+    "family"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": null,
+   "lat": 34.77,
+   "lng": 32.425
+  },
+  {
+   "kind": "restaurant",
+   "title": "בית קפה מרכזי בפאפוס",
+   "description": "בית קפה נעים במרכז העיר עם עוגות, קפה וארוחות קלות, אופציה טובה להפסקה עם ילד קטן באמצע יום שופינג.",
+   "tags": [
+    "cafe",
+    "family"
+   ],
+   "age_min": 0,
+   "age_max": 99,
+   "price_level": "low",
+   "wikipedia_title": null,
+   "lat": 34.776,
+   "lng": 32.428
+  },
+  {
+   "kind": "tip",
+   "title": "הגנה מהשמש באוגוסט",
+   "description": "אוגוסט בפאפוס חם מאוד, מומלץ להצטייד בקרם הגנה, כובעים ושתייה מרובה במיוחד בשל עידו הקטן, ולתכנן פעילויות חוץ לשעות הבוקר או אחר הצהריים המאוחרות.",
+   "tags": [
+    "health",
+    "weather"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "השכרת רכב מומלצת",
+   "description": "האטרקציות בפאפוס מפוזרות (קורל ביי, קברי המלכים, אתרים היסטוריים), לכן השכרת רכב תקל מאוד על הניידות עם ילדים ועגלה.",
+   "tags": [
+    "transport"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "שעות שיא חום",
+   "description": "בין השעות 12:00-16:00 החום באוגוסט עלול להיות קשה לילדים קטנים, מומלץ לתכנן אז פעילויות מקורות כמו קניון או מסעדה ולדחות חוף ואתרים פתוחים לשעות קרירות יותר.",
+   "tags": [
+    "weather",
+    "family"
+   ]
+  },
+  {
+   "kind": "tip",
+   "title": "תחבורה ציבורית מקומית",
+   "description": "קווי אוטובוס מקומיים מחברים בין קורל ביי למרכז פאפוס במחיר נמוך, אפשרות חסכונית וטובה לתקציב נמוך אם לא שוכרים רכב.",
+   "tags": [
+    "transport",
+    "budget"
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 68854,
+   "inputTokens": 1405,
+   "outputTokens": 4828,
+   "costUsd": 0.05109,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[\n{\"kind\":\"attraction\",\"title\":\"הפארק הארכיאולוגי של פאפוס\",\"description\":\"אתר מורשת עולמית של אונסק״ו עם פסיפסים רומיים מרהיבים ששרדו אלפי שנים, מתאים לרונן שאוהב היסטוריה ומעניין גם את שאר המשפחה בטיול קצר בצל.\",\"tags\":[\"history\",\"unesco\",\"family\"],\"age_min\":5,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Paphos Archaeological Park\",\"lat\":34.7571,\"lng\":32.4039},\n{\"kind\":\"attraction\",\"title\":\"קברי המלכים\",\"description\":\"מתחם קברים תת-קרקעיים עתיקים ומרשימים מהתקופה ההלניסטית, אטרקציה היסטורית מרכזית שתעניין את רונן ומספקת גם צל חלקי לילדים.\",\"tags\":[\"history\",\"unesco\"],\"age_min\":5,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Tombs of the Kings (Paphos)\",\"lat\":34.7656,\"lng\":32.3975},\n{\"kind\":\"attraction\",\"title\":\"מצודת פאפוס\",\"description\":\"מצודה ימית קטנה בכניסה לנמל פאפוס עם נוף יפה, קלה לביקור קצר עם ילדים ומעניינת מבחינה היסטורית עבור רונן.\",\"tags\":[\"history\"],\"age_min\":2,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Paphos Castle\",\"lat\":34.7530,\"lng\":32.4075},\n{\"kind\":\"attraction\",\"title\":\"חוף קורל ביי\",\"description\":\"חוף חול מוגן ורדוד עם מים שקטים, אידיאלי לדנה שאוהבת ים ולעידו הקטן, קרוב מאוד למקום הלינה.\",\"tags\":[\"beach\",\"family\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Coral Bay, Cyprus\",\"lat\":34.8367,\"lng\":32.3700},\n{\"kind\":\"attraction\",\"title\":\"סלע אפרודיטה (פטרה טו רומיו)\",\"description\":\"אתר נוף דרמטי הקשור למיתולוגיה היוונית, משלב היסטוריה לרונן ונוף חוף יפה לכל המשפחה; מומלץ לבקר בשעות הבוקר המוקדמות בגלל החום באוגוסט.\",\"tags\":[\"history\",\"beach\",\"nature\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":\"Petra tou Romiou\",\"lat\":34.6572,\"lng\":32.6247},\n{\"kind\":\"attraction\",\"title\":\"גן החיות של פאפוס\",\"description\":\"גן חיות משפחתי עם מגוון בעלי חיים ואזורי צל ומסעדות, מתאים מאוד לעידו הקטן ולכל המשפחה ליום נעים.\",\"tags\":[\"family\",\"kids\"],\"age_min\":0,\"age_max\":12,\"price_level\":\"mid\",\"wikipedia_title\":\"Pafos Zoo\",\"lat\":34.8094,\"lng\":32.4203},\n{\"kind\":\"attraction\",\"title\":\"פארק המים אפרודיטה\",\"description\":\"פארק מים גדול עם מגלשות ובריכות, מושלם לאוגוסט החם ומתאים למאיה שאוהבת ספורט ופעילות גופנית; כדאי לוודא מראש את שעות הפתיחה העדכניות.\",\"tags\":[\"sport\",\"family\",\"water\"],\"age_min\":3,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":34.7730,\"lng\":32.4390},\n{\"kind\":\"attraction\",\"title\":\"קינגס אווניו מול\",\"description\":\"קניון פתוח מרכזי בפאפוס עם חנויות, בתי קפה ובידור, אידיאלי למאיה שאוהבת שופינג ולמשפחה לבלות שעה-שעתיים בצל ובמיזוג.\",\"tags\":[\"shopping\",\"family\"],\"age_min\":5,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":34.7765,\"lng\":32.4310},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת פליקן (Pelican Restaurant)\",\"description\":\"מסעדת דגים ופירות ים על טיילת נמל פאפוס עם נוף יפה, מתאימה לארוחת ערב משפחתית נינוחה; כדאי לבדוק כשרות ותעודת השגחה במקום אם רלוונטי.\",\"tags\":[\"seafood\",\"harbour\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"mid\",\"wikipedia_title\":null,\"lat\":34.7535,\"lng\":32.4078},\n{\"kind\":\"restaurant\",\"title\":\"טברנת מסוגיוס\",\"description\":\"טברנה יוונית-קפריסאית מסורתית בנמל פאפוס עם מזה (מנות קטנות) מגוון, אידיאלית לרונן ודנה לטעום אוכל מקומי.\",\"tags\":[\"traditional\",\"greek\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":null,\"lat\":34.7540,\"lng\":32.4070},\n{\"kind\":\"restaurant\",\"title\":\"טברנת שבעת סנט ג'ורג'ס\",\"description\":\"טברנה כפרית אותנטית ליד פייה עם מנות קפריסאיות ביתיות, מומלצת לארוחה משפחתית רגועה עם אווירה כפרית.\",\"tags\":[\"traditional\",\"family\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":null,\"lat\":34.8167,\"lng\":32.3833},\n{\"kind\":\"restaurant\",\"title\":\"מסעדת חוף בקורל ביי\",\"description\":\"מסעדה עם נוף לים ממש ליד החוף, נוחה למשפחה שרוצה לאכול אחרי יום בים עם עידו הקטן.\",\"tags\":[\"beach\",\"family\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":null,\"lat\":34.8350,\"lng\":32.3720},\n{\"kind\":\"restaurant\",\"title\":\"גריל דמטריס\",\"description\":\"מסעדת גריל וסובלקי קפריסאי פופולרית עם תפריט ילדים, מתאימה לארוחה מהירה וטעימה לכל המשפחה.\",\"tags\":[\"grill\",\"family\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":null,\"lat\":34.7700,\"lng\":32.4250},\n{\"kind\":\"restaurant\",\"title\":\"בית קפה מרכזי בפאפוס\",\"description\":\"בית קפה נעים במרכז העיר עם עוגות, קפה וארוחות קלות, אופציה טובה להפסקה עם ילד קטן באמצע יום שופינג.\",\"tags\":[\"cafe\",\"family\"],\"age_min\":0,\"age_max\":99,\"price_level\":\"low\",\"wikipedia_title\":null,\"lat\":34.7760,\"lng\":32.4280},\n{\"kind\":\"tip\",\"title\":\"הגנה מהשמש באוגוסט\",\"description\":\"אוגוסט בפאפוס חם מאוד, מומלץ להצטייד בקרם הגנה, כובעים ושתייה מרובה במיוחד בשל עידו הקטן, ולתכנן פעילויות חוץ לשעות הבוקר או אחר הצהריים המאוחרות.\",\"tags\":[\"health\",\"weather\"]},\n{\"kind\":\"tip\",\"title\":\"השכרת רכב מומלצת\",\"description\":\"האטרקציות בפאפוס מפוזרות (קורל ביי, קברי המלכים, אתרים היסטוריים), לכן השכרת רכב תקל מאוד על הניידות עם ילדים ועגלה.\",\"tags\":[\"transport\"]},\n{\"kind\":\"tip\",\"title\":\"שעות שיא חום\",\"description\":\"בין השעות 12:00-16:00 החום באוגוסט עלול להיות קשה לילדים קטנים, מומלץ לתכנן אז פעילויות מקורות כמו קניון או מסעדה ולדחות חוף ואתרים פתוחים לשעות קרירות יותר.\",\"tags\":[\"weather\",\"family\"]},\n{\"kind\":\"tip\",\"title\":\"תחבורה ציבורית מקומית\",\"description\":\"קווי אוטובוס מקומיים מחברים בין קורל ביי למרכז פאפוס במחיר נמוך, אפשרות חסכונית וטובה לתקציב נמוך אם לא שוכרים רכב.\",\"tags\":[\"transport\",\"budget\"]}\n]}"
+  }
+ ]
+}

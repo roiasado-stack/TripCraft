@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FileUp, Flame, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { ItineraryItem, ShabbatDay, ShabbatInfo } from "@/lib/types";
@@ -18,6 +19,7 @@ import { TripMap, type TripMapItem } from "@/components/TripMap";
 import { localDateString, parseLocalDate } from "@/lib/trip-dates";
 import { isPhotoUrl } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
+import { shabbatConflict } from "../../../supabase/functions/generate/shabbat";
 
 /**
  * Departure-day flights leave from the origin airport, so scoping them to the
@@ -26,19 +28,6 @@ import { cn } from "@/lib/utils";
  */
 function scopeFor(category: string, destination: string): string | null {
   return category === "flight" ? null : destination;
-}
-
-/**
- * Whether an item falls inside Shabbat / yom tov: on a restricted day, any time
- * before havdalah (or all day, when it runs into a second day); on an erev,
- * from candle lighting. An item with no time on a restricted day counts — the
- * warning is a nudge to check, not a ruling.
- */
-function shabbatConflict(day: ShabbatDay | undefined, startTime: string | null): boolean {
-  if (!day) return false;
-  const t = startTime?.slice(0, 5) ?? null;
-  if (day.restricted) return !(day.havdalah && t && t >= day.havdalah);
-  return !!(day.candles && t && t >= day.candles);
 }
 
 /** The yom tov that starts this evening, if tomorrow is one (for erev labels). */
@@ -80,7 +69,12 @@ export default function ItineraryTab() {
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const [shabbat, setShabbat] = useState<ShabbatInfo | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
+  // ?add=1 (the agency trip screen's "add an activity" button): open the "+" sheet on arrival.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [addOpen, setAddOpen] = useState(() => canEdit && searchParams.get("add") === "1");
+  useEffect(() => {
+    if (searchParams.has("add")) setSearchParams((p) => { p.delete("add"); return p; }, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [actionsFor, setActionsFor] = useState<ItineraryItem | null>(null);
 
   // Shabbat / yom tov times (Hebcal, via the ask function — no model, no

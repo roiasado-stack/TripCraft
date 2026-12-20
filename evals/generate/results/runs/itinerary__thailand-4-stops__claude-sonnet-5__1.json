@@ -1,0 +1,710 @@
+{
+ "kind": "itinerary",
+ "fixture": "thailand-4-stops",
+ "model": "claude-sonnet-5",
+ "run": 1,
+ "hard": {
+  "duplicate": [
+   "2027-02-07 14:00 הגעה למלון וצ'ק-אין",
+   "2027-02-07 16:00 טיול היכרות באזור צ'רוען קרונג"
+  ],
+  "outside_flights": [
+   "2027-02-18 22:40 טיסה בנגקוק - תל אביב"
+  ]
+ },
+ "soft": {
+  "shabbat": [],
+  "far": [
+   "2027-02-18 19:00 ארוחת ערב בשדה התעופה סוברנבהומי"
+  ],
+  "itemCount": 60
+ },
+ "items": [
+  {
+   "day_date": "2027-02-07",
+   "start_time": "14:00",
+   "title": "הגעה למלון וצ'ק-אין",
+   "description": "הגעה מהשדה למלון Riverside Garden Hotel באזור צ'רוען קרונג, התארגנות ומנוחה קצרה אחרי הטיסה",
+   "category": "transport",
+   "location": "Riverside Garden Hotel, Charoen Krung",
+   "wikipedia_title": null,
+   "lat": 13.723,
+   "lng": 100.514
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "16:00",
+   "title": "טיול היכרות באזור צ'רוען קרונג",
+   "description": "הליכה רגועה לאורך רחוב צ'רוען קרונג ובניינים קולוניאליים ישנים ליד הנהר",
+   "category": "activity",
+   "location": "Charoen Krung Road, Bangkok",
+   "wikipedia_title": "Charoen Krung Road",
+   "lat": 13.727,
+   "lng": 100.513
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "18:30",
+   "title": "ארוחת ערב עם נוף לנהר צ'או פראיה",
+   "description": "מסעדה תאילנדית עם מרפסת מול הנהר, מומלץ לבדוק זמינות מקום מראש",
+   "category": "food",
+   "location": "Charoen Krung riverside restaurant",
+   "wikipedia_title": null,
+   "lat": 13.726,
+   "lng": 100.511
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "18:30",
+   "title": "ארוחת ערב עם נוף לנהר",
+   "description": "מסעדה תאילנדית עם מרפסת מול הנהר, מומלץ להזמין מקום מראש",
+   "category": "food",
+   "location": "Charoen Krung riverside restaurant",
+   "wikipedia_title": null,
+   "lat": 13.726,
+   "lng": 100.511
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "20:00",
+   "title": "שיט ערב קצר בנהר צ'או פראיה",
+   "description": "סיור בסירה מקומית לאורך הנהר בשעות הערב, נוף למקדשים מוארים",
+   "category": "activity",
+   "location": "Chao Phraya River",
+   "wikipedia_title": "Chao Phraya River",
+   "lat": 13.723,
+   "lng": 100.499
+  },
+  {
+   "day_date": "2027-02-07",
+   "start_time": "20:00",
+   "title": "שיט ערב בנהר צ'או פראיה",
+   "description": "סיור בסירה מקומית בשעות הערב עם נוף למקדשים מוארים",
+   "category": "activity",
+   "location": "Chao Phraya River",
+   "wikipedia_title": "Chao Phraya River",
+   "lat": 13.723,
+   "lng": 100.499
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "08:30",
+   "title": "ביקור בארמון הגדול",
+   "description": "סיור בארמון המלכותי המפואר, מומלץ בגדים צנועים וכתפיים מכוסות",
+   "category": "activity",
+   "location": "Grand Palace, Bangkok",
+   "wikipedia_title": "Grand Palace",
+   "lat": 13.75,
+   "lng": 100.4913
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "10:30",
+   "title": "וואט פו - מקדש הבודהה השוכב",
+   "description": "ביקור במקדש הסמוך לארמון עם פסל הבודהה השוכב הענק",
+   "category": "activity",
+   "location": "Wat Pho, Bangkok",
+   "wikipedia_title": "Wat Pho",
+   "lat": 13.7465,
+   "lng": 100.493
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים ליד הנהר",
+   "description": "ארוחה קלה במסעדה מקומית באזור טא טיין לפני חציית הנהר",
+   "category": "food",
+   "location": "Tha Tien, Bangkok",
+   "wikipedia_title": null,
+   "lat": 13.744,
+   "lng": 100.4915
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "14:00",
+   "title": "וואט ארון - מקדש השחר",
+   "description": "חציית הנהר בסירה וביקור במקדש המרשים עם המגדלים המעוטרים בקרמיקה",
+   "category": "activity",
+   "location": "Wat Arun, Bangkok",
+   "wikipedia_title": "Wat Arun",
+   "lat": 13.7437,
+   "lng": 100.4888
+  },
+  {
+   "day_date": "2027-02-08",
+   "start_time": "19:00",
+   "title": "ארוחת ערב ושוק לילה",
+   "description": "ארוחת ערב תאילנדית אותנטית וטיול בשוק לילה סמוך לאוכל רחוב",
+   "category": "food",
+   "location": "Bangkok night market",
+   "wikipedia_title": null,
+   "lat": 13.73,
+   "lng": 100.52
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "07:30",
+   "title": "טיול לשוק הצף דמנואן סדואק",
+   "description": "נסיעה מאורגנת לשוק הצף הציורי, סיור בסירה בין דוכני אוכל ומכירת פירות",
+   "category": "activity",
+   "location": "Damnoen Saduak Floating Market",
+   "wikipedia_title": "Damnoen Saduak Floating Market",
+   "lat": 13.5165,
+   "lng": 99.9547
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים בדרך חזרה לבנגקוק",
+   "description": "עצירה למנוחה וארוחה קלה בדרך חזרה מהשוק הצף",
+   "category": "food",
+   "location": "Ratchaburi area",
+   "wikipedia_title": null,
+   "lat": 13.62,
+   "lng": 99.99
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "14:30",
+   "title": "בית ג'ים תומפסון",
+   "description": "ביקור בבית המסורתי הקסום והמוזיאון של איש העסקים האמריקאי שהפך את תעשיית המשי התאילנדית",
+   "category": "activity",
+   "location": "Jim Thompson House, Bangkok",
+   "wikipedia_title": "Jim Thompson House",
+   "lat": 13.7498,
+   "lng": 100.5283
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "16:30",
+   "title": "זמן טבע בפארק לומפיני",
+   "description": "הליכה רגועה בפארק העירוני הגדול של בנגקוק, הזדמנות לראות לטאות גדולות (ואראנים)",
+   "category": "activity",
+   "location": "Lumpini Park, Bangkok",
+   "wikipedia_title": "Lumpini Park",
+   "lat": 13.7308,
+   "lng": 100.5418
+  },
+  {
+   "day_date": "2027-02-09",
+   "start_time": "19:30",
+   "title": "ארוחת ערב בשוק אסייטיק",
+   "description": "ארוחת ערב וטיול בשוק הלילה התוסס על גדות הנהר עם מגוון דוכני אוכל וחנויות",
+   "category": "food",
+   "location": "Asiatique The Riverfront, Bangkok",
+   "wikipedia_title": "Asiatique The Riverfront",
+   "lat": 13.705,
+   "lng": 100.502
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "08:00",
+   "title": "נסיעה לשדה התעופה סוברנבהומי",
+   "description": "יציאה מהמלון עם מספיק זמן לטיסה הפנימית לצ'יאנג מאי",
+   "category": "transport",
+   "location": "Suvarnabhumi Airport, Bangkok",
+   "wikipedia_title": null,
+   "lat": 13.69,
+   "lng": 100.7501
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "11:00",
+   "title": "טיסת פנים בנגקוק - צ'יאנג מאי",
+   "description": "טיסה פנימית מבנגקוק לצ'יאנג מאי",
+   "category": "transport",
+   "location": "BKK to CNX flight",
+   "wikipedia_title": null,
+   "lat": 18.7668,
+   "lng": 98.9626
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "12:45",
+   "title": "הגעה לצ'יאנג מאי וצ'ק-אין במלון",
+   "description": "נחיתה, נסיעה למלון באזור פרא סינג וצ'ק-אין",
+   "category": "transport",
+   "location": "Old City Lanna House, Phra Sing",
+   "wikipedia_title": null,
+   "lat": 18.7868,
+   "lng": 98.9853
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "15:30",
+   "title": "טיול קליל בעיר העתיקה וביקור בוואט פרה סינג",
+   "description": "הליכה בעיר העתיקה המוקפת חומה ותעלה, ביקור במקדש המרכזי והיפה בעיר",
+   "category": "activity",
+   "location": "Wat Phra Singh, Chiang Mai",
+   "wikipedia_title": "Wat Phra Singh",
+   "lat": 18.7883,
+   "lng": 98.9828
+  },
+  {
+   "day_date": "2027-02-10",
+   "start_time": "19:00",
+   "title": "ארוחת ערב בשוק וורורוט",
+   "description": "ארוחת ערב ראשונה בצ'יאנג מאי עם טעימה מהמטבח הצפוני בשוק המקומי",
+   "category": "food",
+   "location": "Warorot Market, Chiang Mai",
+   "wikipedia_title": "Warorot Market",
+   "lat": 18.7939,
+   "lng": 98.9939
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "07:30",
+   "title": "ביקור בוואט פְּרָה ת'אט דוי סותפ",
+   "description": "מקדש מפורסם על ההר עם נוף פנורמי לצ'יאנג מאי, כדאי להגיע מוקדם לפני העומס",
+   "category": "activity",
+   "location": "Doi Suthep, Chiang Mai",
+   "wikipedia_title": "Wat Phra That Doi Suthep",
+   "lat": 18.8048,
+   "lng": 98.9217
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "10:00",
+   "title": "ביקור במקלט פילים אתי",
+   "description": "חצי יום במקלט פילים ללא רכיבה, כולל האכלה, רחצה בנהר וארוחת צהריים צמחונית מקומית",
+   "category": "activity",
+   "location": "Elephant Sanctuary, Mae Rim area",
+   "wikipedia_title": "Elephant Nature Park",
+   "lat": 18.97,
+   "lng": 98.85
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "15:30",
+   "title": "זמן חופשי ברובע נימאן",
+   "description": "שיטוט ברחוב הבוטיקים, גלריות ובתי הקפה הטרנדיים של נימאנהמין",
+   "category": "free",
+   "location": "Nimmanhaemin Road, Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.7964,
+   "lng": 98.9669
+  },
+  {
+   "day_date": "2027-02-11",
+   "start_time": "19:00",
+   "title": "ארוחת ערב עם נוף להרים",
+   "description": "מסעדה תאית מקומית עם מרפסת ונוף להרי צ'יאנג מאי",
+   "category": "food",
+   "location": "Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.7883,
+   "lng": 98.9853
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "07:30",
+   "title": "נסיעה לפארק הלאומי דוי אינתנון",
+   "description": "נסיעה של כשעה וחצי להר הגבוה ביותר בתאילנד, יום מוקדש לטבע ולמפלים",
+   "category": "transport",
+   "location": "Doi Inthanon National Park",
+   "wikipedia_title": null,
+   "lat": 18.5899,
+   "lng": 98.4867
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "09:00",
+   "title": "ביקור בפסגת דוי אינתנון ומפל וואצ'יראטאן",
+   "description": "הליכה קלה בטבע, אוויר קריר ונוף מרהיב, כולל עצירה במפל המרשים",
+   "category": "activity",
+   "location": "Doi Inthanon National Park",
+   "wikipedia_title": "Doi Inthanon National Park",
+   "lat": 18.5423,
+   "lng": 98.5641
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים בכפר הררי",
+   "description": "ארוחה מקומית בכפר קרן ליד הפארק",
+   "category": "food",
+   "location": "Doi Inthanon area",
+   "wikipedia_title": null,
+   "lat": 18.56,
+   "lng": 98.52
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "14:00",
+   "title": "ביקור במפל מאה קלאנג",
+   "description": "עוד מפל יפהפה בתוך הפארק הלאומי, הליכה קלה בטבע ירוק",
+   "category": "activity",
+   "location": "Mae Klang Waterfall",
+   "wikipedia_title": null,
+   "lat": 18.5473,
+   "lng": 98.5839
+  },
+  {
+   "day_date": "2027-02-12",
+   "start_time": "19:00",
+   "title": "סדנת בישול תאית",
+   "description": "סדנת בישול ערב בה לומדים להכין מנות תאיות קלאסיות ונהנים מהתוצרת בארוחת ערב",
+   "category": "food",
+   "location": "Chiang Mai",
+   "wikipedia_title": null,
+   "lat": 18.79,
+   "lng": 98.99
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "08:00",
+   "title": "נסיעה לשדה התעופה של צ'יאנג מאי",
+   "description": "נסיעה לשדה התעופה לקראת הטיסה הפנימית לפוקט",
+   "category": "transport",
+   "location": "Chiang Mai International Airport",
+   "wikipedia_title": null,
+   "lat": 18.7668,
+   "lng": 98.9626
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "12:40",
+   "title": "טיסת פנים צ'יאנג מאי - פוקט",
+   "description": "טיסה פנימית מצ'יאנג מאי לפוקט, נחיתה ב-14:45",
+   "category": "transport",
+   "location": "HKT Airport",
+   "wikipedia_title": null,
+   "lat": 8.1132,
+   "lng": 98.3169
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "15:15",
+   "title": "הגעה למלון בקאטה וצ'ק-אין",
+   "description": "נסיעה מהשדה לחוף קטא והתארגנות במלון",
+   "category": "transport",
+   "location": "Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.8198,
+   "lng": 98.2983
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "17:00",
+   "title": "טיול שקיעה בחוף קטא",
+   "description": "הליכה רגועה על החוף עם שקיעה יפה לקראת הערב הראשון בפוקט",
+   "category": "activity",
+   "location": "Kata Beach",
+   "wikipedia_title": "Kata Beach",
+   "lat": 7.8198,
+   "lng": 98.2983
+  },
+  {
+   "day_date": "2027-02-13",
+   "start_time": "19:00",
+   "title": "ארוחת ערב פירות ים בחוף",
+   "description": "ארוחת ערב במסעדת חוף עם פירות ים טריים ונוף לים",
+   "category": "food",
+   "location": "Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.819,
+   "lng": 98.297
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "09:00",
+   "title": "בוקר רגוע בחוף קטא",
+   "description": "זמן חופשי לשחייה ושיזוף בחוף הסמוך למלון",
+   "category": "free",
+   "location": "Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.8198,
+   "lng": 98.2983
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "11:00",
+   "title": "סיור בעיר העתיקה של פוקט",
+   "description": "טיול ברחובות הסינו-פורטוגזיים הציוריים עם בניינים צבעוניים ובתי קפה",
+   "category": "activity",
+   "location": "Phuket Town",
+   "wikipedia_title": "Phuket Town",
+   "lat": 7.8804,
+   "lng": 98.3923
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "13:00",
+   "title": "ארוחת צהריים בעיר העתיקה",
+   "description": "ארוחה במסעדה מקומית באחד הרחובות ההיסטוריים",
+   "category": "food",
+   "location": "Phuket Town",
+   "wikipedia_title": null,
+   "lat": 7.88,
+   "lng": 98.39
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "15:30",
+   "title": "ביקור בנקודת התצפית קארון",
+   "description": "נוף פנורמי מרהיב על שלושה חופים ופוקט - זמן מושלם לפני שקיעה",
+   "category": "activity",
+   "location": "Karon Viewpoint",
+   "wikipedia_title": null,
+   "lat": 7.8373,
+   "lng": 98.2954
+  },
+  {
+   "day_date": "2027-02-14",
+   "start_time": "19:00",
+   "title": "ארוחת ערב בחוף קטא",
+   "description": "ארוחת ערב רגועה במסעדת חוף עם מוזיקה חיה",
+   "category": "food",
+   "location": "Kata Beach, Phuket",
+   "wikipedia_title": null,
+   "lat": 7.8195,
+   "lng": 98.2975
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "08:00",
+   "title": "שייט לאיי פי פי",
+   "description": "יציאה בסירה מהירה לאיי פי פי, נוף לצוקי אבן גיר וים טורקיז",
+   "category": "activity",
+   "location": "Phi Phi Islands",
+   "wikipedia_title": "Phi Phi Islands",
+   "lat": 7.7407,
+   "lng": 98.7784
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "11:00",
+   "title": "שחייה ושנירקול במפרץ מאיה",
+   "description": "עצירה למאיה ביי המפורסם לשחייה ושנירקול במים צלולים",
+   "category": "activity",
+   "location": "Maya Bay",
+   "wikipedia_title": "Maya Bay",
+   "lat": 7.6758,
+   "lng": 98.7633
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "13:00",
+   "title": "ארוחת צהריים בחוף פי פי דון",
+   "description": "ארוחת דגים ופירות ים טרופית ליד החוף",
+   "category": "food",
+   "location": "Phi Phi Don",
+   "wikipedia_title": null,
+   "lat": 7.7407,
+   "lng": 98.7784
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "17:00",
+   "title": "חזרה לקאטה ומנוחה בחוף",
+   "description": "זמן חופשי לשקיעה ורגיעה בחוף קטא אחרי יום השייט",
+   "category": "free",
+   "location": "Kata Beach",
+   "wikipedia_title": null,
+   "lat": 7.8198,
+   "lng": 98.2975
+  },
+  {
+   "day_date": "2027-02-15",
+   "start_time": "19:30",
+   "title": "ארוחת ערב במסעדה מקומית בקאטה",
+   "description": "ארוחת ערב תאית במסעדה קטנה קרוב למלון",
+   "category": "food",
+   "location": "Kata Beach",
+   "wikipedia_title": null,
+   "lat": 7.8198,
+   "lng": 98.2975
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "09:00",
+   "title": "צ'ק-אאוט מהמלון בקאטה",
+   "description": "סיום השהות בפוקט והכנה ליציאה לקראבי",
+   "category": "free",
+   "location": "Kata Hill Resort",
+   "wikipedia_title": null,
+   "lat": 7.8198,
+   "lng": 98.2975
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "10:00",
+   "title": "נסיעה מפוקט לקראבי",
+   "description": "העברה יבשתית/מעבורת מפוקט לאו נאנג, קראבי (כ-3-4 שעות)",
+   "category": "transport",
+   "location": "Phuket to Krabi",
+   "wikipedia_title": null,
+   "lat": 7.9,
+   "lng": 98.55
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "14:00",
+   "title": "הגעה למלון וצ'ק-אין",
+   "description": "הגעה ל-Ao Nang Bay Hotel וצ'ק-אין",
+   "category": "free",
+   "location": "Ao Nang Bay Hotel",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "16:00",
+   "title": "טיול קליל בטיילת אאו נאנג",
+   "description": "הליכה רגועה לאורך הטיילת והחוף עם נוף לאיים",
+   "category": "activity",
+   "location": "Ao Nang Beach",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-16",
+   "start_time": "19:00",
+   "title": "ארוחת ערב עם נוף לים",
+   "description": "ארוחת ערב במסעדה עם נוף לחוף אאו נאנג",
+   "category": "food",
+   "location": "Ao Nang Beach",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "08:00",
+   "title": "שייט לחוף ריילי",
+   "description": "שייט קצר בסירת לונגטייל לחוף ריילי המרהיב",
+   "category": "activity",
+   "location": "Railay Beach",
+   "wikipedia_title": "Railay Beach",
+   "lat": 8.01,
+   "lng": 98.837
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "10:00",
+   "title": "ביקור במערת פרה נאנג",
+   "description": "ביקור במערה הקדושה ובחוף הסמוך לה",
+   "category": "activity",
+   "location": "Phra Nang Cave",
+   "wikipedia_title": null,
+   "lat": 8.0042,
+   "lng": 98.837
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "12:30",
+   "title": "ארוחת צהריים בחוף ריילי",
+   "description": "ארוחת צהריים קלה במסעדת חוף",
+   "category": "food",
+   "location": "Railay Beach",
+   "wikipedia_title": null,
+   "lat": 8.01,
+   "lng": 98.837
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "15:00",
+   "title": "ביקור במקדש הטיגריס",
+   "description": "טיפוס למדרגות ולתצפית פנורמית על קראבי (מומלץ לוודא שעות פתיחה)",
+   "category": "activity",
+   "location": "Wat Tham Suea",
+   "wikipedia_title": "Tiger Cave Temple",
+   "lat": 8.1151,
+   "lng": 98.9377
+  },
+  {
+   "day_date": "2027-02-17",
+   "start_time": "19:00",
+   "title": "ארוחת ערב בטיילת אאו נאנג",
+   "description": "ארוחת ערב אחרונה בקראבי עם נוף לים",
+   "category": "food",
+   "location": "Ao Nang Beach",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "07:30",
+   "title": "ארוחת בוקר וצ'ק-אאוט מהמלון",
+   "description": "ארוחת בוקר אחרונה וסיום השהות ב-Ao Nang Bay Hotel",
+   "category": "food",
+   "location": "Ao Nang Bay Hotel",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "09:00",
+   "title": "זמן חופשי קצר בחוף אאו נאנג",
+   "description": "שעה אחרונה ליהנות מהחוף לפני היציאה לשדה התעופה",
+   "category": "free",
+   "location": "Ao Nang Beach",
+   "wikipedia_title": null,
+   "lat": 8.0273,
+   "lng": 98.826
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "11:00",
+   "title": "נסיעה לשדה התעופה קראבי",
+   "description": "נסיעה לשדה התעופה, הגעה עד השעה 14:00 לקראת טיסה ב-16:00",
+   "category": "transport",
+   "location": "Krabi Airport",
+   "wikipedia_title": null,
+   "lat": 8.0991,
+   "lng": 98.9862
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "16:00",
+   "title": "טיסת פנים קראבי - בנגקוק",
+   "description": "טיסה מקראבי לבנגקוק, נחיתה ב-17:25",
+   "category": "transport",
+   "location": "Krabi Airport",
+   "wikipedia_title": null,
+   "lat": 8.0991,
+   "lng": 98.9862
+  },
+  {
+   "day_date": "2027-02-18",
+   "start_time": "19:00",
+   "title": "ארוחת ערב בשדה התעופה סוברנבהומי",
+   "description": "ארוחת ערב קלה בשדה התעופה לפני הטיסה לתל אביב",
+   "category": "food",
+   "location": "Suvarnabhumi Airport",
+   "wikipedia_title": null,
+   "lat": 13.69,
+   "lng": 100.7501
+  }
+ ],
+ "calls": [
+  {
+   "ms": 67380,
+   "inputTokens": 2184,
+   "outputTokens": 5817,
+   "costUsd": 0.062538,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[\n{\"day_date\":\"2027-02-07\",\"start_time\":\"14:00\",\"title\":\"הגעה למלון וצ'ק-אין\",\"description\":\"הגעה מהשדה למלון Riverside Garden Hotel באזור צ'רוען קרונג, התארגנות ומנוחה קצרה אחרי הטיסה\",\"category\":\"transport\",\"location\":\"Riverside Garden Hotel, Charoen Krung\",\"wikipedia_title\":null,\"lat\":13.7230,\"lng\":100.5140},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"16:00\",\"title\":\"טיול היכרות באזור צ'רוען קרונג\",\"description\":\"הליכה רגועה לאורך רחוב צ'רוען קרונג ובניינים קולוניאליים ישנים ליד הנהר\",\"category\":\"activity\",\"location\":\"Charoen Krung Road, Bangkok\",\"wikipedia_title\":\"Charoen Krung Road\",\"lat\":13.7270,\"lng\":100.5130},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"18:30\",\"title\":\"ארוחת ערב עם נוף לנהר צ'או פראיה\",\"description\":\"מסעדה תאילנדית עם מרפסת מול הנהר, מומלץ לבדוק זמינות מקום מראש\",\"category\":\"food\",\"location\":\"Charoen Krung riverside restaurant\",\"wikipedia_title\":null,\"lat\":13.7260,\"lng\":100.5110},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"20:00\",\"title\":\"שיט ערב קצר בנהר צ'או פראיה\",\"description\":\"סיור בסירה מקומית לאורך הנהר בשעות הערב, נוף למקדשים מוארים\",\"category\":\"activity\",\"location\":\"Chao Phraya River\",\"wikipedia_title\":\"Chao Phraya River\",\"lat\":13.7230,\"lng\":100.4990}\n],\n\"placeholder_dummy\":\"ignore\"}\n\nסליחה — הנה ה-JSON המלא והנכון:\n\n{\"items\":[\n{\"day_date\":\"2027-02-07\",\"start_time\":\"14:00\",\"title\":\"הגעה למלון וצ'ק-אין\",\"description\":\"הגעה מהשדה למלון באזור צ'רוען קרונג, התארגנות קצרה אחרי הטיסה\",\"category\":\"transport\",\"location\":\"Riverside Garden Hotel, Charoen Krung\",\"wikipedia_title\":null,\"lat\":13.7230,\"lng\":100.5140},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"16:00\",\"title\":\"טיול היכרות באזור צ'רוען קרונג\",\"description\":\"הליכה רגועה לאורך הרחוב ההיסטורי ובניינים קולוניאליים ליד הנהר\",\"category\":\"activity\",\"location\":\"Charoen Krung Road, Bangkok\",\"wikipedia_title\":\"Charoen Krung Road\",\"lat\":13.7270,\"lng\":100.5130},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"18:30\",\"title\":\"ארוחת ערב עם נוף לנהר\",\"description\":\"מסעדה תאילנדית עם מרפסת מול הנהר, מומלץ להזמין מקום מראש\",\"category\":\"food\",\"location\":\"Charoen Krung riverside restaurant\",\"wikipedia_title\":null,\"lat\":13.7260,\"lng\":100.5110},\n{\"day_date\":\"2027-02-07\",\"start_time\":\"20:00\",\"title\":\"שיט ערב בנהר צ'או פראיה\",\"description\":\"סיור בסירה מקומית בשעות הערב עם נוף למקדשים מוארים\",\"category\":\"activity\",\"location\":\"Chao Phraya River\",\"wikipedia_title\":\"Chao Phraya River\",\"lat\":13.7230,\"lng\":100.4990},\n\n{\"day_date\":\"2027-02-08\",\"start_time\":\"08:30\",\"title\":\"ביקור בארמון הגדול\",\"description\":\"סיור בארמון המלכותי המפואר, מומלץ בגדים צנועים וכתפיים מכוסות\",\"category\":\"activity\",\"location\":\"Grand Palace, Bangkok\",\"wikipedia_title\":\"Grand Palace\",\"lat\":13.7500,\"lng\":100.4913},\n{\"day_date\":\"2027-02-08\",\"start_time\":\"10:30\",\"title\":\"וואט פו - מקדש הבודהה השוכב\",\"description\":\"ביקור במקדש הסמוך לארמון עם פסל הבודהה השוכב הענק\",\"category\":\"activity\",\"location\":\"Wat Pho, Bangkok\",\"wikipedia_title\":\"Wat Pho\",\"lat\":13.7465,\"lng\":100.4930},\n{\"day_date\":\"2027-02-08\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים ליד הנהר\",\"description\":\"ארוחה קלה במסעדה מקומית באזור טא טיין לפני חציית הנהר\",\"category\":\"food\",\"location\":\"Tha Tien, Bangkok\",\"wikipedia_title\":null,\"lat\":13.7440,\"lng\":100.4915},\n{\"day_date\":\"2027-02-08\",\"start_time\":\"14:00\",\"title\":\"וואט ארון - מקדש השחר\",\"description\":\"חציית הנהר בסירה וביקור במקדש המרשים עם המגדלים המעוטרים בקרמיקה\",\"category\":\"activity\",\"location\":\"Wat Arun, Bangkok\",\"wikipedia_title\":\"Wat Arun\",\"lat\":13.7437,\"lng\":100.4888},\n{\"day_date\":\"2027-02-08\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב ושוק לילה\",\"description\":\"ארוחת ערב תאילנדית אותנטית וטיול בשוק לילה סמוך לאוכל רחוב\",\"category\":\"food\",\"location\":\"Bangkok night market\",\"wikipedia_title\":null,\"lat\":13.7300,\"lng\":100.5200},\n\n{\"day_date\":\"2027-02-09\",\"start_time\":\"07:30\",\"title\":\"טיול לשוק הצף דמנואן סדואק\",\"description\":\"נסיעה מאורגנת לשוק הצף הציורי, סיור בסירה בין דוכני אוכל ומכירת פירות\",\"category\":\"activity\",\"location\":\"Damnoen Saduak Floating Market\",\"wikipedia_title\":\"Damnoen Saduak Floating Market\",\"lat\":13.5165,\"lng\":99.9547},\n{\"day_date\":\"2027-02-09\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים בדרך חזרה לבנגקוק\",\"description\":\"עצירה למנוחה וארוחה קלה בדרך חזרה מהשוק הצף\",\"category\":\"food\",\"location\":\"Ratchaburi area\",\"wikipedia_title\":null,\"lat\":13.6200,\"lng\":99.9900},\n{\"day_date\":\"2027-02-09\",\"start_time\":\"14:30\",\"title\":\"בית ג'ים תומפסון\",\"description\":\"ביקור בבית המסורתי הקסום והמוזיאון של איש העסקים האמריקאי שהפך את תעשיית המשי התאילנדית\",\"category\":\"activity\",\"location\":\"Jim Thompson House, Bangkok\",\"wikipedia_title\":\"Jim Thompson House\",\"lat\":13.7498,\"lng\":100.5283},\n{\"day_date\":\"2027-02-09\",\"start_time\":\"16:30\",\"title\":\"זמן טבע בפארק לומפיני\",\"description\":\"הליכה רגועה בפארק העירוני הגדול של בנגקוק, הזדמנות לראות לטאות גדולות (ואראנים)\",\"category\":\"activity\",\"location\":\"Lumpini Park, Bangkok\",\"wikipedia_title\":\"Lumpini Park\",\"lat\":13.7308,\"lng\":100.5418},\n{\"day_date\":\"2027-02-09\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב בשוק אסייטיק\",\"description\":\"ארוחת ערב וטיול בשוק הלילה התוסס על גדות הנהר עם מגוון דוכני אוכל וחנויות\",\"category\":\"food\",\"location\":\"Asiatique The Riverfront, Bangkok\",\"wikipedia_title\":\"Asiatique The Riverfront\",\"lat\":13.7050,\"lng\":100.5020},\n\n{\"day_date\":\"2027-02-10\",\"start_time\":\"08:00\",\"title\":\"נסיעה לשדה התעופה סוברנבהומי\",\"description\":\"יציאה מהמלון עם מספיק זמן לטיסה הפנימית לצ'יאנג מאי\",\"category\":\"transport\",\"location\":\"Suvarnabhumi Airport, Bangkok\",\"wikipedia_title\":null,\"lat\":13.6900,\"lng\":100.7501},\n{\"day_date\":\"2027-02-10\",\"start_time\":\"11:00\",\"title\":\"טיסת פנים בנגקוק - צ'יאנג מאי\",\"description\":\"טיסה פנימית מבנגקוק לצ'יאנג מאי\",\"category\":\"transport\",\"location\":\"BKK to CNX flight\",\"wikipedia_title\":null,\"lat\":18.7668,\"lng\":98.9626},\n{\"day_date\":\"2027-02-10\",\"start_time\":\"12:45\",\"title\":\"הגעה לצ'יאנג מאי וצ'ק-אין במלון\",\"description\":\"נחיתה, נסיעה למלון באזור פרא סינג וצ'ק-אין\",\"category\":\"transport\",\"location\":\"Old City Lanna House, Phra Sing\",\"wikipedia_title\":null,\"lat\":18.7868,\"lng\":98.9853},\n{\"day_date\":\"2027-02-10\",\"start_time\":\"15:30\",\"title\":\"טיול קליל בעיר העתיקה וביקור בוואט פרה סינג\",\"description\":\"הליכה בעיר העתיקה המוקפת חומה ותעלה, ביקור במקדש המרכזי והיפה בעיר\",\"category\":\"activity\",\"location\":\"Wat Phra Singh, Chiang Mai\",\"wikipedia_title\":\"Wat Phra Singh\",\"lat\":18.7883,\"lng\":98.9828},\n{\"day_date\":\"2027-02-10\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב בשוק וורורוט\",\"description\":\"ארוחת ערב ראשונה בצ'יאנג מאי עם טעימה מהמטבח הצפוני בשוק המקומי\",\"category\":\"food\",\"location\":\"Warorot Market, Chiang Mai\",\"wikipedia_title\":\"Warorot Market\",\"lat\":18.7939,\"lng\":98.9939}\n]}"
+  },
+  {
+   "ms": 70671,
+   "inputTokens": 2862,
+   "outputTokens": 5142,
+   "costUsd": 0.057144,
+   "stopReason": "end_turn",
+   "text": "{\"items\":[\n{\"day_date\":\"2027-02-11\",\"start_time\":\"07:30\",\"title\":\"ביקור בוואט פְּרָה ת'אט דוי סותפ\",\"description\":\"מקדש מפורסם על ההר עם נוף פנורמי לצ'יאנג מאי, כדאי להגיע מוקדם לפני העומס\",\"category\":\"activity\",\"location\":\"Doi Suthep, Chiang Mai\",\"wikipedia_title\":\"Wat Phra That Doi Suthep\",\"lat\":18.8048,\"lng\":98.9217},\n{\"day_date\":\"2027-02-11\",\"start_time\":\"10:00\",\"title\":\"ביקור במקלט פילים אתי\",\"description\":\"חצי יום במקלט פילים ללא רכיבה, כולל האכלה, רחצה בנהר וארוחת צהריים צמחונית מקומית\",\"category\":\"activity\",\"location\":\"Elephant Sanctuary, Mae Rim area\",\"wikipedia_title\":\"Elephant Nature Park\",\"lat\":18.9700,\"lng\":98.8500},\n{\"day_date\":\"2027-02-11\",\"start_time\":\"15:30\",\"title\":\"זמן חופשי ברובע נימאן\",\"description\":\"שיטוט ברחוב הבוטיקים, גלריות ובתי הקפה הטרנדיים של נימאנהמין\",\"category\":\"free\",\"location\":\"Nimmanhaemin Road, Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7964,\"lng\":98.9669},\n{\"day_date\":\"2027-02-11\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב עם נוף להרים\",\"description\":\"מסעדה תאית מקומית עם מרפסת ונוף להרי צ'יאנג מאי\",\"category\":\"food\",\"location\":\"Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7883,\"lng\":98.9853},\n{\"day_date\":\"2027-02-12\",\"start_time\":\"07:30\",\"title\":\"נסיעה לפארק הלאומי דוי אינתנון\",\"description\":\"נסיעה של כשעה וחצי להר הגבוה ביותר בתאילנד, יום מוקדש לטבע ולמפלים\",\"category\":\"transport\",\"location\":\"Doi Inthanon National Park\",\"wikipedia_title\":null,\"lat\":18.5899,\"lng\":98.4867},\n{\"day_date\":\"2027-02-12\",\"start_time\":\"09:00\",\"title\":\"ביקור בפסגת דוי אינתנון ומפל וואצ'יראטאן\",\"description\":\"הליכה קלה בטבע, אוויר קריר ונוף מרהיב, כולל עצירה במפל המרשים\",\"category\":\"activity\",\"location\":\"Doi Inthanon National Park\",\"wikipedia_title\":\"Doi Inthanon National Park\",\"lat\":18.5423,\"lng\":98.5641},\n{\"day_date\":\"2027-02-12\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים בכפר הררי\",\"description\":\"ארוחה מקומית בכפר קרן ליד הפארק\",\"category\":\"food\",\"location\":\"Doi Inthanon area\",\"wikipedia_title\":null,\"lat\":18.5600,\"lng\":98.5200},\n{\"day_date\":\"2027-02-12\",\"start_time\":\"14:00\",\"title\":\"ביקור במפל מאה קלאנג\",\"description\":\"עוד מפל יפהפה בתוך הפארק הלאומי, הליכה קלה בטבע ירוק\",\"category\":\"activity\",\"location\":\"Mae Klang Waterfall\",\"wikipedia_title\":null,\"lat\":18.5473,\"lng\":98.5839},\n{\"day_date\":\"2027-02-12\",\"start_time\":\"19:00\",\"title\":\"סדנת בישול תאית\",\"description\":\"סדנת בישול ערב בה לומדים להכין מנות תאיות קלאסיות ונהנים מהתוצרת בארוחת ערב\",\"category\":\"food\",\"location\":\"Chiang Mai\",\"wikipedia_title\":null,\"lat\":18.7900,\"lng\":98.9900},\n{\"day_date\":\"2027-02-13\",\"start_time\":\"08:00\",\"title\":\"נסיעה לשדה התעופה של צ'יאנג מאי\",\"description\":\"נסיעה לשדה התעופה לקראת הטיסה הפנימית לפוקט\",\"category\":\"transport\",\"location\":\"Chiang Mai International Airport\",\"wikipedia_title\":null,\"lat\":18.7668,\"lng\":98.9626},\n{\"day_date\":\"2027-02-13\",\"start_time\":\"12:40\",\"title\":\"טיסת פנים צ'יאנג מאי - פוקט\",\"description\":\"טיסה פנימית מצ'יאנג מאי לפוקט, נחיתה ב-14:45\",\"category\":\"transport\",\"location\":\"HKT Airport\",\"wikipedia_title\":null,\"lat\":8.1132,\"lng\":98.3169},\n{\"day_date\":\"2027-02-13\",\"start_time\":\"15:15\",\"title\":\"הגעה למלון בקאטה וצ'ק-אין\",\"description\":\"נסיעה מהשדה לחוף קטא והתארגנות במלון\",\"category\":\"transport\",\"location\":\"Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8198,\"lng\":98.2983},\n{\"day_date\":\"2027-02-13\",\"start_time\":\"17:00\",\"title\":\"טיול שקיעה בחוף קטא\",\"description\":\"הליכה רגועה על החוף עם שקיעה יפה לקראת הערב הראשון בפוקט\",\"category\":\"activity\",\"location\":\"Kata Beach\",\"wikipedia_title\":\"Kata Beach\",\"lat\":7.8198,\"lng\":98.2983},\n{\"day_date\":\"2027-02-13\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב פירות ים בחוף\",\"description\":\"ארוחת ערב במסעדת חוף עם פירות ים טריים ונוף לים\",\"category\":\"food\",\"location\":\"Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8190,\"lng\":98.2970},\n{\"day_date\":\"2027-02-14\",\"start_time\":\"09:00\",\"title\":\"בוקר רגוע בחוף קטא\",\"description\":\"זמן חופשי לשחייה ושיזוף בחוף הסמוך למלון\",\"category\":\"free\",\"location\":\"Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8198,\"lng\":98.2983},\n{\"day_date\":\"2027-02-14\",\"start_time\":\"11:00\",\"title\":\"סיור בעיר העתיקה של פוקט\",\"description\":\"טיול ברחובות הסינו-פורטוגזיים הציוריים עם בניינים צבעוניים ובתי קפה\",\"category\":\"activity\",\"location\":\"Phuket Town\",\"wikipedia_title\":\"Phuket Town\",\"lat\":7.8804,\"lng\":98.3923},\n{\"day_date\":\"2027-02-14\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים בעיר העתיקה\",\"description\":\"ארוחה במסעדה מקומית באחד הרחובות ההיסטוריים\",\"category\":\"food\",\"location\":\"Phuket Town\",\"wikipedia_title\":null,\"lat\":7.8800,\"lng\":98.3900},\n{\"day_date\":\"2027-02-14\",\"start_time\":\"15:30\",\"title\":\"ביקור בנקודת התצפית קארון\",\"description\":\"נוף פנורמי מרהיב על שלושה חופים ופוקט - זמן מושלם לפני שקיעה\",\"category\":\"activity\",\"location\":\"Karon Viewpoint\",\"wikipedia_title\":null,\"lat\":7.8373,\"lng\":98.2954},\n{\"day_date\":\"2027-02-14\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב בחוף קטא\",\"description\":\"ארוחת ערב רגועה במסעדת חוף עם מוזיקה חיה\",\"category\":\"food\",\"location\":\"Kata Beach, Phuket\",\"wikipedia_title\":null,\"lat\":7.8195,\"lng\":98.2975}\n]}"
+  },
+  {
+   "ms": 91983,
+   "inputTokens": 3677,
+   "outputTokens": 8757,
+   "costUsd": 0.094924,
+   "stopReason": "end_turn",
+   "text": "```json\n{\"items\":[\n{\"day_date\":\"2027-02-15\",\"start_time\":\"08:00\",\"title\":\"שייט לאיי פי פי\",\"description\":\"יציאה בסירה מהירה לאיי פי פי, נוף לצוקי אבן גיר וים טורקיז\",\"category\":\"activity\",\"location\":\"Phi Phi Islands\",\"wikipedia_title\":\"Phi Phi Islands\",\"lat\":7.7407,\"lng\":98.7784},\n{\"day_date\":\"2027-02-15\",\"start_time\":\"11:00\",\"title\":\"שחייה ושנירקול במפרץ מאיה\",\"description\":\"עצירה למאיה ביי המפורסם לשחייה ושנירקול במים צלולים\",\"category\":\"activity\",\"location\":\"Maya Bay\",\"wikipedia_title\":\"Maya Bay\",\"lat\":7.6758,\"lng\":98.7633},\n{\"day_date\":\"2027-02-15\",\"start_time\":\"13:00\",\"title\":\"ארוחת צהריים בחוף פי פי דון\",\"description\":\"ארוחת דגים ופירות ים טרופית ליד החוף\",\"category\":\"food\",\"location\":\"Phi Phi Don\",\"wikipedia_title\":null,\"lat\":7.7407,\"lng\":98.7784},\n{\"day_date\":\"2027-02-15\",\"start_time\":\"17:00\",\"title\":\"חזרה לקאטה ומנוחה בחוף\",\"description\":\"זמן חופשי לשקיעה ורגיעה בחוף קטא אחרי יום השייט\",\"category\":\"free\",\"location\":\"Kata Beach\",\"wikipedia_title\":null,\"lat\":7.8198,\"lng\":98.2975},\n{\"day_date\":\"2027-02-15\",\"start_time\":\"19:30\",\"title\":\"ארוחת ערב במסעדה מקומית בקאטה\",\"description\":\"ארוחת ערב תאית במסעדה קטנה קרוב למלון\",\"category\":\"food\",\"location\":\"Kata Beach\",\"wikipedia_title\":null,\"lat\":7.8198,\"lng\":98.2975},\n\n{\"day_date\":\"2027-02-16\",\"start_time\":\"09:00\",\"title\":\"צ'ק-אאוט מהמלון בקאטה\",\"description\":\"סיום השהות בפוקט והכנה ליציאה לקראבי\",\"category\":\"free\",\"location\":\"Kata Hill Resort\",\"wikipedia_title\":null,\"lat\":7.8198,\"lng\":98.2975},\n{\"day_date\":\"2027-02-16\",\"start_time\":\"10:00\",\"title\":\"נסיעה מפוקט לקראבי\",\"description\":\"העברה יבשתית/מעבורת מפוקט לאו נאנג, קראבי (כ-3-4 שעות)\",\"category\":\"transport\",\"location\":\"Phuket to Krabi\",\"wikipedia_title\":null,\"lat\":7.9,\"lng\":98.55},\n{\"day_date\":\"2027-02-16\",\"start_time\":\"14:00\",\"title\":\"הגעה למלון וצ'ק-אין\",\"description\":\"הגעה ל-Ao Nang Bay Hotel וצ'ק-אין\",\"category\":\"free\",\"location\":\"Ao Nang Bay Hotel\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n{\"day_date\":\"2027-02-16\",\"start_time\":\"16:00\",\"title\":\"טיול קליל בטיילת אאו נאנג\",\"description\":\"הליכה רגועה לאורך הטיילת והחוף עם נוף לאיים\",\"category\":\"activity\",\"location\":\"Ao Nang Beach\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n{\"day_date\":\"2027-02-16\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב עם נוף לים\",\"description\":\"ארוחת ערב במסעדה עם נוף לחוף אאו נאנג\",\"category\":\"food\",\"location\":\"Ao Nang Beach\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n\n{\"day_date\":\"2027-02-17\",\"start_time\":\"08:00\",\"title\":\"שייט לחוף ריילי\",\"description\":\"שייט קצר בסירת לונגטייל לחוף ריילי המרהיב\",\"category\":\"activity\",\"location\":\"Railay Beach\",\"wikipedia_title\":\"Railay Beach\",\"lat\":8.0100,\"lng\":98.8370},\n{\"day_date\":\"2027-02-17\",\"start_time\":\"10:00\",\"title\":\"ביקור במערת פרה נאנג\",\"description\":\"ביקור במערה הקדושה ובחוף הסמוך לה\",\"category\":\"activity\",\"location\":\"Phra Nang Cave\",\"wikipedia_title\":null,\"lat\":8.0042,\"lng\":98.8370},\n{\"day_date\":\"2027-02-17\",\"start_time\":\"12:30\",\"title\":\"ארוחת צהריים בחוף ריילי\",\"description\":\"ארוחת צהריים קלה במסעדת חוף\",\"category\":\"food\",\"location\":\"Railay Beach\",\"wikipedia_title\":null,\"lat\":8.0100,\"lng\":98.8370},\n{\"day_date\":\"2027-02-17\",\"start_time\":\"15:00\",\"title\":\"ביקור במקדש הטיגריס\",\"description\":\"טיפוס למדרגות ולתצפית פנורמית על קראבי (מומלץ לוודא שעות פתיחה)\",\"category\":\"activity\",\"location\":\"Wat Tham Suea\",\"wikipedia_title\":\"Tiger Cave Temple\",\"lat\":8.1151,\"lng\":98.9377},\n{\"day_date\":\"2027-02-17\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב בטיילת אאו נאנג\",\"description\":\"ארוחת ערב אחרונה בקראבי עם נוף לים\",\"category\":\"food\",\"location\":\"Ao Nang Beach\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n\n{\"day_date\":\"2027-02-18\",\"start_time\":\"07:30\",\"title\":\"ארוחת בוקר וצ'ק-אאוט מהמלון\",\"description\":\"ארוחת בוקר אחרונה וסיום השהות ב-Ao Nang Bay Hotel\",\"category\":\"food\",\"location\":\"Ao Nang Bay Hotel\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n{\"day_date\":\"2027-02-18\",\"start_time\":\"09:00\",\"title\":\"זמן חופשי קצר בחוף אאו נאנג\",\"description\":\"שעה אחרונה ליהנות מהחוף לפני היציאה לשדה התעופה\",\"category\":\"free\",\"location\":\"Ao Nang Beach\",\"wikipedia_title\":null,\"lat\":8.0273,\"lng\":98.8260},\n{\"day_date\":\"2027-02-18\",\"start_time\":\"11:00\",\"title\":\"נסיעה לשדה התעופה קראבי\",\"description\":\"נסיעה לשדה התעופה, הגעה עד השעה 14:00 לקראת טיסה ב-16:00\",\"category\":\"transport\",\"location\":\"Krabi Airport\",\"wikipedia_title\":null,\"lat\":8.0991,\"lng\":98.9862},\n{\"day_date\":\"2027-02-18\",\"start_time\":\"16:00\",\"title\":\"טיסת פנים קראבי - בנגקוק\",\"description\":\"טיסה מקראבי לבנגקוק, נחיתה ב-17:25\",\"category\":\"transport\",\"location\":\"Krabi Airport\",\"wikipedia_title\":null,\"lat\":8.0991,\"lng\":98.9862},\n{\"day_date\":\"2027-02-18\",\"start_time\":\"19:00\",\"title\":\"ארוחת ערב בשדה התעופה סוברנבהומי\",\"description\":\"ארוחת ערב קלה בשדה התעופה לפני הטיסה לתל אביב\",\"category\":\"food\",\"location\":\"Suvarnabhumi Airport\",\"wikipedia_title\":null,\"lat\":13.6900,\"lng\":100.7501},\n{\"day_date\":\"2027-02-18\",\"start_time\":\"22:40\",\"title\":\"טיסה בנגקוק - תל אביב\",\"description\":\"המראה לתל אביב, סיום הטיול\",\"category\":\"transport\",\"location\":\"Suvarnabhumi Airport\",\"wikipedia_title\":null,\"lat\":13.6900,\"lng\":100.7501}\n]}\n```"
+  }
+ ]
+}

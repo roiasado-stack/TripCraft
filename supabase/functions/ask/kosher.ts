@@ -2,7 +2,7 @@
  * Worldwide kosher layer for the `ask` Edge Function (approvals #16 + #18,
  * business/product/kosher-architecture.md). Three sources, three trust tiers:
  *
- *   verified    the hand-curated knowledge_chunks (3 destinations), each with
+ *   verified    the hand-curated knowledge_chunks (5 destinations), each with
  *               a source and a date — but only while that date is under six
  *               months old; after that the same item drops to "unverified".
  *   unverified  places tagged kosher on OpenStreetMap (Overpass) or found by a
