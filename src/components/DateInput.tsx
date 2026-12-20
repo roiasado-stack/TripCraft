@@ -229,7 +229,9 @@ export function DateTimeInput({
   const hour = value ? value.slice(11, 13) : pending.hour;
   const minute = value ? value.slice(14, 16) : pending.minute;
   const set = (d: string, h: string, m: string) => {
-    setPending({ hour: h, minute: m });
+    // Once there is a date the time lives in `value`: a copy left here would leak into the next
+    // row when a wizard row is removed and this instance is reused for it.
+    setPending(d ? { hour: "", minute: "" } : { hour: h, minute: m });
     onChange(d ? `${d}T${h || "00"}:${m || "00"}` : "");
   };
   return (

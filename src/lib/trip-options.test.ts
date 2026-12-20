@@ -24,6 +24,7 @@ describe("destinationFlag", () => {
     expect(destinationFlag("טוניס")).toBe("🇹🇳");
     expect(destinationFlag("פרובאנס")).toBe("🇫🇷");
     expect(destinationFlag("פרו ובוליביה")).toBe("🇵🇪");
+    expect(destinationFlag("פרוג'ה")).toBe("🇮🇹");
   });
 
   it("has a drawn flag in Flag.tsx for every country in the list", () => {
