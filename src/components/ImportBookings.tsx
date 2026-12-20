@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { AlertTriangle, Clock, FilePlus, Loader2, PencilLine, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
+import { readScanFile, UNSUPPORTED_FILE } from "@/lib/scan-file";
 import { useToast } from "@/hooks/use-toast";
 import { Badge, Button, Card, Field, Input, Modal } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -20,21 +21,6 @@ import {
   type VoucherFlightData,
   type VoucherHotelData,
 } from "@/components/ImportVoucher";
-
-/** Reads a File as a base64 data payload for the vision endpoint. Same shape as
- *  the copies in ImportVoucher/ImportParticipants; ImportItinerary uses this one. */
-export function fileToBase64(file: File): Promise<{ media_type: string; data: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result);
-      const comma = result.indexOf(",");
-      resolve({ media_type: file.type || "image/jpeg", data: result.slice(comma + 1) });
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 // An agency trip easily has 10+ files (each traveller's own tickets, domestic
 // flights, one voucher per hotel). 8 cut real trips short (2026-11-15). Scans
@@ -69,7 +55,7 @@ export type BookingsImportResult = {
   itinerary: ParsedItem[];
 };
 
-type ScanStatus = "pending" | "scanning" | "done" | "unknown" | "error";
+type ScanStatus = "pending" | "scanning" | "done" | "unknown" | "unsupported" | "error";
 type ScannedBooking = {
   /** Stable per card: `${scanItemId}-${index}`. */
   key: string;
@@ -330,13 +316,14 @@ export function ImportBookings({
   const scanOne = async (item: ScanItem): Promise<{ recognized: boolean; error?: string }> => {
     patchItem(item.id, { status: "scanning" });
     try {
-      const image = await fileToBase64(item.file);
+      const image = await readScanFile(item.file);
       const { data, error } = await supabase.functions.invoke("generate", {
         body: { kind: "voucher", images: [image] },
       });
       if (error) {
-        patchItem(item.id, { status: "error" });
-        return { recognized: false, error: await mapInvokeError(error) };
+        const code = await mapInvokeError(error);
+        patchItem(item.id, { status: code === UNSUPPORTED_FILE ? "unsupported" : "error" });
+        return { recognized: false, error: code };
       }
       const res = data as { destination?: unknown; passengers?: unknown; itinerary?: unknown } | null;
       const records = scannedRecords(data);
@@ -359,9 +346,10 @@ export function ImportBookings({
         itinerary,
       });
       return { recognized: true };
-    } catch {
-      patchItem(item.id, { status: "error" });
-      return { recognized: false, error: "unknown" };
+    } catch (err) {
+      const unsupported = err instanceof Error && err.message === UNSUPPORTED_FILE;
+      patchItem(item.id, { status: unsupported ? "unsupported" : "error" });
+      return { recognized: false, error: unsupported ? UNSUPPORTED_FILE : "unknown" };
     }
   };
 
@@ -399,7 +387,10 @@ export function ImportBookings({
 
     const recognized = results.filter((r) => r.recognized).length;
     const errors = results.map((r) => r.error).filter(Boolean);
-    const aiError = errors.find((e) => scanErrorMessage(e, "") !== "");
+    // An AI problem first: an unsupported file is also explained on its own row.
+    const aiError =
+      errors.find((e) => e !== UNSUPPORTED_FILE && scanErrorMessage(e, "") !== "") ??
+      errors.find((e) => e === UNSUPPORTED_FILE);
     if (aiError) {
       toast.error(scanErrorMessage(aiError, ""));
     } else if (recognized === 0) {
@@ -521,12 +512,14 @@ export function ImportBookings({
       }
       case "unknown":
         return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "לא זוהה — ידולג", tone: "text-destructive" };
+      case "unsupported":
+        return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "סוג קובץ שאי אפשר לקרוא. שמרו כ-PDF והעלו שוב", tone: "text-destructive" };
       default:
         return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "הסריקה נכשלה — ידולג", tone: "text-destructive" };
     }
   };
 
-  const skipped = items.filter((i) => i.status === "unknown" || i.status === "error").length;
+  const skipped = items.filter((i) => i.status === "unknown" || i.status === "error" || i.status === "unsupported").length;
 
   return (
     <Modal open={open} onClose={close} title={view === "scan" ? "יצירת טיול מהזמנות" : "בדיקה לפני מילוי"}>
@@ -603,7 +596,9 @@ export function ImportBookings({
               <p className="text-sm">
                 {items.some((i) => i.status === "unknown")
                   ? `${skipped === 1 ? "לא זיהינו הזמנה בקובץ." : "לא זיהינו הזמנות בקבצים."} זה קורה בצילום מטושטש או חתוך, בקובץ מוגן בסיסמה, או במסמך שאינו טיסה, מלון או רכב.`
-                  : "הסריקה לא הצליחה."}{" "}
+                  : items.some((i) => i.status === "error")
+                    ? "הסריקה לא הצליחה."
+                    : "הקבצים האלה בפורמט שאי אפשר לקרוא (למשל Word, RTF או HEIC). שמרו אותם כ-PDF או צלמו מסך, והעלו שוב."}{" "}
                 אפשר לנסות קובץ אחר, או למלא את פרטי הטיול ידנית ולצרף את הקבצים אחר כך במסמכי הטיול.
               </p>
               <Button

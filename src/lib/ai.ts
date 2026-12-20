@@ -80,6 +80,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "הקובץ ארוך מדי (בערך יותר מ-20 עמודים). פצלו אותו לשני קבצים והעלו כל אחד בנפרד.";
     case "file_unreadable":
       return "לא הצלחנו לקרוא את הקובץ. שמרו אותו מחדש כ-PDF או העלו תמונה של העמודים.";
+    // A format the model can't read (#147): trying again would fail the same way.
+    case "unsupported_file":
+      return "את הקובץ הזה אי אפשר לקרוא (למשל Word, RTF או תמונת HEIC). שמרו אותו כ-PDF או צלמו מסך, והעלו שוב.";
     case "length_check_failed":
       return "לא הצלחנו לבדוק את אורך הקובץ. נסו שוב בעוד רגע.";
     // A question over ASK_MAX_MESSAGE_CHARS (#78).
