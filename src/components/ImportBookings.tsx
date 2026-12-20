@@ -513,7 +513,7 @@ export function ImportBookings({
       case "unknown":
         return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "לא זוהה — ידולג", tone: "text-destructive" };
       case "unsupported":
-        return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "סוג קובץ שאי אפשר לקרוא. שמרו כ-PDF והעלו שוב", tone: "text-destructive" };
+        return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "אי אפשר לקרוא. שמרו כ-PDF והעלו שוב", tone: "text-destructive" };
       default:
         return { icon: <AlertTriangle className="size-4 text-destructive" />, text: "הסריקה נכשלה — ידולג", tone: "text-destructive" };
     }
@@ -598,7 +598,7 @@ export function ImportBookings({
                   ? `${skipped === 1 ? "לא זיהינו הזמנה בקובץ." : "לא זיהינו הזמנות בקבצים."} זה קורה בצילום מטושטש או חתוך, בקובץ מוגן בסיסמה, או במסמך שאינו טיסה, מלון או רכב.`
                   : items.some((i) => i.status === "error")
                     ? "הסריקה לא הצליחה."
-                    : "הקבצים האלה בפורמט שאי אפשר לקרוא (למשל Word, RTF או HEIC). שמרו אותם כ-PDF או צלמו מסך, והעלו שוב."}{" "}
+                    : `${skipped === 1 ? "הקובץ" : "הקבצים"} בפורמט שאי אפשר לקרוא (למשל Word, RTF או HEIC). כדאי לשמור כ-PDF או לצלם מסך, ולהעלות שוב.`}{" "}
                 אפשר לנסות קובץ אחר, או למלא את פרטי הטיול ידנית ולצרף את הקבצים אחר כך במסמכי הטיול.
               </p>
               <Button
