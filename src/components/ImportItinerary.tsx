@@ -3,7 +3,7 @@ import { AlertTriangle, FileUp, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { aiErrorMessage, mapInvokeError } from "@/lib/ai";
-import { fileToBase64 } from "@/components/ImportBookings";
+import { isDocumentFile, readScanFile } from "@/lib/scan-file";
 import { sanitizeAgenda } from "../../supabase/functions/generate/agenda";
 import type { Trip } from "@/lib/types";
 import { Button, Card, Modal, Textarea } from "@/components/ui";
@@ -60,7 +60,7 @@ export function ImportItinerary({
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
     // A PDF or a photo of a programme has no table to parse here: the AI reads it.
-    if (file.type === "application/pdf" || file.type.startsWith("image/")) {
+    if (isDocumentFile(file)) {
       await scanDocument(file);
       return;
     }
@@ -78,7 +78,7 @@ export function ImportItinerary({
   const scanDocument = async (file: File) => {
     setScanning(true);
     try {
-      const image = await fileToBase64(file);
+      const image = await readScanFile(file);
       const { data, error } = await supabase.functions.invoke("generate", {
         body: { kind: "agenda", trip_id: trip.id, images: [image] },
       });
@@ -95,7 +95,7 @@ export function ImportItinerary({
       setPreview(items);
     } catch (err) {
       console.error(err);
-      toast.error("קריאת הקובץ נכשלה. נסו שוב.");
+      toast.error(aiErrorMessage(err instanceof Error ? err.message : undefined, "קריאת הקובץ נכשלה. נסו שוב."));
     } finally {
       setScanning(false);
     }

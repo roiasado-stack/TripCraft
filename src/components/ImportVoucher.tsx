@@ -2,26 +2,11 @@ import { useRef, useState } from "react";
 import { AlertTriangle, FileUp, Sparkles, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
+import { readScanFile } from "@/lib/scan-file";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Chip, Field, Input, Modal, Segmented } from "@/components/ui";
 import { wallOf } from "@/lib/flight-form";
 import { DateInput, TimeSelect } from "@/components/DateInput";
-
-/** Reads a File as a base64 data payload for the vision endpoint. Same shape as
- *  ImportParticipants' fileToBase64 — not exported there, so duplicated here
- *  rather than pulled into a shared util for one ~10-line helper. */
-function fileToBase64(file: File): Promise<{ media_type: string; data: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result);
-      const comma = result.indexOf(",");
-      resolve({ media_type: file.type || "image/jpeg", data: result.slice(comma + 1) });
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 /** A ticket / voucher time stays a wall clock ("YYYY-MM-DDTHH:MM"), never read in the browser's zone. */
 function wallParts(value: string | null): { date: string; hour: string; minute: string } {
@@ -395,7 +380,7 @@ export function ImportVoucher({
     setNotFound(false);
     setScanning(true);
     try {
-      const images = await Promise.all(files.map(fileToBase64));
+      const images = await Promise.all(files.map(readScanFile));
       const { data, error } = await supabase.functions.invoke("generate", {
         body: { kind: "voucher", images, hint: hint === "other" ? undefined : hint },
       });
@@ -428,8 +413,8 @@ export function ImportVoucher({
         return;
       }
       toast.success(segmentCount > 1 ? `השובר זוהה — ${segmentCount} טיסות 🧾` : "השובר זוהה 🧾");
-    } catch {
-      toast.error("סריקת השובר נכשלה.");
+    } catch (err) {
+      toast.error(scanErrorMessage(err instanceof Error ? err.message : undefined, "סריקת השובר נכשלה."));
     } finally {
       setScanning(false);
     }

@@ -22,6 +22,7 @@ import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
 import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCheckedKind } from "./agenda-length.ts";
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
+import { scanMediaType } from "./scan-file-type.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
 import { isGenerateKind } from "./kinds.ts";
 import { type Body, type Bookings, type ExistingRow, buildPrompt, normalizeTitle } from "./prompt.ts";
@@ -642,6 +643,22 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...cors, "Content-Type": "application/json" },
       });
+    }
+
+    // A scan file the model can't read (RTF, Word, HEIC…) is refused before the
+    // hold, the caps and any Anthropic call (#147). The app checks first, so this
+    // only meets an older tab. The type sent on is the one found in the bytes,
+    // never the client's label: the length check below depends on it.
+    if (body.kind === "passports" || body.kind === "voucher" || body.kind === "agenda") {
+      const files = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
+      const typed = files.map((f) => ({ media_type: scanMediaType(f?.data), data: f?.data }));
+      if (typed.some((f) => f.media_type === null)) {
+        return new Response(JSON.stringify({ error: "unsupported_file", ok: false, items: [] }), {
+          status: 415,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
+      body.images = typed as NonNullable<Body["images"]>;
     }
 
     // Google Places kinds spend Google quota, not Anthropic tokens: they're
