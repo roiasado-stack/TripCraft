@@ -85,10 +85,11 @@ export function ShareShabbat({ trip, onChange }: { trip: Trip; onChange: (patch:
   const refresh = async () => {
     setBusy("times");
     try {
-      if (!(await fetchTimes())) return;
+      const saved = await fetchTimes();
+      if (!saved) return;
       const now = await readLive();
       setLive(now);
-      if (now) toast.success("זמני השבת עודכנו");
+      if (now) toast.success(saved.place ? `זמני השבת עודכנו, לפי: ${saved.place}` : "זמני השבת עודכנו");
       else toast.error("לא הצלחנו לעדכן את הזמנים. נסו שוב.");
     } finally {
       setBusy(null);
