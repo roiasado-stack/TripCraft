@@ -10,6 +10,7 @@ import { TripUpdates } from "@/components/TripUpdates";
 import { PhotoAlbumCard } from "@/components/PhotoAlbumCard";
 import { GuideCard } from "@/components/GuideCard";
 import { MapLink } from "@/components/MapLink";
+import { ShabbatRow } from "@/components/ShabbatRow";
 import { Flag } from "@/components/Flag";
 import { ImageCredit } from "@/components/MediaCard";
 import { isTripPhotoUrl } from "@/lib/photo-url";
@@ -28,6 +29,7 @@ import {
   SHARE_EN,
   SUGGESTION_KINDS_EN,
 } from "@/lib/share-english";
+import { eveHoliday, shabbatByDate } from "@/lib/shabbat-days";
 import { flightStamp } from "@/lib/flight-display";
 import { transferKind, transferStamp } from "@/lib/transfer-times";
 import { tripLimitMessage } from "@/lib/trip-quota";
@@ -174,6 +176,8 @@ function SharedTrip({ en }: { en: typeof SHARE_EN | null }) {
   if (trip.start_date && trip.end_date) daysBetween(trip.start_date, trip.end_date).forEach((d) => days.add(d));
   itinerary.forEach((i) => days.add(i.day_date));
   const sortedDays = [...days].sort();
+  // Present only while the owner shows Shabbat times and they match the trip (033).
+  const shabbat = shabbatByDate(shared.shabbat?.days);
 
   return (
     // Printed (PDF), the page uses the sheet's full width; print: classes below
@@ -383,12 +387,16 @@ function SharedTrip({ en }: { en: typeof SHARE_EN | null }) {
       )}
 
       {/* itinerary */}
-      {sortedDays.length > 0 && itinerary.length > 0 && (
-        <Section title={en?.itinerary ?? "מסלול"}>
+      {sortedDays.length > 0 && (itinerary.length > 0 || shabbat.size > 0) && (
+        <Section
+          title={itinerary.length > 0 ? (en?.itinerary ?? "מסלול") : (en?.shabbat.title ?? "זמני שבת וחג")}
+        >
+          {shabbat.size > 0 && <ShabbatNote destination={trip.destination} en={en} />}
           <div className="flex flex-col gap-5">
             {sortedDays.map((day, idx) => {
               const dayItems = itinerary.filter((i) => i.day_date === day);
-              if (dayItems.length === 0) return null;
+              const sh = shabbat.get(day);
+              if (dayItems.length === 0 && !sh) return null;
               return (
                 <div key={day} className="print:break-inside-avoid">
                   <div className="mb-1.5 flex items-baseline gap-2 px-1">
@@ -396,6 +404,7 @@ function SharedTrip({ en }: { en: typeof SHARE_EN | null }) {
                     <h3 className="type-headline">{(en ? formatDayEn : formatDayHeb)(day)}</h3>
                   </div>
                   <GroupedList>
+                    {sh && <ShabbatRow day={sh} eveOf={eveHoliday(shabbat, day)} place={trip.destination} />}
                     {dayItems.map((it) => {
                       const cat = itineraryCategory(it.category);
                       return (
@@ -466,6 +475,26 @@ function SharedTrip({ en }: { en: typeof SHARE_EN | null }) {
       )}
       <LegalLinks className={cn(isAgencyPage ? "mt-8" : "mt-2", "print:hidden")} />
     </div>
+  );
+}
+
+/** Which place the Shabbat times are for, where they come from, and that they need checking. */
+function ShabbatNote({ destination, en }: { destination: string; en: typeof SHARE_EN | null }) {
+  const link = "underline underline-offset-2";
+  return (
+    <p className="type-footnote mb-4 px-1 text-muted-foreground [overflow-wrap:anywhere] print:break-inside-avoid">
+      {en?.shabbat.timesFor ?? "זמני השבת והחג הם עבור"} <bdi className="font-semibold">{destination}</bdi>
+      {en ? `, ${en.shabbat.elsewhere}` : ", לפי השעון המקומי. בעיר אחרת הזמנים שונים."}{" "}
+      {en?.shabbat.source ?? "מקור:"}{" "}
+      <a href="https://www.hebcal.com" target="_blank" rel="noopener noreferrer" className={link}>
+        Hebcal.com
+      </a>{" "}
+      (
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={link}>
+        CC BY 4.0
+      </a>
+      ). {en?.shabbat.check ?? "חישוב אוטומטי, יש לבדוק מול לוח מקומי."}
+    </p>
   );
 }
 

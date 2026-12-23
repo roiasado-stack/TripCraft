@@ -460,3 +460,40 @@ export async function lookupKosher(
     return null;
   }
 }
+
+/**
+ * Has the server compute the trip's Shabbat / yom tov times and store them for the public
+ * page (migration 033). Owner only. The times themselves never pass through the client.
+ */
+export async function saveShareShabbatTimes(tripId: string): Promise<{ ok: true; place: string | null } | { ok: false; reason: string }> {
+  try {
+    const { data, error } = await supabase.functions.invoke("ask", {
+      body: { trip_id: tripId, kosher: { shabbat_only: true, share: true } },
+    });
+    if (error) return { ok: false, reason: "failed" };
+    const res = data as { saved?: boolean; reason?: string; matched_place?: string | null } | null;
+    return res?.saved === true ? { ok: true, place: res.matched_place ?? null } : { ok: false, reason: res?.reason ?? "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+/** Why there are no times to show (reasons from supabase/functions/ask/share-shabbat.ts). */
+export function shareShabbatFailureMessage(reason: string): string {
+  switch (reason) {
+    case "no_dates":
+      return "כדי להציג זמני שבת צריך להוסיף לטיול תאריכי התחלה וסיום.";
+    case "no_place":
+      return "לא מצאנו את היעד במפה, ולכן אין זמני שבת להציג. נסו לכתוב שם של עיר ביעד הטיול.";
+    case "too_wide":
+      return "היעד הוא אזור גדול, והזמנים משתנים בתוכו. כדי להציג זמני שבת, כתבו עיר ביעד הטיול.";
+    case "too_long":
+      return "אפשר להציג זמני שבת בקישור רק לטיול של עד 60 יום.";
+    case "israel":
+      return "זמני שבת בקישור זמינים כרגע רק לטיולים בחו״ל.";
+    case "no_shabbat":
+      return "אין שבת או חג בתאריכי הטיול, ולכן אין זמנים להציג.";
+    default:
+      return "לא הצלחנו למצוא זמני שבת ליעד ולתאריכים האלה. נסו שוב בעוד רגע.";
+  }
+}

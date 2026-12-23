@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FileUp, Flame, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import { FileUp, List, Map as MapIcon, MapPin, MoreHorizontal, Navigation, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import type { ItineraryItem, ShabbatDay, ShabbatInfo } from "@/lib/types";
+import type { ItineraryItem, ShabbatInfo } from "@/lib/types";
 import { useTrip } from "./TripLayout";
 import { can } from "@/lib/permissions";
 import { TripHeader } from "@/components/TripHeader";
+import { ShabbatRow } from "@/components/ShabbatRow";
+import { eveHoliday, shabbatByDate as indexShabbat } from "@/lib/shabbat-days";
 import { Button, EmptyState, Field, Input, Label, Modal, SheetRow, Spinner, Textarea } from "@/components/ui";
 import { ImportItinerary } from "@/components/ImportItinerary";
 import { CardThumbnail } from "@/components/MediaCard";
@@ -16,7 +18,7 @@ import { FillPhotos } from "@/components/FillPhotos";
 import { generateItinerary, itineraryFailureMessage, lookupKosher, searchCoordinates, searchPhoto } from "@/lib/ai";
 import { daysBetween, formatDayHeb, ITINERARY_CATEGORIES, itineraryCategory } from "@/lib/trip-options";
 import { TripMap, type TripMapItem } from "@/components/TripMap";
-import { localDateString, parseLocalDate } from "@/lib/trip-dates";
+import { localDateString } from "@/lib/trip-dates";
 import { isPhotoUrl } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
 import { shabbatConflict } from "../../../supabase/functions/generate/shabbat";
@@ -29,14 +31,6 @@ import { DateInput, TimeInput } from "@/components/DateInput";
  */
 function scopeFor(category: string, destination: string): string | null {
   return category === "flight" ? null : destination;
-}
-
-/** The yom tov that starts this evening, if tomorrow is one (for erev labels). */
-function nextDayHoliday(byDate: Map<string, ShabbatDay>, date: string): string | null {
-  const next = parseLocalDate(date);
-  if (!next) return null;
-  next.setDate(next.getDate() + 1);
-  return byDate.get(localDateString(next))?.holiday ?? null;
 }
 
 type Draft = {
@@ -92,7 +86,7 @@ export default function ItineraryTab() {
       live = false;
     };
   }, [keepsKosher, trip.id, trip.start_date, trip.end_date]);
-  const shabbatByDate = useMemo(() => new Map((shabbat?.days ?? []).map((d) => [d.date, d])), [shabbat]);
+  const shabbatByDate = useMemo(() => indexShabbat(shabbat?.days), [shabbat]);
 
   const load = async () => {
     const { data } = await supabase
@@ -319,7 +313,7 @@ export default function ItineraryTab() {
         <div className="flex flex-col gap-6">
           {days.map((day, idx) => {
             const sh = shabbatByDate.get(day);
-            const erevOf = sh && !sh.restricted ? nextDayHoliday(shabbatByDate, day) : null;
+            const erevOf = sh ? eveHoliday(shabbatByDate, day) : null;
             const dayItems = grouped[day] ?? [];
             return (
               <section key={day}>
@@ -328,21 +322,7 @@ export default function ItineraryTab() {
                   <h3 className="type-headline">{formatDayHeb(day)}</h3>
                 </div>
                 <div className="divide-y divide-separator overflow-hidden rounded-2xl bg-card text-card-foreground">
-                  {sh && (
-                    <div className="type-footnote flex flex-wrap items-center gap-x-3 gap-y-1 bg-muted/60 px-4 py-2 font-semibold">
-                      <Flame className="size-3.5 text-accent" />
-                      {sh.holiday && <span>{sh.holiday}</span>}
-                      {erevOf && <span>ערב {erevOf}</span>}
-                      {sh.candles && (
-                        <span>
-                          {/* On Shabbat / yom tov itself, the next night's candles are lit after dark from an existing flame. */}
-                          {sh.restricted ? `הדלקת נרות לא לפני ${sh.candles}, מאש קיימת` : `הדלקת נרות ${sh.candles}`}
-                        </span>
-                      )}
-                      {sh.havdalah && <span>הבדלה {sh.havdalah}</span>}
-                      {!sh.candles && !sh.havdalah && <span>שבת / חג</span>}
-                    </div>
-                  )}
+                  {sh && <ShabbatRow day={sh} eveOf={erevOf} />}
                   {dayItems.map((it) => {
                     const cat = itineraryCategory(it.category);
                     const conflict = shabbatConflict(sh, it.start_time);

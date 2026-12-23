@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Trip, TripRole } from "@/lib/types";
 import { InsetGroup, Modal, Segmented, Switch } from "@/components/ui";
 import { TripMembers } from "@/components/TripMembers";
+import { ShareShabbat } from "@/components/ShareShabbat";
 import { useAuth } from "@/hooks/use-auth";
 
 const actionRow =
@@ -36,7 +37,7 @@ export function ShareSheet({
   const toggle = async () => {
     setBusy(true);
     const next = !trip.is_shared;
-    // A showcase must stay shared (guard_trip_update), so unsharing ends it too.
+    // Unsharing also ends the showcase and the Shabbat times (guard_trip_update).
     const { error } = await supabase
       .from("trips")
       .update(next ? { is_shared: true } : { is_shared: false, is_showcase: false })
@@ -46,7 +47,7 @@ export function ShareSheet({
       toast.error("לא הצלחנו לעדכן את השיתוף");
       return;
     }
-    onChange({ is_shared: next, ...(next ? {} : { is_showcase: false }) });
+    onChange({ is_shared: next, ...(next ? {} : { is_showcase: false, show_shabbat_times: false }) });
     toast.success(next ? "הטיול משותף 🔗" : "השיתוף בוטל");
   };
 
@@ -130,6 +131,8 @@ export function ShareSheet({
               בלי משתתפים, מסמכים וצ'קליסט. כדי שמישהו יראה את כל הפרטים, הזמינו אותו בלשונית "חברים".
             </p>
           </section>
+
+          {trip.is_shared && url && <ShareShabbat trip={trip} onChange={onChange} />}
 
           {trip.is_shared && url && (
             <section>

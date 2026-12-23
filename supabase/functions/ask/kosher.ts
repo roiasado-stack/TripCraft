@@ -53,14 +53,14 @@ const TTL = {
  *  asks for a city instead. Nominatim's addresstype says which it is; the span
  *  is a backstop for anything else that big (a city's own box, e.g. Rome's
  *  municipality, can be ~70 km across). */
-const WIDE_ADDRESS_TYPES = ["country", "state", "region", "province", "county", "state_district", "continent", "archipelago"];
+export const WIDE_ADDRESS_TYPES = ["country", "state", "region", "province", "county", "state_district", "continent", "archipelago"];
 const MAX_SEARCHABLE_SPAN_KM = 150;
 /** Results further than this from the centre are dropped (Google's location
  *  bias is a preference, not a filter). */
 const MAX_RESULT_DISTANCE_KM = 25;
 const MAX_PLACES = 20;
 /** Hebcal is asked for the trip's dates only, and never more than this. */
-const MAX_TRIP_DAYS = 60;
+export const MAX_TRIP_DAYS = 60;
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -114,6 +114,8 @@ export type ShabbatDay = {
   havdalah: string | null;
   /** Hebrew name of a yom tov falling on this date. */
   holiday: string | null;
+  /** Its English name, for the share page's `?lang=en`. Set only on a yom tov. */
+  holiday_en?: string | null;
   /** Shabbat or yom tov (work-restricted until havdalah). */
   restricted: boolean;
 };
@@ -530,8 +532,8 @@ function datesBetween(start: string, end: string): string[] {
 
 /**
  * Candle lighting, havdalah and yom tov for every date of the trip at the
- * destination (diaspora calendar — two-day yom tov). Hebcal infers the time
- * zone from the coordinates. Cached 30 days: it's a calculation, it doesn't
+ * destination. From the coordinates Hebcal infers the time zone and the calendar:
+ * two-day yom tov abroad, one day in Israel (checked 2026-12-23: same answer with i=on). Cached 30 days: it's a calculation, it doesn't
  * go stale, but the cache keeps us polite to a free service.
  */
 export async function shabbatTimes(
@@ -546,10 +548,11 @@ export async function shabbatTimes(
   const last = dates[dates.length - 1];
   const cLat = round(lat, 2);
   const cLng = round(lng, 2);
-  const key = `hebcal:${cLat},${cLng}:${startDate}:${last}`;
+  // "hebcal2": rows cached under "hebcal" have no English holiday name.
+  const key = `hebcal2:${cLat},${cLng}:${startDate}:${last}`;
 
   let payload = (await cacheGet(db, key)) as
-    | { tzid: string | null; items: { date: string; category: string; yomtov?: boolean; hebrew?: string }[] }
+    | { tzid: string | null; items: { date: string; category: string; yomtov?: boolean; hebrew?: string; title?: string }[] }
     | undefined;
   if (!payload) {
     const params = new URLSearchParams({
@@ -570,8 +573,8 @@ export async function shabbatTimes(
           .filter((i: { category?: string; yomtov?: boolean }) =>
             i.category === "candles" || i.category === "havdalah" || (i.category === "holiday" && i.yomtov)
           )
-          .map((i: { date: string; category: string; yomtov?: boolean; hebrew?: string }) => ({
-            date: i.date, category: i.category, yomtov: i.yomtov === true, hebrew: i.hebrew,
+          .map((i: { date: string; category: string; yomtov?: boolean; hebrew?: string; title?: string }) => ({
+            date: i.date, category: i.category, yomtov: i.yomtov === true, hebrew: i.hebrew, title: i.title,
           })),
       };
       await cachePut(db, key, "hebcal", payload, TTL.hebcal);
@@ -591,6 +594,7 @@ export async function shabbatTimes(
     else if (i.category === "havdalah") day.havdalah = i.date.slice(11, 16);
     else if (i.category === "holiday") {
       day.holiday = i.hebrew ?? null;
+      day.holiday_en = i.title ?? null;
       day.restricted = true;
     }
   }

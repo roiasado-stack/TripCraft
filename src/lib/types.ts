@@ -35,6 +35,8 @@ export interface Trip {
   image_url: string | null;
   /** Public page offers "try it yourself" (migration 016). Owner-only toggle. */
   is_showcase: boolean;
+  /** Public page shows Shabbat / yom tov times (migration 033). Owner-only toggle, off by default. */
+  show_shabbat_times: boolean;
   /** Set on demo copies: the showcase this trip was cloned from. */
   demo_source_id: string | null;
   /** The "trip for example" (migration 029): one per account, not counted against a
@@ -136,6 +138,11 @@ export interface SharedTripPayload {
   >[];
   suggestions: Pick<Suggestion, "id" | "kind" | "title" | "description" | "location" | "map_url">[];
   updates: Omit<TripUpdate, "trip_id">[];
+  /**
+   * Since 033, and only while the owner has "show Shabbat times" on and the times still match
+   * the trip's destination and dates; otherwise the key is absent.
+   */
+  shabbat?: { days: ShabbatDay[] };
 }
 
 export interface Participant {
@@ -455,6 +462,8 @@ export interface ShabbatDay {
   havdalah: string | null;
   /** Hebrew yom tov name, if one falls on this date. */
   holiday: string | null;
+  /** Its English name, for the share page's `?lang=en`. */
+  holiday_en?: string | null;
   /** Shabbat or yom tov — restricted until havdalah. */
   restricted: boolean;
 }
