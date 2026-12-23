@@ -26,7 +26,9 @@
  * places tagged kosher on OpenStreetMap and found by Google Places near the
  * destination, plus Hebcal Shabbat/yom tov times — each result carrying its
  * trust tier. A request with `kosher` set runs the same lookup without the
- * model, for the Suggestions and Itinerary screens.
+ * model, for the Suggestions and Itinerary screens. With `kosher.share` (the
+ * owner's "show Shabbat times" switch, migration 033) it stores the trip's
+ * Shabbat times for the public share page instead of returning them.
  *
  * Deploy:
  *   supabase functions deploy ask
@@ -51,9 +53,11 @@ import {
   PRICE_PER_MTOK_INPUT_USD,
   PRICE_PER_MTOK_OUTPUT_USD,
 } from "./ask-hold.ts";
+import { shareShabbatVerdict } from "./share-shabbat.ts";
 import {
   type CuratedItem,
   geocodeDestination,
+  type GeoPoint,
   googleGeocode,
   isTooWide,
   type KosherPlace,
@@ -167,7 +171,12 @@ type Body = {
   /** The browser's IANA zone; flight times in the snapshot are shown in it (buildSnapshot). */
   time_zone?: string;
   /** Kosher places and Shabbat times for the screens (no model call). */
-  kosher?: { city?: string; shabbat_only?: boolean };
+  kosher?: {
+    city?: string;
+    shabbat_only?: boolean;
+    /** Owner only: store the trip's Shabbat times for its public page (033). Ignores `city`. */
+    share?: boolean;
+  };
 };
 
 function json(payload: unknown, status = 200): Response {
@@ -245,6 +254,8 @@ type KosherLookup = {
   /** Where we searched: the trip destination, or the city the agent asked about. */
   place: string;
   point: { lat: number; lng: number; label: string } | null;
+  /** The same point with its kind and span (not returned to the client). */
+  geo_point: GeoPoint | null;
   /** Geocoded to a whole country/large region — no live search around it. */
   too_wide: boolean;
   curated: CuratedItem[];
@@ -283,6 +294,7 @@ async function kosherLookup(opts: {
   const result: KosherLookup = {
     place,
     point: null,
+    geo_point: null,
     too_wide: false,
     curated: [],
     places: [],
@@ -347,6 +359,7 @@ async function kosherLookup(opts: {
   const point = geocoded.point;
   if (!point) return result;
   result.point = { lat: point.lat, lng: point.lng, label: point.label };
+  result.geo_point = point;
 
   if (opts.wantShabbat && opts.trip.start_date && opts.trip.end_date) {
     result.shabbat = await shabbatTimes(db, point.lat, point.lng, opts.trip.start_date, opts.trip.end_date);
@@ -562,6 +575,10 @@ Deno.serve(async (req) => {
     // Google is only searched when places are asked for (a button press on the
     // Suggestions screen), never for the Itinerary's Shabbat line.
     if (body.kosher) {
+      // Whoever may share the trip may publish its Shabbat times (guard_trip_update):
+      // the owner, and never a demo visitor.
+      const forShare = body.kosher.share === true;
+      if (forShare && (role !== "owner" || isAnonymous)) return json({ error: "forbidden" }, 403);
       const k = await kosherLookup({
         supabase,
         apiKey,
@@ -569,13 +586,41 @@ Deno.serve(async (req) => {
         trip,
         userId: auth.user.id,
         isAnonymous,
-        city: typeof body.kosher.city === "string" ? body.kosher.city : "",
+        // The share page's times are always for the trip's own destination.
+        city: !forShare && typeof body.kosher.city === "string" ? body.kosher.city : "",
         query: "",
-        wantPlaces: !body.kosher.shabbat_only,
+        wantPlaces: !forShare && !body.kosher.shabbat_only,
         wantShabbat: true,
       });
       if (k.translate_cost_usd > 0) {
         await logRun({ kind: "kosher_geocode_translate", inputTokens: 0, outputTokens: 0, costUsd: k.translate_cost_usd, latencyMs: 0, status: "ok" });
+      }
+      if (forShare) {
+        const verdict = shareShabbatVerdict({
+          startDate: trip.start_date,
+          endDate: trip.end_date,
+          point: k.geo_point,
+          shabbat: k.shabbat,
+        });
+        if (!verdict.ok) return json({ ok: true, saved: false, reason: verdict.reason });
+        // Stored with the destination and dates read above: if the trip changed during
+        // the lookup, get_shared_trip sees the mismatch and shows nothing.
+        const db = adminDb();
+        const { error } = db
+          ? await db.from("trip_shabbat_times").upsert({
+            trip_id: trip.id,
+            destination: trip.destination,
+            start_date: trip.start_date,
+            end_date: trip.end_date,
+            days: verdict.days,
+            computed_at: new Date().toISOString(),
+          })
+          : { error: "no service role" };
+        if (error) {
+          console.error("saving shabbat times failed", error);
+          return json({ ok: true, saved: false, reason: "failed" });
+        }
+        return json({ ok: true, saved: true, matched_place: k.point?.label ?? null });
       }
       return json({
         ok: true,

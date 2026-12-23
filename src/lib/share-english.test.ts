@@ -35,7 +35,9 @@ describe("SHARE_EN", () => {
   });
 
   it("contains no Hebrew", () => {
-    const text = JSON.stringify(SHARE_EN) + SHARE_EN.days(5) + SHARE_EN.day(2) + SHARE_EN.showAllUpdates(4);
+    const text = JSON.stringify(SHARE_EN) + SHARE_EN.days(5) + SHARE_EN.day(2) + SHARE_EN.showAllUpdates(4) +
+      SHARE_EN.shabbat.candles("1") + SHARE_EN.shabbat.candlesFlame("1") + SHARE_EN.shabbat.candlesAfter("1") +
+      SHARE_EN.shabbat.havdalah("1") + SHARE_EN.shabbat.eveOf("Pesach I");
     expect(text).not.toMatch(/[֐-׿]/);
   });
 });
