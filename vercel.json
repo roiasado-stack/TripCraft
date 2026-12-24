@@ -16,6 +16,17 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" }
       ]
-    }
+    },
+    {
+      "source": "/(share|api/share-og)/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    { "source": "/", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/>; rel=\"canonical\"" }] },
+    { "source": "/agents", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/agents>; rel=\"canonical\"" }] },
+    { "source": "/sample-trip", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/sample-trip>; rel=\"canonical\"" }] },
+    { "source": "/terms", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/terms>; rel=\"canonical\"" }] },
+    { "source": "/privacy", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/privacy>; rel=\"canonical\"" }] },
+    { "source": "/credits", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/credits>; rel=\"canonical\"" }] },
+    { "source": "/accessibility", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/accessibility>; rel=\"canonical\"" }] }
   ]
 }
