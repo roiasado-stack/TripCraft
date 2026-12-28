@@ -45,7 +45,7 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.i
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const orNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-const list = <T>(v: unknown, read: (o: Obj) => T): T[] => (Array.isArray(v) ? v.filter(isObj).map(read) : []);
+const list = <T>(v: unknown, read: (o: Obj, index: number) => T): T[] => (Array.isArray(v) ? v.filter(isObj).map(read) : []);
 const passengerType = (v: unknown) => (v === "adult" || v === "child" || v === "infant" ? v : null);
 const exactAge = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 120 ? v : null);
 
@@ -152,11 +152,12 @@ const readPassenger = (o: Obj): ScannedPassenger => ({
 
 const readTraveller = (o: Obj): TravellerDraft => ({ key: str(o.key), ...readPassenger(o) });
 
-/** A programme row, without its free-text description (the wizard only counts and dates these). */
-const readProgrammeRow = (o: Obj): ParsedItem => ({
+/** A programme row's place in time only: the wizard just counts and dates these, and the printed
+ *  text can hold a booking code. The numbered title keeps rows apart. */
+const readProgrammeRow = (o: Obj, index: number): ParsedItem => ({
   day_date: str(o.day_date),
   start_time: orNull(o.start_time),
-  title: str(o.title),
+  title: `פעילות ${index + 1}`,
   description: null,
   category: str(o.category),
   location: null,
@@ -175,7 +176,7 @@ function readScan(v: unknown): ScanSnapshot | null {
   for (const o of Array.isArray(v.items) ? v.items.filter(isObj) : []) {
     if (o.status !== "done") continue;
     const bookings = list(o.bookings, (b) => (b.removed === true ? null : readBooking(b))).filter((b) => b !== null);
-    const itinerary = list(o.itinerary, readProgrammeRow).filter((r) => r.day_date && r.title);
+    const itinerary = list(o.itinerary, readProgrammeRow).filter((r) => r.day_date);
     if (!bookings.length && !itinerary.length) continue;
     const id = items.length + 1;
     const isMerged = mergedIds.includes(o.id);

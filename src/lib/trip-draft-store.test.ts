@@ -105,7 +105,9 @@ describe("what is never stored", () => {
       flights: [{ ...flight("TLV", "FCO", "2027-04-13T06:00"), ...secret, seats: "SECRETSEAT" }],
       stays: [{ hotel_name: "H", address: "", check_in: "", check_out: "", url: "SECRETURL", ...secret }],
       transfers: [{ kind: "rental", provider: "P", pickup_location: "", pickup_at: "", url: "SECRETURL", ...secret }],
-      scan: scan([scanItem(1)], {
+      scan: scan([scanItem(1, {
+        itinerary: [{ day_date: "2027-04-14", start_time: "09:00", title: "איסוף, אישור SECRETREF", description: "SECRETNOTE", category: "transport", location: "SECRETNOTE" }],
+      })], {
         travellers: [{ key: "demo noa", name: "Noa Demo", type: "child", birth_date: "2018-03-04", preferences: [] }],
       }),
     }, NOW);

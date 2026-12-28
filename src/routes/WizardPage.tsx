@@ -97,6 +97,7 @@ function Wizard() {
   const [scan, setScan] = useState<ScanSnapshot | null>(null);
   const [restoredScan, setRestoredScan] = useState<ScanSnapshot | null>(null);
   const created = useRef(false);
+  const warnedAboutScan = useRef(false);
 
   useEffect(() => {
     if (!draftUserId || pendingDraft || created.current) return;
@@ -151,6 +152,13 @@ function Wizard() {
     if (!destination.trim()) {
       toast.error("צריך יעד לטיול");
       setStep(0);
+      return;
+    }
+    // Creating the trip drops a scan that was never confirmed: say so once, then let them decide.
+    if (scan && !warnedAboutScan.current) {
+      warnedAboutScan.current = true;
+      setBookingsOpen(true);
+      toast.error("יש הזמנות שסרקת ועוד לא אישרת. אפשר לאשר אותן כאן, או לסגור וליצור את הטיול בלעדיהן.");
       return;
     }
     // The first trip of an account ends on the "trip created" screen (share with co-travellers).

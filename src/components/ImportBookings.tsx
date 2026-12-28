@@ -306,6 +306,14 @@ export function ImportBookings({
   const [dismissed, setDismissed] = useState<Set<string>>(new Set(initialScan?.dismissed));
   const [merged, setMerged] = useState<Set<number>>(new Set(initialScan?.merged));
 
+  // Leaving the screen ends the session too: no "scanned" toast for results nobody will see.
+  useEffect(
+    () => () => {
+      session.current += 1;
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!onScanChange) return;
     const done = items.filter((i) => i.status === "done");
@@ -348,8 +356,10 @@ export function ImportBookings({
   };
   /** Every scan costs an AI call: where the caller keeps the scan, closing by accident doesn't lose it. */
   const close = () => {
-    if (onScanChange && (scanning || items.some((i) => i.status === "done"))) onClose();
-    else finish();
+    if (onScanChange && (scanning || items.some((i) => i.status === "done"))) {
+      if (scanning) toast.error("הסריקה עדיין רצה. כדאי להישאר במסך הזה עד שתסתיים.");
+      onClose();
+    } else finish();
   };
 
   const patchItem = (id: number, patch: Partial<ScanItem>) =>
@@ -793,7 +803,9 @@ export function ImportBookings({
               </Card>
             )}
             <p className="text-xs text-muted-foreground">
-              {context === "agent"
+              {active.some((i) => !i.file)
+                ? "קודי הזמנה, מושבים וקבצים מהפעם הקודמת לא נשמרו. אפשר להוסיף אותם בטיול."
+                : context === "agent"
                 ? "פרטים מלאים (מושבים, טרמינלים, אסמכתאות) נשמרים בטיול, ואפשר לערוך אותם שם."
                 : "פרטים מלאים (מושבים, טרמינלים, אסמכתאות) יופיעו לעריכה בשלב הלוגיסטיקה."}
             </p>
