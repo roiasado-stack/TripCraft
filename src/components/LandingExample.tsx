@@ -16,7 +16,7 @@ interface ExampleRow {
   sub: string;
 }
 
-export const EXAMPLE_DAYS: { label: string; weekday: string; rows: ExampleRow[]; shabbat?: string }[] = [
+const EXAMPLE_DAYS: { label: string; weekday: string; rows: ExampleRow[]; shabbat?: string }[] = [
   {
     label: "יום 1",
     weekday: "יום רביעי",
@@ -48,8 +48,8 @@ export const EXAMPLE_DAYS: { label: string; weekday: string; rows: ExampleRow[];
   },
 ];
 
-/** One day's rows (and the Shabbat entry on a Friday). Shared by the landing example and /sample-trip. */
-export function ExampleRows({ day }: { day: (typeof EXAMPLE_DAYS)[number] }) {
+/** One day's rows (and the Shabbat entry on a Friday). */
+function ExampleRows({ day }: { day: (typeof EXAMPLE_DAYS)[number] }) {
   return (
     <ul className="mt-3 divide-y divide-separator">
       {day.rows.map(({ icon: Icon, time, title, sub }) => (

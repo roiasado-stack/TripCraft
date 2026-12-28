@@ -134,7 +134,7 @@ export default function AgentPage() {
             </Button>
           </div>
           <p className="type-footnote mt-2 px-4 text-center text-muted-foreground lg:hidden">
-            מעלים כרטיסי טיסה, אישור מלון או רכב (עד 8 קבצים), בודקים ושולחים ללקוח.
+            מעלים כרטיסי טיסה, אישור מלון או רכב (עד 20 קבצים), בודקים ושולחים ללקוח.
           </p>
         </div>
       </div>

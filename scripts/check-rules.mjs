@@ -84,21 +84,26 @@ for (const file of src) {
   });
 }
 
+// The public brochure: the route and the view it renders (also used by /sample-trip).
+const SHARE_FILES = ["src/routes/SharePage.tsx", "src/components/SharedTripView.tsx"];
+
 // The public brochure is served to anonymous visitors and reads only via RPC.
 {
-  const file = join(ROOT, "src/routes/SharePage.tsx");
-  readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
-    if (/supabase\s*\.\s*from\(/.test(line))
-      fail(file, i + 1, "share-rpc-only", "SharePage reads through get_shared_trip(slug) only — add fields there, not table reads");
-  });
+  for (const rel of SHARE_FILES) {
+    const file = join(ROOT, rel);
+    readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
+      if (/supabase\s*\.\s*from\(/.test(line))
+        fail(file, i + 1, "share-rpc-only", "the share page reads through get_shared_trip(slug) only — add fields there, not table reads");
+    });
+  }
 }
 
 // The share page also opens in English (?lang=en). Every component it imports
 // that has Hebrew text must read useShareEnglish(), or that Hebrew leaks into
 // the English page — the kind of thing only a phone check caught (PR #21).
 {
-  const page = join(ROOT, "src/routes/SharePage.tsx");
-  const imports = [...readFileSync(page, "utf8").matchAll(/from ["']@\/((?:components|routes)\/[\w/-]+)["']/g)].map((m) => m[1]);
+  const shareCode = SHARE_FILES.map((rel) => readFileSync(join(ROOT, rel), "utf8")).join("\n");
+  const imports = [...shareCode.matchAll(/from ["']@\/((?:components|routes)\/[\w/-]+)["']/g)].map((m) => m[1]);
   for (const mod of new Set(imports)) {
     const rel = ["tsx", "ts"].map((e) => `src/${mod}.${e}`).find((p) => {
       try { return statSync(join(ROOT, p)).isFile(); } catch { return false; }
