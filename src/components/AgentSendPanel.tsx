@@ -119,12 +119,6 @@ export function AgentSendPanel({
         setState("forbidden");
         return;
       }
-      // The pilot ended without a subscription (034): nothing new can be sent.
-      if (tripLocked === true) {
-        setTrip(t as Trip);
-        setState("locked");
-        return;
-      }
       // Read only: the live personal link and the lead, if any. Nothing is created here.
       const [{ invite: live, error: inviteError }, { lead: current, error: leadError }] = await Promise.all([
         liveLeadInvite(tripId),
@@ -150,12 +144,45 @@ export function AgentSendPanel({
       setInvite(live);
       setLead(current);
       setTrip(t as Trip);
-      setState("ready");
+      // The pilot ended without a subscription (034): nothing new can be sent, only turned off.
+      setState(tripLocked === true ? "locked" : "ready");
     })();
     return () => {
       cancelled = true;
     };
   }, [tripId, userId]);
+
+  /** Owner-only (RLS "owner invites"): the sent personal link stops working; the next send makes a new one. */
+  const retireLink = async () => {
+    if (!invite || linkBusy) return;
+    setLinkBusy(true);
+    const { error } = await supabase.from("trip_invites").update({ revoked_at: new Date().toISOString() }).eq("id", invite.id);
+    setLinkBusy(false);
+    if (error) {
+      console.error(error);
+      toast.error("הביטול נכשל. נסו שוב.");
+      return;
+    }
+    preparing.current = null;
+    setInvite(null);
+    toast.success(state === "locked" ? "הקישור האישי בוטל" : "הקישור הקודם בוטל. בשליחה הבאה ייווצר קישור אישי חדש.");
+  };
+
+  /** Closes the public page of a locked trip; stop_trip_sharing can only turn sharing off (034). */
+  const stopSharing = async () => {
+    if (!trip || linkBusy) return;
+    setLinkBusy(true);
+    const { error } = await supabase.rpc("stop_trip_sharing", { p_trip_id: trip.id });
+    setLinkBusy(false);
+    if (error) {
+      console.error(error);
+      toast.error("הסגירה נכשלה. נסו שוב.");
+      return;
+    }
+    setTrip({ ...trip, is_shared: false });
+    onTripChange?.();
+    toast.success("דף הטיול נסגר ללקוח");
+  };
 
   if (state === "loading")
     return embedded ? (
@@ -183,6 +210,23 @@ export function AgentSendPanel({
             )
           }
         />
+        <div className="mt-2 flex flex-col gap-1">
+          {trip.is_shared && (
+            <Button variant="ghost" className="w-full text-destructive" disabled={linkBusy} onClick={stopSharing}>
+              <Link2Off className="size-5" />
+              סגירת דף הטיול ללקוח
+            </Button>
+          )}
+          {!lead && invite && (
+            <Button variant="ghost" className="w-full text-destructive" disabled={linkBusy} onClick={retireLink}>
+              <Link2Off className="size-5" />
+              ביטול הקישור האישי שנשלח
+            </Button>
+          )}
+          {(trip.is_shared || (!lead && invite)) && (
+            <p className="type-footnote px-4 text-center text-muted-foreground">בלי מנוי אי אפשר לפתוח מחדש קישור שנסגר.</p>
+          )}
+        </div>
       </div>
     );
   if (state !== "ready" || !trip)
@@ -372,22 +416,6 @@ export function AgentSendPanel({
     } finally {
       setBusy(false);
     }
-  };
-
-  /** Owner-only (RLS "owner invites"): the sent personal link stops working; the next send makes a new one. */
-  const retireLink = async () => {
-    if (!invite || linkBusy) return;
-    setLinkBusy(true);
-    const { error } = await supabase.from("trip_invites").update({ revoked_at: new Date().toISOString() }).eq("id", invite.id);
-    setLinkBusy(false);
-    if (error) {
-      console.error(error);
-      toast.error("הביטול נכשל. נסו שוב.");
-      return;
-    }
-    preparing.current = null;
-    setInvite(null);
-    toast.success("הקישור הקודם בוטל. בשליחה הבאה ייווצר קישור אישי חדש.");
   };
 
   /** Owner (RLS "owner manages"): let the waiting lead in. One approval per trip. */

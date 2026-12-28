@@ -62,8 +62,11 @@ function Avatar({ name }: { name: string }) {
  * (migration 024): they get the group link to forward, can replace it if it
  * leaked, and approve or remove viewers/participants — through the lead_* RPCs,
  * never the tables. The owner sees who the lead is and can move the mark.
+ *
+ * `locked`: the agent's pilot ended (migration 034). Links can be copied and
+ * turned off and people removed, but no link is created, replaced or changed.
  */
-export function TripMembers({ trip, role }: { trip: Trip; role: TripRole }) {
+export function TripMembers({ trip, role, locked = false }: { trip: Trip; role: TripRole; locked?: boolean }) {
   const { user, isAnonymous, isAgent } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -294,7 +297,7 @@ export function TripMembers({ trip, role }: { trip: Trip; role: TripRole }) {
                 label="שליחה בוואטסאפ"
                 href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
               />
-              <div className="flex min-h-12 items-center gap-3 px-4 py-2.5">
+              {!locked && <div className="flex min-h-12 items-center gap-3 px-4 py-2.5">
                 <span className="type-body min-w-0 flex-1">כל מצטרף חדש צריך את האישור שלי</span>
                 <Switch
                   checked={invite.requires_approval}
@@ -302,7 +305,7 @@ export function TripMembers({ trip, role }: { trip: Trip; role: TripRole }) {
                   label="כל מצטרף חדש צריך את האישור שלי"
                   disabled={busy}
                 />
-              </div>
+              </div>}
               <ActionRow
                 icon={<Link2Off className="size-5" />}
                 label="ביטול הקישור"
@@ -311,6 +314,10 @@ export function TripMembers({ trip, role }: { trip: Trip; role: TripRole }) {
                 onClick={revokeInvite}
               />
             </InsetGroup>
+          ) : locked ? (
+            <p className="type-footnote rounded-2xl bg-muted p-4 text-muted-foreground">
+              אין קישור פעיל בתפקיד הזה. הפיילוט הסתיים, ולכן אי אפשר ליצור קישור חדש.
+            </p>
           ) : (
             <InsetGroup>
               <ActionRow
@@ -348,13 +355,15 @@ export function TripMembers({ trip, role }: { trip: Trip; role: TripRole }) {
                 label="שליחה בוואטסאפ"
                 href={`https://wa.me/?text=${encodeURIComponent(groupText)}`}
               />
-              <ActionRow
-                icon={busy ? <Spinner className="size-5" /> : <RefreshCw className="size-5" />}
-                label="החלפת הקישור, אם הגיע למי שלא צריך"
-                destructive
-                disabled={busy}
-                onClick={rotateGroupLink}
-              />
+              {!locked && (
+                <ActionRow
+                  icon={busy ? <Spinner className="size-5" /> : <RefreshCw className="size-5" />}
+                  label="החלפת הקישור, אם הגיע למי שלא צריך"
+                  destructive
+                  disabled={busy}
+                  onClick={rotateGroupLink}
+                />
+              )}
             </InsetGroup>
           ) : (
             <p className="type-footnote rounded-2xl bg-muted p-4 text-muted-foreground">לא הצלחנו לטעון את הקישור. נסו לרענן.</p>

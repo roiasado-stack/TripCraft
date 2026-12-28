@@ -43,6 +43,8 @@ export default function TripLayout() {
   const [role, setRole] = useState<TripRole | null>(null);
   // The trip belongs to an agent whose pilot ended without a subscription (034): read-only for everyone.
   const [locked, setLocked] = useState(false);
+  // `role` is what the screens may edit with; the share sheet needs who the user really is.
+  const [realRole, setRealRole] = useState<TripRole | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "notfound">("loading");
   const [shareOpen, setShareOpen] = useState(false);
@@ -81,6 +83,7 @@ export default function TripLayout() {
       }
       setTrip(data as Trip);
       setLocked(tripLocked === true);
+      setRealRole(tripRole as TripRole);
       setRole(roleOnScreen(tripRole as TripRole, tripLocked === true));
       await reloadParticipants();
       setState("ready");
@@ -145,7 +148,8 @@ export default function TripLayout() {
 
       <ShareSheet
         trip={trip}
-        role={role}
+        role={realRole ?? role}
+        locked={locked}
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         onChange={(patch) => setTrip((t) => (t ? { ...t, ...patch } : t))}

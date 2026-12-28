@@ -134,6 +134,17 @@ SELECT pg_temp.check('closed: a member who already joined keeps reading',
   (SELECT count(*) FROM trips WHERE id = pg_temp.id('atrip')) = 1
   AND (accept_trip_invite('agent-group-token') ->> 'status') = 'active');
 
+-- Closing the public page stays in the agent's hands, and only closes ------------------------------------------
+SELECT pg_temp.check('client: cannot close the agent''s page',
+  pg_temp.try(format('SELECT stop_trip_sharing(%L)', pg_temp.id('atrip'))) = -1);
+SELECT pg_temp.login(pg_temp.id('agent'));
+SELECT public.stop_trip_sharing(pg_temp.id('atrip'));
+SELECT pg_temp.check('blocked agent: cannot open the page again once closed',
+  pg_temp.try('UPDATE trips SET is_shared = true') = 0);
+RESET ROLE;
+SELECT pg_temp.check('blocked agent: closed the public page', (SELECT NOT is_shared FROM trips WHERE id = pg_temp.id('atrip')));
+UPDATE public.trips SET is_shared = true WHERE id = pg_temp.id('atrip');
+
 -- Paying, or other terms, opens everything again ------------------------------------------------------------
 SELECT pg_temp.login(pg_temp.id('admin'));
 SELECT public.admin_set_agent_plan(pg_temp.id('agent'), 'paid');

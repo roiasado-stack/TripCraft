@@ -23,7 +23,7 @@
 --      so does the reader's own chat history.
 --    - no new trip, by any route (trigger), no client details, no new, restored
 --      or changed invite link (triggers, so the lead client's RPCs are covered).
---      Revoking a link, removing a member, approving someone who already asked
+--      Closing the public page (stop_trip_sharing), revoking a link, removing a member, approving someone who already asked
 --      to join, and deleting a trip or the account still work.
 --    - the Edge Functions ask and generate refuse (my_ai_blocked), including a
 --      document scan that names no trip.
@@ -100,6 +100,16 @@ $$;
 DROP POLICY IF EXISTS "own chat read" ON public.trip_chat_messages;
 CREATE POLICY "own chat read" ON public.trip_chat_messages FOR SELECT TO authenticated
   USING (user_id = auth.uid() AND public.trip_role(trip_id) IN ('owner', 'editor', 'participant'));
+
+-- The trip row is read-only on a locked trip, but its owner must always be able to close the public
+-- page: turning sharing off is the one change left, and it can't turn anything on.
+CREATE OR REPLACE FUNCTION public.stop_trip_sharing(p_trip_id UUID)
+RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  UPDATE public.trips SET is_shared = false, is_showcase = false WHERE id = p_trip_id AND user_id = auth.uid();
+  IF NOT FOUND THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
+END;
+$$;
 
 -- auth.uid() is NULL for the service role and the SQL Editor: maintenance isn't the agent.
 CREATE OR REPLACE FUNCTION public.refuse_blocked_agent()
@@ -470,8 +480,9 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.agent_blocked(uuid), public.client_link_open(uuid, date),
   public.refuse_blocked_agent() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.israel_today(), public.trip_locked(uuid), public.my_agent_plan(),
-  public.my_ai_blocked(uuid), public.admin_set_agent_plan(uuid, text, date), public.admin_list_agents() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.trip_locked(uuid), public.my_agent_plan(), public.my_ai_blocked(uuid),
+  public.my_ai_blocked(uuid), public.stop_trip_sharing(uuid), public.admin_set_agent_plan(uuid, text, date),
+  public.admin_list_agents() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.trip_locked(uuid), public.my_agent_plan(), public.my_ai_blocked(uuid), public.stop_trip_sharing(uuid),
   public.admin_set_agent_plan(uuid, text, date), public.admin_list_agents() TO authenticated;
 
 -- Check: must return zero rows ----------------------------------------------------------------------
@@ -488,7 +499,7 @@ UNION ALL
 SELECT 'callable by anon', p.oid::regprocedure::text
 FROM pg_proc p
 WHERE p.pronamespace = 'public'::regnamespace
-  AND p.proname IN ('trip_locked', 'my_agent_plan', 'my_ai_blocked', 'admin_set_agent_plan', 'admin_list_agents', 'clone_showcase_trip')
+  AND p.proname IN ('trip_locked', 'my_agent_plan', 'my_ai_blocked', 'stop_trip_sharing', 'admin_set_agent_plan', 'admin_list_agents', 'clone_showcase_trip')
   AND has_function_privilege('anon', p.oid, 'EXECUTE')
 UNION ALL
 SELECT 'no lock in', f

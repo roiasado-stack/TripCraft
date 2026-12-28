@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Crown } from "lucide-react";
+import { useAgentPlan } from "@/routes/agency/AgencyLayout";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +22,7 @@ type RowAction = "approve" | "approve_add" | "reject";
  */
 export default function AgencyRequestsPage() {
   const { user } = useAuth();
+  const blocked = useAgentPlan()?.blocked === true;
   const toast = useToast();
   const [rows, setRows] = useState<RequestRow[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -117,7 +119,8 @@ export default function AgencyRequestsPage() {
         toast.toast("הבקשה הזו כבר טופלה");
       } else if (action === "reject") {
         toast.success("הבקשה נדחתה");
-      } else if (action === "approve") {
+      } else if (action === "approve" || blocked) {
+        // After an unpaid pilot (034) joiners can still be let in, but the traveller list is read-only.
         toast.success("ההצטרפות אושרה");
       } else {
         await addTraveller(m);
