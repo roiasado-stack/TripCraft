@@ -80,6 +80,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
       return "הקובץ ארוך מדי (בערך יותר מ-20 עמודים). פצלו אותו לשני קבצים והעלו כל אחד בנפרד.";
     case "file_unreadable":
       return "לא הצלחנו לקרוא את הקובץ. שמרו אותו מחדש כ-PDF או העלו תמונה של העמודים.";
+    // A format the model can't read (#147): trying again would fail the same way.
+    case "unsupported_file":
+      return "את הקובץ הזה אי אפשר לקרוא (למשל Word, RTF או תמונת HEIC). שמרו אותו כ-PDF או צלמו מסך, והעלו שוב.";
     case "length_check_failed":
       return "לא הצלחנו לבדוק את אורך הקובץ. נסו שוב בעוד רגע.";
     // A question over ASK_MAX_MESSAGE_CHARS (#78).
@@ -88,6 +91,9 @@ export function aiErrorMessage(error: string | undefined, fallback: string): str
     // Over the function's request size cap (#78): 413.
     case "request_too_large":
       return "הקובץ או ההודעה גדולים מדי. קצרו אותם ונסו שוב.";
+    // The trip's agent, or the caller, is past an unpaid pilot (migration 034).
+    case "agent_pilot_ended":
+      return "הפיילוט של הסוכן הסתיים, ולכן הטיול פתוח לקריאה בלבד וה-AI לא זמין בו.";
     case "demo_not_allowed":
       return "האפשרות הזו לא זמינה במצב הדגמה. הירשמו כדי להשתמש בה.";
     case "forbidden":

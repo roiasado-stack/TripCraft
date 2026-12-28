@@ -22,6 +22,7 @@ import { AGENDA_ITEM_SHAPE, AGENDA_RULES, sanitizeAgenda } from "./agenda.ts";
 import { LENGTH_COUNT_TIMEOUT_MS, lengthVerdict, needsLengthCheck, type LengthCheckedKind } from "./agenda-length.ts";
 import { type DayWindow, clipToWindow, parseDayWindow } from "./day-window.ts";
 import { extractJson, extractJsonObjects } from "./json-extract.ts";
+import { scanMediaType } from "./scan-file-type.ts";
 import { sanitizeScannedFlight } from "./scan-flight.ts";
 import { isGenerateKind } from "./kinds.ts";
 import { type Body, type Bookings, type ExistingRow, buildPrompt, normalizeTitle } from "./prompt.ts";
@@ -36,6 +37,7 @@ import {
   scanHoldUsd,
   tooManyLengthRefusals,
 } from "./cost-hold.ts";
+import { AGENT_BLOCKED_ERROR, aiBlocked, isBadTripId } from "../_shared/agent-blocked.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
@@ -635,6 +637,22 @@ Deno.serve(async (req) => {
     // simply skipped over the cap, and the request still answers { ok: true }
     // with a null photo / the untranslated query, never a 429.
     const isAnonymous = auth.user.is_anonymous === true;
+
+    // The agent's pilot ended without a subscription (034). Before every kind, scans without a
+    // trip included, and before any hold or paid call.
+    if (isBadTripId(body.trip_id)) {
+      return new Response(JSON.stringify({ error: "invalid_trip_id", ok: false, items: [] }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    if (await aiBlocked(supabase, body.trip_id)) {
+      return new Response(JSON.stringify({ error: AGENT_BLOCKED_ERROR, ok: false, items: [] }), {
+        status: 403,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
     // Demo sessions never send documents to the model: scans are costly
     // vision calls and would mean a stranger's passport photo reaching us.
     if (isAnonymous && (body.kind === "passports" || body.kind === "voucher" || body.kind === "agenda")) {
@@ -642,6 +660,22 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...cors, "Content-Type": "application/json" },
       });
+    }
+
+    // A scan file the model can't read (RTF, Word, HEIC…) is refused before the
+    // hold, the caps and any Anthropic call (#147). The app checks first, so this
+    // only meets an older tab. The type sent on is the one found in the bytes,
+    // never the client's label: the length check below depends on it.
+    if (body.kind === "passports" || body.kind === "voucher" || body.kind === "agenda") {
+      const files = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
+      const typed = files.map((f) => ({ media_type: scanMediaType(f?.data), data: f?.data }));
+      if (typed.some((f) => f.media_type === null)) {
+        return new Response(JSON.stringify({ error: "unsupported_file", ok: false, items: [] }), {
+          status: 415,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
+      body.images = typed as NonNullable<Body["images"]>;
     }
 
     // Google Places kinds spend Google quota, not Anthropic tokens: they're

@@ -133,7 +133,7 @@ export default function AgencyTripPage() {
               פתיחה באפליקציית הטיול
             </a>
           </Card>
-          <BookingRefField tripId={trip.id} client={client} onSaved={reloadClient} />
+          {can(role, "edit") && <BookingRefField tripId={trip.id} client={client} onSaved={reloadClient} />}
         </section>
 
         {/* Sending: the side column on desktop (stays in view), right after the details on a phone. */}
@@ -165,7 +165,7 @@ export default function AgencyTripPage() {
               className="type-footnote inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary"
             >
               <ExternalLink className="size-4" aria-hidden />
-              עריכת המסלול
+              {can(role, "edit") ? "עריכת המסלול" : "המסלול המלא"}
             </a>
           </div>
           {days === null ? (
@@ -175,7 +175,9 @@ export default function AgencyTripPage() {
           ) : days.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-card px-4 py-5 text-center">
               <p className="type-body text-muted-foreground">
-                {hasDocs
+                {!can(role, "edit")
+                  ? "אין פעילויות במסלול."
+                  : hasDocs
                   ? "המסלול נבנה מהמסמכים, ואין בהם תוכנית יומית. אפשר להוסיף פעילויות בעצמכם או לקבל מסלול מוצע מה-AI."
                   : "עוד אין פעילויות במסלול. אפשר להוסיף פעילויות בעצמכם או לקבל מסלול מוצע מה-AI."}
               </p>

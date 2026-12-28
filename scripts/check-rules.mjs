@@ -31,6 +31,9 @@ const ALLOW = {
   // Shared by the whole app; its only Hebrew is the Modal close button, and no
   // modal opens on the read-only share page.
   shareEnglish: new Set(["src/components/ui.tsx"]),
+  // Counting opens of the public sample trip has to work before sign-in. The function stores
+  // only a link code and the time, refuses other shapes and is capped per day (033).
+  anonGrant: new Set(["GRANT EXECUTE ON FUNCTION public.record_demo_open(text) TO anon, authenticated"]),
 };
 
 // 1. Source files ----------------------------------------------------------------
@@ -84,21 +87,26 @@ for (const file of src) {
   });
 }
 
+// The public brochure: the route and the view it renders (also used by /sample-trip).
+const SHARE_FILES = ["src/routes/SharePage.tsx", "src/components/SharedTripView.tsx"];
+
 // The public brochure is served to anonymous visitors and reads only via RPC.
 {
-  const file = join(ROOT, "src/routes/SharePage.tsx");
-  readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
-    if (/supabase\s*\.\s*from\(/.test(line))
-      fail(file, i + 1, "share-rpc-only", "SharePage reads through get_shared_trip(slug) only — add fields there, not table reads");
-  });
+  for (const rel of SHARE_FILES) {
+    const file = join(ROOT, rel);
+    readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
+      if (/supabase\s*\.\s*from\(/.test(line))
+        fail(file, i + 1, "share-rpc-only", "the share page reads through get_shared_trip(slug) only — add fields there, not table reads");
+    });
+  }
 }
 
 // The share page also opens in English (?lang=en). Every component it imports
 // that has Hebrew text must read useShareEnglish(), or that Hebrew leaks into
 // the English page — the kind of thing only a phone check caught (PR #21).
 {
-  const page = join(ROOT, "src/routes/SharePage.tsx");
-  const imports = [...readFileSync(page, "utf8").matchAll(/from ["']@\/((?:components|routes)\/[\w/-]+)["']/g)].map((m) => m[1]);
+  const shareCode = SHARE_FILES.map((rel) => readFileSync(join(ROOT, rel), "utf8")).join("\n");
+  const imports = [...shareCode.matchAll(/from ["']@\/((?:components|routes)\/[\w/-]+)["']/g)].map((m) => m[1]);
   for (const mod of new Set(imports)) {
     const rel = ["tsx", "ts"].map((e) => `src/${mod}.${e}`).find((p) => {
       try { return statSync(join(ROOT, p)).isFile(); } catch { return false; }
@@ -159,7 +167,7 @@ for (const f of migs) {
   if (num >= 13) {
     code.split(/;\s*/).forEach((stmt) => {
       const s = stmt.replace(/\s+/g, " ").trim();
-      if (/^GRANT\b/i.test(s) && /\banon\b/i.test(s) && !/EXECUTE ON FUNCTION public\.(get_shared_trip|invite_preview)\(/i.test(s))
+      if (/^GRANT\b/i.test(s) && /\banon\b/i.test(s) && !/EXECUTE ON FUNCTION public\.(get_shared_trip|invite_preview)\(/i.test(s) && !ALLOW.anonGrant.has(s))
         fail(file, 0, "no-anon", `grant to anon: "${s.slice(0, 90)}…"`);
       if (/^CREATE POLICY\b/i.test(s) && /\bTO\b[^;]*\banon\b/i.test(s))
         fail(file, 0, "no-anon", `policy for anon: "${s.slice(0, 90)}…"`);

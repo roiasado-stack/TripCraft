@@ -331,6 +331,28 @@ export interface AgentAccount {
   requested_at: string;
   decided_at: string | null;
   decided_by: string | null;
+  /** Migration 034: only 'pilot' can be blocked, once pilot_ends_on (the last day, Israel time) has passed. */
+  terms: AgentTerms;
+  pilot_ends_on: string | null;
+}
+
+export type AgentTerms = "pilot" | "paid" | "custom";
+
+/** The caller's own terms, from `my_agent_plan()`; null without an agent account. */
+export interface AgentPlan {
+  terms: AgentTerms;
+  pilot_ends_on: string | null;
+  /** The last day a client's link can stay open after an unpaid pilot (a trip that ends sooner closes it sooner). */
+  links_until: string | null;
+  blocked: boolean;
+}
+
+/** One row from `admin_demo_opens()`: opens of the sample trip through one link code. Admin only. */
+export interface DemoOpensRow {
+  source: string;
+  opens: number;
+  first_opened_at: string;
+  last_opened_at: string;
 }
 
 /** One row from `admin_list_agents()` — an account plus its usage. Admin only. */
@@ -341,6 +363,7 @@ export interface AgentAccountUsage extends Omit<AgentAccount, "decided_by"> {
   google_searches_today: number;
   google_photos_today: number;
   active_trips: number;
+  blocked: boolean;
 }
 
 export type AgentAttentionFlag = "missing_passports" | "not_joined" | "pending_members" | "no_dates" | "departing_soon";

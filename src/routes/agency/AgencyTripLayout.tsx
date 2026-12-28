@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import type { Participant, Trip, TripRole } from "@/lib/types";
 import { can } from "@/lib/permissions";
+import { roleOnScreen } from "@/lib/agent-plan";
 import { Button, EmptyState, Spinner } from "@/components/ui";
 import type { TripContext } from "@/routes/trip/TripLayout";
 
@@ -49,9 +50,10 @@ export default function AgencyTripLayout() {
       if (!tripId || !userId) return;
       setState("loading");
       // RLS returns the trip to its owner and active members only (015).
-      const [{ data, error }, { data: tripRole }] = await Promise.all([
+      const [{ data, error }, { data: tripRole }, { data: tripLocked }] = await Promise.all([
         supabase.from("trips").select("*").eq("id", tripId).maybeSingle(),
         supabase.rpc("trip_role", { _trip_id: tripId }),
+        supabase.rpc("trip_locked", { _trip_id: tripId }),
       ]);
       if (cancelled) return;
       if (error || !data || !tripRole) {
@@ -63,7 +65,7 @@ export default function AgencyTripLayout() {
         return;
       }
       setTrip(data as Trip);
-      setRole(tripRole as TripRole);
+      setRole(roleOnScreen(tripRole as TripRole, tripLocked === true));
       await reloadParticipants();
       if (!cancelled) setState("ready");
     })();

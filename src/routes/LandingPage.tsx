@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
@@ -19,9 +19,11 @@ import { LegalLinks } from "@/components/LegalLinks";
 import { Card, buttonClass } from "@/components/ui";
 import { LandingExample, LandingProof } from "@/components/LandingExample";
 import { AgentDemoForm } from "@/components/AgentDemoForm";
+import { AgentOffer } from "@/components/AgentOffer";
 import { cn } from "@/lib/utils";
 import { LEGAL } from "@/lib/legal";
-import { LIVE_EXAMPLE_SLUG } from "@/lib/landing-content";
+import { AGENT_CTA_LABEL, AGENT_DEMO_HREF, AGENT_PRICE, AGENT_PRICE_VAT, PILOT_DAYS } from "@/lib/agent-offer";
+import { sampleTripHref } from "@/lib/demo-source";
 import { track } from "@/lib/analytics";
 
 /*
@@ -80,9 +82,6 @@ const HERO_YOUTUBE_LENGTH = "0:45";
 
 /* Where the main CTAs go: sign up first, then straight into the new-trip wizard. "כניסה" in the header is for existing users. */
 const CREATE_TRIP_HREF = "/auth?mode=signup&next=/new";
-/* Agent demo request form (built on /agents in a later step) and the public sample trip page. */
-const AGENT_DEMO_HREF = "/agents#demo";
-const SAMPLE_TRIP_HREF = "/sample-trip";
 
 type Audience = "traveler" | "agent";
 
@@ -116,6 +115,8 @@ function isInstalledApp() {
  * page with the agent view fixed, so agencies get a link of their own.
  */
 export default function LandingPage({ agentsPage = false }: { agentsPage?: boolean }) {
+  // Every "see an example" link on the site opens the same sample trip.
+  const sampleHref = sampleTripHref(useLocation().search);
   if (isInstalledApp()) return <Navigate to="/auth" replace />;
 
   return (
@@ -144,34 +145,55 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
             מעלים PDF או צילום מסך של ההזמנה, <span className="whitespace-nowrap">ו-TripCraft</span> בונה מסלול יום-אחר-יום בעברית: טיסות, מלון, כשרות,
             שבת, מסעדות, אטרקציות וסוכן AI שעונה לפי הטיול שלכם.
           </p>
-          <Link
-            to={CREATE_TRIP_HREF}
-            onClick={() => track("click_create_trip", { location: "hero" })}
-            className={buttonClass("primary", "lg", "mt-7 w-full sm:w-auto")}
-          >
-            צרו את הטיול שלי בחינם
-            <ArrowLeft className="ms-2 size-5" />
-          </Link>
-          <p className="mt-3 text-balance text-sm text-muted-foreground">
-            <span className="whitespace-nowrap">טיול אחד חינם בתקופת הניסיון</span> •{" "}
-            <span className="whitespace-nowrap">בלי כרטיס אשראי</span> •{" "}
-            <span className="whitespace-nowrap">מתאים לשומרי כשרות ושבת</span>
-          </p>
-          {LIVE_EXAMPLE_SLUG && (
-            <Link
-              to={`/share/${LIVE_EXAMPLE_SLUG}`}
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 px-2 font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              צפו בטיול לדוגמה ברומא, בלי הרשמה
-              <ArrowLeft className="size-4" />
-            </Link>
+          {agentsPage ? (
+            <>
+              <Link
+                to={AGENT_DEMO_HREF}
+                onClick={() => track("click_agent_demo", { location: "hero" })}
+                className={buttonClass("primary", "lg", "mt-7 w-full sm:w-auto")}
+              >
+                {AGENT_CTA_LABEL}
+                <ArrowLeft className="ms-2 size-5" />
+              </Link>
+              <p className="mt-3 text-balance text-sm text-muted-foreground">
+                <span className="whitespace-nowrap">פיילוט {PILOT_DAYS} יום בלי תשלום</span> •{" "}
+                <span className="whitespace-nowrap">בלי חיוב אוטומטי בסופו</span> •{" "}
+                <span className="whitespace-nowrap">
+                  אחר כך {AGENT_PRICE}, {AGENT_PRICE_VAT}
+                </span>
+              </p>
+            </>
+          ) : (
+            <>
+              <Link
+                to={CREATE_TRIP_HREF}
+                onClick={() => track("click_create_trip", { location: "hero" })}
+                className={buttonClass("primary", "lg", "mt-7 w-full sm:w-auto")}
+              >
+                צרו את הטיול שלי בחינם
+                <ArrowLeft className="ms-2 size-5" />
+              </Link>
+              <p className="mt-3 text-balance text-sm text-muted-foreground">
+                <span className="whitespace-nowrap">טיול אחד חינם בתקופת הניסיון</span> •{" "}
+                <span className="whitespace-nowrap">בלי כרטיס אשראי</span> •{" "}
+                <span className="whitespace-nowrap">מתאים לשומרי כשרות ושבת</span>
+              </p>
+            </>
           )}
+          <Link
+            to={sampleHref}
+            className="mt-2 inline-flex min-h-11 items-center gap-1.5 px-2 font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            צפו בטיול לדוגמה ברומא, בלי הרשמה
+            <ArrowLeft className="size-4" />
+          </Link>
 
           <HeroVideo />
         </section>
       </div>
 
-      <AudienceSection agentsPage={agentsPage} />
+      <AudienceSection agentsPage={agentsPage} sampleHref={sampleHref} />
+      {agentsPage && <AgentOffer />}
       {agentsPage && <AgentDemoForm />}
       <LandingExample />
       <LandingProof />
@@ -212,14 +234,20 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6">
-        <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">מוכנים לטיול הבא?</h2>
-        <p className="mt-2 text-muted-foreground">נרשמים, יוצרים טיול ומזמינים את כל מי שנוסע.</p>
+        <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {agentsPage ? "רוצים לראות את זה על טיול שלכם?" : "מוכנים לטיול הבא?"}
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          {agentsPage
+            ? `פיילוט ${PILOT_DAYS} יום, עם טיול לקוח אמיתי אחד.`
+            : "נרשמים, יוצרים טיול ומזמינים את כל מי שנוסע."}
+        </p>
         <Link
-          to={CREATE_TRIP_HREF}
-          onClick={() => track("click_create_trip", { location: "bottom" })}
+          to={agentsPage ? AGENT_DEMO_HREF : CREATE_TRIP_HREF}
+          onClick={() => track(agentsPage ? "click_agent_demo" : "click_create_trip", { location: "bottom" })}
           className={buttonClass("primary", "lg", "mt-6 w-full sm:w-auto")}
         >
-          צרו את הטיול שלי בחינם
+          {agentsPage ? AGENT_CTA_LABEL : "צרו את הטיול שלי בחינם"}
           <ArrowLeft className="ms-2 size-5" />
         </Link>
       </section>
@@ -238,9 +266,9 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
             <Link to="/agents" className="hover:text-primary">
               לסוכני נסיעות
             </Link>
-            <a href="#example" className="hover:text-primary">
+            <Link to={sampleHref} className="hover:text-primary">
               דוגמה לטיול
-            </a>
+            </Link>
           </nav>
           <LegalLinks className="gap-x-5 gap-y-2 text-sm font-semibold" />
           <a href={`mailto:${LEGAL.contactEmail}`} dir="ltr" className="text-sm text-muted-foreground underline underline-offset-2">
@@ -254,7 +282,7 @@ export default function LandingPage({ agentsPage = false }: { agentsPage?: boole
 }
 
 /** Traveller / travel-agent switch right under the hero. The choice lives in the URL (?audience=). */
-function AudienceSection({ agentsPage }: { agentsPage: boolean }) {
+function AudienceSection({ agentsPage, sampleHref }: { agentsPage: boolean; sampleHref: string }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const audience: Audience = agentsPage || params.get("audience") === "agent" ? "agent" : "traveler";
@@ -330,9 +358,9 @@ function AudienceSection({ agentsPage }: { agentsPage: boolean }) {
                   onClick={() => track("click_agent_demo", { location: "audience_panel" })}
                   className={buttonClass("primary", "lg", "w-full sm:w-auto")}
                 >
-                  קבעו הדגמה של 15 דקות
+                  {AGENT_CTA_LABEL}
                 </Link>
-                <Link to={SAMPLE_TRIP_HREF} className={buttonClass("outline", "lg", "w-full sm:w-auto")}>
+                <Link to={sampleHref} className={buttonClass("outline", "lg", "w-full sm:w-auto")}>
                   צפו בדוגמה של טיול לקוח
                 </Link>
               </div>

@@ -7,26 +7,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Button, Modal, Textarea } from "@/components/ui";
 import { parseParticipants, type ParsedParticipant } from "@/lib/import-participants";
 import { fileToParsableText, TABULAR_ACCEPT } from "@/lib/read-tabular";
+import { isDocumentFile, readScanFile } from "@/lib/scan-file";
 import { prefLabel } from "@/lib/trip-options";
 
 const SAMPLE = `יעל כהן, 7, חוף
 דני כהן, 34, ספורט
 נועה כהן, 9
 רות לוי, 65+, נגישות`;
-
-/** Reads a File as a base64 data payload for the vision endpoint. */
-function fileToBase64(file: File): Promise<{ media_type: string; data: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result);
-      const comma = result.indexOf(",");
-      resolve({ media_type: file.type || "image/jpeg", data: result.slice(comma + 1) });
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export function ImportParticipants({
   open,
@@ -69,7 +56,7 @@ export function ImportParticipants({
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
     // A PDF (or a photo of a list) has no text to parse here: the AI scan reads it.
-    if (file.type === "application/pdf" || file.type.startsWith("image/")) {
+    if (isDocumentFile(file)) {
       await scanFiles([file]);
       return;
     }
@@ -99,7 +86,7 @@ export function ImportParticipants({
     }
     setScanning(true);
     try {
-      const images = await Promise.all(files.map(fileToBase64));
+      const images = await Promise.all(files.map(readScanFile));
       const { data, error } = await supabase.functions.invoke("generate", {
         body: { kind: "passports", images },
       });
@@ -115,8 +102,8 @@ export function ImportParticipants({
       setPreview(items);
       setErrors([]);
       toast.success(`זוהו ${items.length} נוסעים 🛂`);
-    } catch {
-      toast.error("קריאת הקובץ נכשלה. נסו שוב.");
+    } catch (err) {
+      toast.error(scanErrorMessage(err instanceof Error ? err.message : undefined, "קריאת הקובץ נכשלה. נסו שוב."));
     } finally {
       setScanning(false);
     }
