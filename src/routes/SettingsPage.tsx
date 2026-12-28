@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { AGENT_PRICE, AGENT_PRICE_VAT, PILOT_DAYS, PILOT_END_TERMS } from "@/lib/agent-offer";
 import { Button, Field, GroupedList, Input, ListRow, Modal, Switch } from "@/components/ui";
 import { DOCS_BUCKET } from "@/lib/documents";
 import { deleteAccountAndTripFiles } from "@/lib/delete-trip";
@@ -418,6 +419,19 @@ function AgentAccess() {
           <p className="type-footnote text-muted-foreground">
             נבדוק את הבקשה ונפתח לך את סביבת הסוכן. בינתיים החשבון ממשיך לעבוד כרגיל.
           </p>
+          {/* Before asking: what the pilot is and what happens when it ends. Changing details of a request already sent doesn't repeat it. */}
+          {!account && (
+            <div className="type-footnote rounded-2xl bg-muted px-4 py-3">
+              <p className="font-semibold">
+                פיילוט של {PILOT_DAYS} יום מיום האישור, בלי תשלום ובלי חיוב אוטומטי. אחריו: {AGENT_PRICE}, {AGENT_PRICE_VAT}.
+              </p>
+              {PILOT_END_TERMS.map((t) => (
+                <p key={t} className="mt-1">
+                  {t}
+                </p>
+              ))}
+            </div>
+          )}
           <Field label="שם הסוכנות">
             <Input value={agency} onChange={(e) => setAgency(e.target.value)} maxLength={120} placeholder="לדוגמה: טיולי גשר" />
           </Field>

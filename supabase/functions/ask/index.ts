@@ -37,6 +37,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ANTHROPIC_URL, buildSnapshot, INSTRUCTIONS, matchKnowledgeDestination, MODEL, todayLine, TOOLS, type Participant } from "./prompt.ts";
+import { AGENT_BLOCKED_ERROR, aiBlocked } from "../_shared/agent-blocked.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { ASK_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
@@ -507,7 +508,7 @@ Deno.serve(async (req) => {
     // read the trip but not use the agent; RLS would also refuse their writes,
     // but checking here keeps them from spending the API budget at all. The
     // kosher lookup is read-only trip information, so viewers get it too.
-    const [{ data: auth }, { data: trip }, { data: role }] = await Promise.all([
+    const [{ data: auth }, { data: trip }, { data: role }, blocked] = await Promise.all([
       supabase.auth.getUser(),
       supabase
         .from("trips")
@@ -515,11 +516,14 @@ Deno.serve(async (req) => {
         .eq("id", body.trip_id)
         .maybeSingle(),
       supabase.rpc("trip_role", { _trip_id: body.trip_id }),
+      aiBlocked(supabase, body.trip_id),
     ]);
     const allowedRoles = body.kosher ? ["owner", "editor", "participant", "viewer"] : ["owner", "editor", "participant"];
     if (!auth?.user || !trip || !allowedRoles.includes(role)) {
       return json({ error: "forbidden" }, 403);
     }
+    // The agent's pilot ended without a subscription (034): before any hold or paid call.
+    if (blocked) return json({ error: AGENT_BLOCKED_ERROR }, 403);
     const canEditItinerary = role === "owner" || role === "editor";
     const isAnonymous = auth.user.is_anonymous === true;
 

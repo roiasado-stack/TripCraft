@@ -19,6 +19,7 @@ import {
 } from "@/lib/agent-board";
 import { pendingRequestsLabel, pendingRequestsTotal } from "@/lib/join-requests";
 import { dateRangeHeb } from "@/lib/trip-dates";
+import { useAgentPlan } from "@/routes/agency/AgencyLayout";
 
 const STATUS_TONE: Record<AgentTripStatus, "primary" | "accent" | "sun" | "muted"> = {
   draft: "muted",
@@ -40,6 +41,7 @@ type Filter = "all" | "attention";
 export default function AgentPage() {
   const toast = useToast();
   const navigate = useNavigate();
+  const blocked = useAgentPlan()?.blocked === true;
   const [rows, setRows] = useState<AgentTripBoardRow[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [query, setQuery] = useState("");
@@ -105,19 +107,23 @@ export default function AgentPage() {
         </div>
         <div>
           <div className="flex flex-col gap-2 lg:flex-row-reverse">
-            <Button size="lg" className="pressable w-full lg:w-auto" onClick={() => navigate("/agency/new")}>
-              <FileUp className="size-5" />
-              טיול חדש מהמסמכים
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="pressable w-full lg:w-auto"
-              onClick={() => navigate("/agency/new?manual=1")}
-            >
-              <PencilLine className="size-5" />
-              טיול חדש ידני
-            </Button>
+            {!blocked && (
+              <>
+                <Button size="lg" className="pressable w-full lg:w-auto" onClick={() => navigate("/agency/new")}>
+                  <FileUp className="size-5" />
+                  טיול חדש מהמסמכים
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="pressable w-full lg:w-auto"
+                  onClick={() => navigate("/agency/new?manual=1")}
+                >
+                  <PencilLine className="size-5" />
+                  טיול חדש ידני
+                </Button>
+              </>
+            )}
             <Button
               size="lg"
               variant="outline"
@@ -133,9 +139,11 @@ export default function AgentPage() {
               )}
             </Button>
           </div>
-          <p className="type-footnote mt-2 px-4 text-center text-muted-foreground lg:hidden">
-            מעלים כרטיסי טיסה, אישור מלון או רכב (עד 20 קבצים), בודקים ושולחים ללקוח.
-          </p>
+          {!blocked && (
+            <p className="type-footnote mt-2 px-4 text-center text-muted-foreground lg:hidden">
+              מעלים כרטיסי טיסה, אישור מלון או רכב (עד 20 קבצים), בודקים ושולחים ללקוח.
+            </p>
+          )}
         </div>
       </div>
 
@@ -157,7 +165,7 @@ export default function AgentPage() {
         <EmptyState
           emoji="🧳"
           title="עוד אין טיולים"
-          description="הטיול הראשון מתחיל מהמסמכים שכבר יש לכם: כרטיסי טיסה ואישור מלון."
+          description={blocked ? undefined : "הטיול הראשון מתחיל מהמסמכים שכבר יש לכם: כרטיסי טיסה ואישור מלון."}
         />
       ) : (
         <>

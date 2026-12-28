@@ -3,7 +3,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, Check, FileUp, PencilLine, Plus, Trash2, Users, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { Button, Field, GroupedList, Input, Segmented } from "@/components/ui";
+import { Button, EmptyState, Field, GroupedList, Input, Segmented } from "@/components/ui";
+import { AGENT_BLOCKED_MESSAGE, isAgentBlockedError } from "@/lib/agent-plan";
+import { useAgentPlan } from "@/routes/agency/AgencyLayout";
 import { cn } from "@/lib/utils";
 import { ImportBookings, personKey, type BookingsImportResult } from "@/components/ImportBookings";
 import { ImportParticipants } from "@/components/ImportParticipants";
@@ -42,6 +44,7 @@ export default function AgentNewTripPage() {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const plan = useAgentPlan();
   // ?manual=1 (the board's "new trip, manual" button): straight to the form, no document picker.
   const [params] = useSearchParams();
   const startManual = params.get("manual") === "1";
@@ -141,6 +144,8 @@ export default function AgentNewTripPage() {
       toast.error(
         isTripLimitError(e)
           ? TRIP_LIMIT_MESSAGE
+          : isAgentBlockedError(e)
+          ? AGENT_BLOCKED_MESSAGE
           : "משהו השתבש ביצירת הטיול. נסו שוב.",
       );
       setSaving(false);
@@ -176,6 +181,14 @@ export default function AgentNewTripPage() {
   const removeTraveller = (i: number) => setTravellers((prev) => prev.filter((_, idx) => idx !== i));
   const addTraveller = () =>
     setTravellers((prev) => [...prev, { name: "", ageMode: "age", age: "", age_range: AGE_RANGES[5], preferences: [] }]);
+
+  // The notice above this screen (AgencyLayout) says why and what to do.
+  if (plan?.blocked)
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-8">
+        <EmptyState emoji="🔒" title="אי אפשר ליצור טיול חדש" action={<Button onClick={() => navigate("/agency")}>לטיולים</Button>} />
+      </div>
+    );
 
   const fieldRow = "flex min-h-12 items-center gap-3 px-4";
   const fieldInput = "type-body min-w-0 flex-1 bg-transparent py-3 outline-none placeholder:text-muted-foreground";

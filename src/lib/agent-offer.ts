@@ -12,7 +12,7 @@ export const PILOT_LINK_GRACE_DAYS = 60;
 export const AGENT_CTA_LABEL = "בקשו פיילוט ללא תשלום";
 export const AGENT_DEMO_HREF = "/agents#demo";
 
-/** The two halves of the end-of-pilot rule (enforced by migration 033). Shown before an agent signs up. */
+/** The two halves of the end-of-pilot rule (enforced by migration 034). Shown before an agent signs up. */
 export const PILOT_END_TERMS = [
   "לא ממשיכים למנוי בתשלום? החשבון ננעל ליצירה, לעריכה ולשליחת קישורים חדשים.",
   `קישור שכבר נשלח ללקוח נשאר פתוח לקריאה בלבד עד סוף הטיול או עד ${PILOT_LINK_GRACE_DAYS} יום מסוף הפיילוט, המוקדם מביניהם.`,

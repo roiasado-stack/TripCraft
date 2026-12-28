@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useOutletContext } from "react-router-dom";
 import { Briefcase, FilePlus2, LayoutList, LogOut, Menu, Settings, ShieldCheck, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { isAgencyLogoUrl } from "@/lib/agency-brand";
 import { agencyLogoPrefix } from "@/components/AgencyLogoField";
+import { AgentPlanNotice } from "@/components/AgentPlanNotice";
+import type { AgentPlan } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** The signed-in agent's terms, for the workspace's direct child screens. Null until loaded. */
+export function useAgentPlan() {
+  return useOutletContext<AgentPlan | null>();
+}
 
 /**
  * The agency workspace frame (agency workspace, phase 1): its own side menu
@@ -20,6 +27,7 @@ export default function AgencyLayout() {
   const panelRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [requestedAgency, setRequestedAgency] = useState<string | null>(null);
+  const [plan, setPlan] = useState<AgentPlan | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -33,6 +41,10 @@ export default function AgencyLayout() {
       .then(({ data }) => {
         if (!cancelled) setRequestedAgency((data as { agency_name: string } | null)?.agency_name ?? null);
       });
+    supabase.rpc("my_agent_plan").then(({ data, error }) => {
+      if (error) console.error(error);
+      if (!cancelled) setPlan((data as AgentPlan | null) ?? null);
+    });
     return () => {
       cancelled = true;
     };
@@ -101,7 +113,7 @@ export default function AgencyLayout() {
   const nav = (
     <nav className="flex flex-1 flex-col gap-1" aria-label="תפריט הסוכן">
       <MenuLink to="/agency" end icon={<LayoutList className="size-5" />} label="הטיולים" />
-      <MenuLink to="/agency/new" icon={<FilePlus2 className="size-5" />} label="טיול חדש מהמסמכים" />
+      {!plan?.blocked && <MenuLink to="/agency/new" icon={<FilePlus2 className="size-5" />} label="טיול חדש מהמסמכים" />}
       {isAdmin && <MenuLink to="/admin/agents" icon={<ShieldCheck className="size-5" />} label="ניהול סוכנים" />}
       <div className="mt-auto flex flex-col gap-1 border-t border-separator pt-3">
         <MenuLink to="/settings" icon={<Settings className="size-5" />} label="הגדרות ומיתוג" />
@@ -165,7 +177,8 @@ export default function AgencyLayout() {
       )}
 
       <main className="min-w-0 flex-1">
-        <Outlet />
+        <AgentPlanNotice plan={plan} />
+        <Outlet context={plan} />
       </main>
     </div>
   );

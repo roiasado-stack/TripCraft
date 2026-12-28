@@ -31,6 +31,9 @@ const ALLOW = {
   // Shared by the whole app; its only Hebrew is the Modal close button, and no
   // modal opens on the read-only share page.
   shareEnglish: new Set(["src/components/ui.tsx"]),
+  // Counting opens of the public sample trip has to work before sign-in. The function stores
+  // only a link code and the time, refuses other shapes and is capped per day (033).
+  anonGrant: new Set(["GRANT EXECUTE ON FUNCTION public.record_demo_open(text) TO anon, authenticated"]),
 };
 
 // 1. Source files ----------------------------------------------------------------
@@ -164,7 +167,7 @@ for (const f of migs) {
   if (num >= 13) {
     code.split(/;\s*/).forEach((stmt) => {
       const s = stmt.replace(/\s+/g, " ").trim();
-      if (/^GRANT\b/i.test(s) && /\banon\b/i.test(s) && !/EXECUTE ON FUNCTION public\.(get_shared_trip|invite_preview)\(/i.test(s))
+      if (/^GRANT\b/i.test(s) && /\banon\b/i.test(s) && !/EXECUTE ON FUNCTION public\.(get_shared_trip|invite_preview)\(/i.test(s) && !ALLOW.anonGrant.has(s))
         fail(file, 0, "no-anon", `grant to anon: "${s.slice(0, 90)}…"`);
       if (/^CREATE POLICY\b/i.test(s) && /\bTO\b[^;]*\banon\b/i.test(s))
         fail(file, 0, "no-anon", `policy for anon: "${s.slice(0, 90)}…"`);

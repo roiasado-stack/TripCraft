@@ -22,15 +22,16 @@ SELECT pg_temp.check('no table grant to anon: ' || COALESCE(
 
 -- owns_trip is the one known extra: it only answers "does auth.uid() own this
 -- trip", which is always false without a login, so it reveals nothing.
-SELECT pg_temp.check('anon may call only get_shared_trip and invite_preview: ' || COALESCE(
+-- record_demo_open (033) is the one anonymous write: a link code and the time, capped per day.
+SELECT pg_temp.check('anon may call only get_shared_trip, invite_preview and record_demo_open: ' || COALESCE(
   (SELECT string_agg(p.proname, ', ') FROM pg_proc p
     WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
       AND has_function_privilege('anon', p.oid, 'EXECUTE')
-      AND p.proname NOT IN ('get_shared_trip', 'invite_preview', 'owns_trip')), 'ok'),
+      AND p.proname NOT IN ('get_shared_trip', 'invite_preview', 'owns_trip', 'record_demo_open')), 'ok'),
   NOT EXISTS (SELECT 1 FROM pg_proc p
     WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
       AND has_function_privilege('anon', p.oid, 'EXECUTE')
-      AND p.proname NOT IN ('get_shared_trip', 'invite_preview', 'owns_trip')));
+      AND p.proname NOT IN ('get_shared_trip', 'invite_preview', 'owns_trip', 'record_demo_open')));
 
 SELECT pg_temp.check('every SECURITY DEFINER function pins search_path: ' || COALESCE(
   (SELECT string_agg(proname, ', ') FROM pg_proc

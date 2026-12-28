@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { Trip, TripClient, TripInvite, TripMember, TripRole } from "@/lib/types";
 import { can } from "@/lib/permissions";
-import { Button, EmptyState, FullSpinner, GroupedList, Spinner } from "@/components/ui";
+import { Button, buttonClass, EmptyState, FullSpinner, GroupedList, Spinner } from "@/components/ui";
 import { Flag } from "@/components/Flag";
 import { clientMessage, normalizePhone, waMeUrl } from "@/lib/whatsapp";
 import { isValidEmail, normalizeEmail, sameLeadEmail } from "@/lib/client-email";
@@ -81,7 +81,7 @@ export function AgentSendPanel({
   const toast = useToast();
   const navigate = useNavigate();
   const [trip, setTrip] = useState<Trip | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "forbidden" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "forbidden" | "locked" | "error">("loading");
   const [invite, setInvite] = useState<TripInvite | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -107,15 +107,22 @@ export function AgentSendPanel({
       if (!tripId || !userId) return;
       // Inputs stay hidden until this load fills them, so nothing typed is overwritten.
       setState("loading");
-      const [{ data: t }, { data: role }, { data: client }, { data: account }] = await Promise.all([
+      const [{ data: t }, { data: role }, { data: client }, { data: account }, { data: tripLocked }] = await Promise.all([
         supabase.from("trips").select("*").eq("id", tripId).maybeSingle(),
         supabase.rpc("trip_role", { _trip_id: tripId }),
         supabase.from("trip_clients").select("*").eq("trip_id", tripId).maybeSingle(),
         supabase.from("agent_accounts").select("agency_name").eq("user_id", userId).maybeSingle(),
+        supabase.rpc("trip_locked", { _trip_id: tripId }),
       ]);
       if (cancelled) return;
       if (!t || !can(role as TripRole | null, "manage")) {
         setState("forbidden");
+        return;
+      }
+      // The pilot ended without a subscription (034): nothing new can be sent.
+      if (tripLocked === true) {
+        setTrip(t as Trip);
+        setState("locked");
         return;
       }
       // Read only: the live personal link and the lead, if any. Nothing is created here.
@@ -157,6 +164,26 @@ export function AgentSendPanel({
       </div>
     ) : (
       <FullSpinner label="רגע, טוענים…" />
+    );
+  if (state === "locked" && trip)
+    return (
+      <div className={embedded ? "py-2" : "mx-auto max-w-lg px-4 pt-16"}>
+        <EmptyState
+          emoji="🔒"
+          title="אי אפשר לשלוח קישורים חדשים"
+          description="הפיילוט הסתיים. קישור שכבר נשלח ללקוח נשאר פתוח לקריאה בלבד, עד המועד שמופיע בראש העמוד."
+          action={
+            trip.is_shared && trip.share_slug ? (
+              <a href={`/share/${trip.share_slug}`} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md")}>
+                <ExternalLink className="size-5" />
+                מה הלקוח רואה
+              </a>
+            ) : embedded ? undefined : (
+              <Button onClick={() => navigate("/agency")}>לסביבת הסוכן</Button>
+            )
+          }
+        />
+      </div>
     );
   if (state !== "ready" || !trip)
     return (
