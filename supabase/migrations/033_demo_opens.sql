@@ -7,8 +7,8 @@
 -- shows opens per code with the first and last time.
 --
 -- Stored: the code and the server's time. Never an IP address, a user, a device
--- or a user agent. The code's shape has no room for an email or a phone with
--- spaces, and /privacy says a code can stand for the agency we sent it to.
+-- or a user agent. The code's shape has no room for an email, and a code
+-- without a letter (a phone number) is refused, and /privacy says a code can stand for the agency we sent it to.
 --
 -- demo_opens has no client grants. The anonymous write goes only through the
 -- function, which refuses other shapes and stops at 200 opens a day per code
@@ -35,7 +35,9 @@ RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
 DECLARE
   code TEXT := lower(btrim(coalesce(p_source, '')));
 BEGIN
-  IF code !~ '^[a-z0-9][a-z0-9_-]{1,39}$' THEN code := 'direct'; END IF;
+  IF code !~ '^[a-z0-9][a-z0-9_-]{1,39}$' OR code !~ '[a-z]' THEN code := 'direct'; END IF;
+  -- Checked before the lock too, so a flood over the limit doesn't queue.
+  IF (SELECT count(*) FROM public.demo_opens WHERE opened_at >= now() - interval '1 day') >= 2000 THEN RETURN; END IF;
   -- One at a time, or parallel calls would all read the same count.
   PERFORM pg_advisory_xact_lock(hashtext('record_demo_open'));
   IF (SELECT count(*) FROM public.demo_opens WHERE opened_at >= now() - interval '1 day') >= 2000

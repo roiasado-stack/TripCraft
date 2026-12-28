@@ -111,6 +111,22 @@ BEGIN
 END;
 $$;
 
+-- A document's file sits in the uploader's own folder, so the storage policies (schema.sql, 016) alone
+-- would let a blocked agent swap the file behind a document already sent. Restrictive: they only narrow.
+CREATE OR REPLACE FUNCTION public.doc_on_locked_trip(_path TEXT)
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT EXISTS (SELECT 1 FROM public.documents d WHERE d.storage_path = _path AND public.trip_locked(d.trip_id))
+$$;
+REVOKE EXECUTE ON FUNCTION public.doc_on_locked_trip(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.doc_on_locked_trip(text) TO authenticated;
+DROP POLICY IF EXISTS "locked trip docs insert" ON storage.objects;
+CREATE POLICY "locked trip docs insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (bucket_id <> 'trip-docs' OR NOT public.doc_on_locked_trip(name));
+DROP POLICY IF EXISTS "locked trip docs update" ON storage.objects;
+CREATE POLICY "locked trip docs update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (bucket_id <> 'trip-docs' OR NOT public.doc_on_locked_trip(name))
+  WITH CHECK (bucket_id <> 'trip-docs' OR NOT public.doc_on_locked_trip(name));
+
 -- auth.uid() is NULL for the service role and the SQL Editor: maintenance isn't the agent.
 CREATE OR REPLACE FUNCTION public.refuse_blocked_agent()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -499,7 +515,7 @@ UNION ALL
 SELECT 'callable by anon', p.oid::regprocedure::text
 FROM pg_proc p
 WHERE p.pronamespace = 'public'::regnamespace
-  AND p.proname IN ('trip_locked', 'my_agent_plan', 'my_ai_blocked', 'stop_trip_sharing', 'admin_set_agent_plan', 'admin_list_agents', 'clone_showcase_trip')
+  AND p.proname IN ('trip_locked', 'my_agent_plan', 'my_ai_blocked', 'stop_trip_sharing', 'doc_on_locked_trip', 'admin_set_agent_plan', 'admin_list_agents', 'clone_showcase_trip')
   AND has_function_privilege('anon', p.oid, 'EXECUTE')
 UNION ALL
 SELECT 'no lock in', f

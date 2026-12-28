@@ -10,7 +10,7 @@ SELECT pg_temp.login_anon();
 SELECT public.record_demo_open('wave1-agency-a');
 SELECT public.record_demo_open(' Wave1-Agency-A ');
 SELECT public.record_demo_open('dana@example.com');
-SELECT public.record_demo_open('050 1234567');
+SELECT public.record_demo_open('050-1234567');
 SELECT public.record_demo_open(NULL);
 SELECT public.record_demo_open();
 SELECT pg_temp.check('visitor: cannot read opens', pg_temp.try('SELECT * FROM demo_opens') = -1);

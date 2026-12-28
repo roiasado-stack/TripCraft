@@ -14,7 +14,7 @@ const DONE_KEY = "tc_demo_opened";
 /** The same shape the database accepts (033). Anything else, such as an email address, is ignored. */
 export function parseSource(search: string): string | null {
   const raw = new URLSearchParams(search).get("src")?.trim().toLowerCase() ?? "";
-  return /^[a-z0-9][a-z0-9_-]{1,39}$/.test(raw) && raw !== DIRECT_SOURCE ? raw : null;
+  return /^[a-z0-9][a-z0-9_-]{1,39}$/.test(raw) && /[a-z]/.test(raw) && raw !== DIRECT_SOURCE ? raw : null;
 }
 
 /** The sample trip's address, keeping the source the visitor arrived with. */

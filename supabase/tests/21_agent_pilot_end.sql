@@ -50,6 +50,15 @@ INSERT INTO public.trip_members (trip_id, user_id, role, status, is_lead) VALUES
   (pg_temp.id('atrip'), pg_temp.id('pending'), 'participant', 'pending', false);
 INSERT INTO public.checklist_items (trip_id, title, is_shared, created_by) VALUES (pg_temp.id('atrip'), 'pack', true, pg_temp.id('client'));
 
+INSERT INTO public.documents (trip_id, name, storage_path, uploaded_by) VALUES
+  (pg_temp.id('atrip'), 'voucher', pg_temp.id('agent') || '/a.pdf', pg_temp.id('agent')),
+  (pg_temp.id('atrip'), 'gone', pg_temp.id('agent') || '/b.pdf', pg_temp.id('agent'));
+INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('trip-docs', pg_temp.id('agent') || '/a.pdf', pg_temp.id('agent'));
+SELECT pg_temp.login(pg_temp.id('agent'));
+SELECT pg_temp.check('during the pilot: the agent replaces their own file',
+  pg_temp.try($q$UPDATE storage.objects SET metadata = '{}' WHERE bucket_id = 'trip-docs'$q$) = 1);
+RESET ROLE;
+
 -- The day after -------------------------------------------------------------------------------------
 UPDATE public.agent_accounts SET pilot_ends_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 1 WHERE user_id = pg_temp.id('agent');
 SELECT pg_temp.login(pg_temp.id('agent'));
@@ -73,6 +82,10 @@ SELECT pg_temp.check('blocked agent: cannot change the client', pg_temp.try('UPD
 SELECT pg_temp.check('blocked agent: cannot create a link',
   pg_temp.try(format('INSERT INTO trip_invites (trip_id, role) VALUES (%L, ''viewer'')', pg_temp.id('atrip'))) = -1);
 SELECT pg_temp.check('blocked agent: cannot change a live link', pg_temp.try('UPDATE trip_invites SET token = ''another-token''') = -1);
+SELECT pg_temp.check('blocked agent: cannot replace the file of a sent document, nor upload one in its place',
+  pg_temp.try($q$UPDATE storage.objects SET metadata = '{}' WHERE bucket_id = 'trip-docs'$q$) < 1
+  AND pg_temp.try(format($q$INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('trip-docs', %L, %L)$q$,
+                         pg_temp.id('agent') || '/b.pdf', pg_temp.id('agent'))) = -1);
 SELECT pg_temp.check('blocked agent: AI is refused, with and without a trip',
   my_ai_blocked() AND my_ai_blocked(pg_temp.id('atrip')));
 SELECT pg_temp.check('blocked agent: can still turn a link off, approve a joiner and delete the trip',
@@ -177,5 +190,8 @@ SELECT pg_temp.check('ordinary owner: no plan, no lock, edits, creates links and
   my_agent_plan() IS NULL AND NOT trip_locked(pg_temp.id('trip')) AND NOT my_ai_blocked(pg_temp.id('trip'))
   AND pg_temp.try('UPDATE trips SET title = ''x''') = 1
   AND pg_temp.try(format('INSERT INTO trip_invites (trip_id, role) VALUES (%L, ''viewer'')', pg_temp.id('trip'))) = 1);
+SELECT pg_temp.check('ordinary owner: uploads as before',
+  pg_temp.try(format($q$INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('trip-docs', %L, %L)$q$,
+                     pg_temp.id('owner') || '/o.pdf', pg_temp.id('owner'))) = 1);
 SELECT pg_temp.login_anon();
 SELECT pg_temp.check('ordinary owner: a link to a finished trip still opens', get_shared_trip('test-slug-0123456789') IS NOT NULL);

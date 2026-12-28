@@ -37,7 +37,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ANTHROPIC_URL, buildSnapshot, INSTRUCTIONS, matchKnowledgeDestination, MODEL, todayLine, TOOLS, type Participant } from "./prompt.ts";
-import { AGENT_BLOCKED_ERROR, aiBlocked } from "../_shared/agent-blocked.ts";
+import { AGENT_BLOCKED_ERROR, aiBlocked, isBadTripId } from "../_shared/agent-blocked.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { ASK_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
@@ -503,6 +503,8 @@ Deno.serve(async (req) => {
     const read = await readJsonCapped(req, ASK_MAX_BODY_BYTES);
     if (!read.ok) return json({ error: read.error }, read.error === "request_too_large" ? 413 : 400);
     const body = read.value as Body;
+
+    if (isBadTripId(body.trip_id)) return json({ error: "invalid_trip_id" }, 400);
 
     // Role check, shared by the branches below (migration 015). Viewers can
     // read the trip but not use the agent; RLS would also refuse their writes,

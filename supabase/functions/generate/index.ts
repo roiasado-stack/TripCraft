@@ -37,7 +37,7 @@ import {
   scanHoldUsd,
   tooManyLengthRefusals,
 } from "./cost-hold.ts";
-import { AGENT_BLOCKED_ERROR, aiBlocked } from "../_shared/agent-blocked.ts";
+import { AGENT_BLOCKED_ERROR, aiBlocked, isBadTripId } from "../_shared/agent-blocked.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
@@ -640,6 +640,12 @@ Deno.serve(async (req) => {
 
     // The agent's pilot ended without a subscription (034). Before every kind, scans without a
     // trip included, and before any hold or paid call.
+    if (isBadTripId(body.trip_id)) {
+      return new Response(JSON.stringify({ error: "invalid_trip_id", ok: false, items: [] }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     if (await aiBlocked(supabase, body.trip_id)) {
       return new Response(JSON.stringify({ error: AGENT_BLOCKED_ERROR, ok: false, items: [] }), {
         status: 403,

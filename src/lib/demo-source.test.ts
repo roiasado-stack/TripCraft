@@ -12,6 +12,7 @@ describe("parseSource", () => {
   });
   it("doesn't let a link claim to be a visit without a code", () => {
     expect(parseSource("?src=direct")).toBeNull();
+    expect(parseSource("?src=050-1234567")).toBeNull();
   });
 });
 
