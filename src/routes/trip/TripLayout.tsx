@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { can } from "@/lib/permissions";
+import { roleOnScreen } from "@/lib/agent-plan";
 import { joinPushLanding } from "@/lib/join-requests";
 import { CalendarDays, CheckSquare, FileText, Home, MapPinned } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -40,6 +41,10 @@ export default function TripLayout() {
   const { user, isAnonymous, isAgent, rolesReady, rolesError } = useAuth();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [role, setRole] = useState<TripRole | null>(null);
+  // The trip belongs to an agent whose pilot ended without a subscription (034): read-only for everyone.
+  const [locked, setLocked] = useState(false);
+  // `role` is what the screens may edit with; the share sheet needs who the user really is.
+  const [realRole, setRealRole] = useState<TripRole | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "notfound">("loading");
   const [shareOpen, setShareOpen] = useState(false);
@@ -67,16 +72,19 @@ export default function TripLayout() {
       if (!tripId || !user) return;
       // RLS returns the trip to its owner and active members only (migration
       // 015); the role decides which controls each screen shows.
-      const [{ data, error }, { data: tripRole }] = await Promise.all([
+      const [{ data, error }, { data: tripRole }, { data: tripLocked }] = await Promise.all([
         supabase.from("trips").select("*").eq("id", tripId).maybeSingle(),
         supabase.rpc("trip_role", { _trip_id: tripId }),
+        supabase.rpc("trip_locked", { _trip_id: tripId }),
       ]);
       if (error || !data || !tripRole) {
         setState("notfound");
         return;
       }
       setTrip(data as Trip);
-      setRole(tripRole as TripRole);
+      setLocked(tripLocked === true);
+      setRealRole(tripRole as TripRole);
+      setRole(roleOnScreen(tripRole as TripRole, tripLocked === true));
       await reloadParticipants();
       setState("ready");
     })();
@@ -130,12 +138,18 @@ export default function TripLayout() {
           מצב דמו: זה עותק אישי שלכם, ואפשר לשנות בו הכול. הוא יימחק אוטומטית אחרי 7 ימים.
         </div>
       )}
+      {locked && (
+        <div className="bg-muted px-4 py-2 text-center text-xs font-semibold text-foreground">
+          הטיול פתוח לקריאה בלבד. לשינויים, פנו לסוכן הנסיעות.
+        </div>
+      )}
       <Outlet context={ctx} />
       {import.meta.env.MODE === "localstack" && <BreakUiToggle />}
 
       <ShareSheet
         trip={trip}
-        role={role}
+        role={realRole ?? role}
+        locked={locked}
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         onChange={(patch) => setTrip((t) => (t ? { ...t, ...patch } : t))}

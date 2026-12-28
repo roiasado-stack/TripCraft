@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const EMPTY: DemoRequestInput = { fullName: "", agencyName: "", phone: "", email: "", tripsPerMonth: "" };
 
 export function AgentDemoForm() {
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
   const ref = useRef<HTMLElement>(null);
   const [values, setValues] = useState<DemoRequestInput>(EMPTY);
   const [errors, setErrors] = useState<DemoRequestErrors>({});
@@ -29,7 +29,7 @@ export function AgentDemoForm() {
   // A link to /agents#demo: the router doesn't scroll to anchors on its own.
   useEffect(() => {
     if (hash === "#demo") ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [hash]);
+  }, [hash, key]);
 
   function set<K extends keyof DemoRequestInput>(key: K, value: DemoRequestInput[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -68,7 +68,10 @@ export function AgentDemoForm() {
           </div>
         ) : (
           <>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">קבעו הדגמה של 15 דקות</h2>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">בקשת פיילוט והדגמה</h2>
+            <p className="mt-2 text-muted-foreground">
+              משאירים פרטים, ואנחנו חוזרים עם הדגמה של 15 דקות ופותחים לכם חשבון לפיילוט.
+            </p>
             <form onSubmit={submit} noValidate className="mt-5 space-y-4">
               <TextField
                 label="שם מלא"
@@ -139,7 +142,7 @@ export function AgentDemoForm() {
               )}
 
               <Button type="submit" size="lg" loading={sending} className="w-full">
-                שלחו לי הדגמה
+                שלחו בקשה
               </Button>
             </form>
           </>

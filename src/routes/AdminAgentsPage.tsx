@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, Check, ChevronRight, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { Ban, CalendarClock, Check, ChevronRight, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import type { AgentAccountUsage } from "@/lib/types";
-import { Button, EmptyState, Field, GroupedList, Input, Modal, Spinner } from "@/components/ui";
+import type { AgentAccountUsage, AgentTerms } from "@/lib/types";
+import { AGENT_TERMS_LABEL, planDateHeb } from "@/lib/agent-plan";
+import { Button, EmptyState, Field, GroupedList, Input, Modal, Segmented, Spinner } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { PILOT_DAYS } from "@/lib/agent-offer";
+import { DateInput } from "@/components/DateInput";
 import {
   AGENT_LIMIT_BOUNDS,
   AGENT_MIN_PHOTOS_PER_DAY,
@@ -27,6 +30,13 @@ import {
 function shortDate(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "short" });
+}
+
+/** "פיילוט עד 27 בינואר 2027" / "הפיילוט הסתיים ב-…, החשבון נעול" / "מנוי בתשלום". */
+function planLine(a: AgentAccountUsage): string {
+  if (a.terms !== "pilot" || !a.pilot_ends_on) return AGENT_TERMS_LABEL[a.terms] ?? "";
+  const day = planDateHeb(a.pilot_ends_on);
+  return a.blocked ? `הפיילוט הסתיים ב-${day}, החשבון נעול` : `פיילוט עד ${day}`;
 }
 
 /** One labelled usage bar: "AI היום · ‎$1.20 מתוך ‎$3". */
@@ -113,6 +123,35 @@ export default function AdminAgentsPage() {
   const [saving, setSaving] = useState(false);
   const [suspending, setSuspending] = useState<AgentAccountUsage | null>(null);
 
+  const [planOf, setPlanOf] = useState<AgentAccountUsage | null>(null);
+  const [terms, setTerms] = useState<AgentTerms>("pilot");
+  const [pilotEnd, setPilotEnd] = useState("");
+
+  const openPlan = (a: AgentAccountUsage) => {
+    setPlanOf(a);
+    setTerms(a.terms);
+    setPilotEnd(a.pilot_ends_on ?? "");
+  };
+
+  const savePlan = async () => {
+    if (!planOf) return;
+    setSaving(true);
+    const { error } = await supabase.rpc("admin_set_agent_plan", {
+      p_user_id: planOf.user_id,
+      p_terms: terms,
+      p_pilot_ends_on: terms === "pilot" ? pilotEnd : null,
+    });
+    setSaving(false);
+    if (error) {
+      console.error(error);
+      toast.error(adminAgentErrorHe(error));
+      return;
+    }
+    toast.success(`התנאים של ${planOf.agency_name} נשמרו`);
+    setPlanOf(null);
+    await load(true);
+  };
+
   const load = async (quiet = false) => {
     if (!quiet) setState("loading");
     const { data, error } = await supabase.rpc("admin_list_agents");
@@ -196,7 +235,7 @@ export default function AdminAgentsPage() {
         <p className="type-footnote font-semibold text-muted-foreground">ניהול</p>
         <h1 className="type-large-title">סוכנים</h1>
         <p className="type-footnote mt-2 text-muted-foreground">
-          אישור פותח לסוכן את סביבת הסוכן אחרי שירענן את האפליקציה. שינוי מכסה נאכף בקריאת ה-AI הבאה שלו.
+          אישור פותח לסוכן את סביבת הסוכן אחרי שירענן את האפליקציה, ומתחיל פיילוט של {PILOT_DAYS} יום. שינוי מכסה נאכף בקריאת ה-AI הבאה שלו.
         </p>
       </div>
 
@@ -267,6 +306,9 @@ export default function AdminAgentsPage() {
               active.map((a) => (
                 <div key={a.user_id} className="px-4 py-3">
                   <AgentIdentity a={a} note={a.decided_at ? `אושר/ה ב-${shortDate(a.decided_at)}` : undefined} />
+                  <p className={cn("type-footnote mt-1", a.blocked ? "font-semibold text-destructive" : "text-muted-foreground")}>
+                    {planLine(a)}
+                  </p>
                   <div className="mt-3 flex flex-col gap-2.5">
                     <UsageBar label="AI היום" used={a.ai_today_usd} limit={a.ai_daily_usd} text={usdOfLimit(a.ai_today_usd, a.ai_daily_usd)} />
                     <UsageBar
@@ -295,6 +337,10 @@ export default function AdminAgentsPage() {
                     />
                   </div>
                   <div className="mt-3 flex gap-2">
+                    <Button size="sm" variant="soft" className="pressable flex-1" disabled={busy !== null} onClick={() => openPlan(a)}>
+                      <CalendarClock className="size-4" />
+                      תנאים
+                    </Button>
                     <Button size="sm" variant="soft" className="pressable flex-1" disabled={busy !== null} onClick={() => openLimits(a)}>
                       <SlidersHorizontal className="size-4" />
                       מכסות
@@ -388,6 +434,44 @@ export default function AdminAgentsPage() {
             <button type="submit" hidden />
           </form>
         )}
+      </Modal>
+
+      <Modal
+        open={planOf !== null}
+        onClose={() => !saving && setPlanOf(null)}
+        title={planOf ? `תנאים · ${planOf.agency_name}` : "תנאים"}
+        footer={
+          <>
+            <Button className="flex-1" loading={saving} disabled={terms === "pilot" && !pilotEnd} onClick={savePlan}>
+              שמירה
+            </Button>
+            <Button variant="outline" className="flex-1" disabled={saving} onClick={() => setPlanOf(null)}>
+              ביטול
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <Segmented
+            value={terms}
+            onChange={setTerms}
+            options={(["pilot", "paid", "custom"] as const).map((value) => ({ value, label: AGENT_TERMS_LABEL[value] }))}
+          />
+          {terms === "pilot" ? (
+            <>
+              <Field label="היום האחרון של הפיילוט">
+                <DateInput label="היום האחרון של הפיילוט" value={pilotEnd} onChange={setPilotEnd} />
+              </Field>
+              <p className="type-footnote text-muted-foreground">
+                ביום שאחריו החשבון ננעל ליצירה, לעריכה ולשליחה. קישורים שנשלחו נשארים לקריאה עד סוף הטיול או 60 יום, המוקדם.
+              </p>
+            </>
+          ) : (
+            <p className="type-footnote text-muted-foreground">
+              {terms === "paid" ? "החשבון פתוח בלי תאריך סיום. התשלום עצמו לא מנוהל כאן." : "למי שהובטחו לו תנאים אחרים. החשבון לא ננעל אוטומטית."}
+            </p>
+          )}
+        </div>
       </Modal>
 
       <Modal

@@ -1,4 +1,5 @@
 import { LEGAL } from "@/lib/legal";
+import { AGENT_BLOCKED_MESSAGE, isAgentBlockedError } from "@/lib/agent-plan";
 import { isTripLimitError, TRIP_LIMIT_MESSAGE } from "@/lib/trip-drafts";
 
 /** What `my_trip_quota()` (migration 029) returns. `limit` null = no private limit applies
@@ -39,5 +40,6 @@ export function tripLimitMessage(e: unknown): string | null {
   if (m.includes("private_trip_limit_reached")) return PRIVATE_TRIP_LIMIT_MESSAGE;
   if (m.includes("sample_trip_limit_reached")) return SAMPLE_TRIP_LIMIT_MESSAGE;
   if (isTripLimitError(e)) return TRIP_LIMIT_MESSAGE;
+  if (isAgentBlockedError(e)) return AGENT_BLOCKED_MESSAGE;
   return null;
 }

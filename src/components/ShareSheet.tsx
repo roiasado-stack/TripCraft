@@ -13,12 +13,15 @@ const actionRow =
 export function ShareSheet({
   trip,
   role,
+  locked = false,
   open,
   onClose,
   onChange,
 }: {
   trip: Trip;
   role: TripRole;
+  /** The agent's pilot ended (034): sharing and links can only be turned off. */
+  locked?: boolean;
   open: boolean;
   onClose: () => void;
   onChange: (patch: Partial<Trip>) => void;
@@ -37,10 +40,12 @@ export function ShareSheet({
     setBusy(true);
     const next = !trip.is_shared;
     // A showcase must stay shared (guard_trip_update), so unsharing ends it too.
-    const { error } = await supabase
-      .from("trips")
-      .update(next ? { is_shared: true } : { is_shared: false, is_showcase: false })
-      .eq("id", trip.id);
+    const { error } = locked
+      ? await supabase.rpc("stop_trip_sharing", { p_trip_id: trip.id })
+      : await supabase
+          .from("trips")
+          .update(next ? { is_shared: true } : { is_shared: false, is_showcase: false })
+          .eq("id", trip.id);
     setBusy(false);
     if (error) {
       toast.error("לא הצלחנו לעדכן את השיתוף");
@@ -89,7 +94,7 @@ export function ShareSheet({
       )}
 
       {view === "members" || !canPublish ? (
-        <TripMembers trip={trip} role={role} />
+        <TripMembers trip={trip} role={role} locked={locked} />
       ) : (
         <div className="flex flex-col gap-5">
           <section>
@@ -101,7 +106,7 @@ export function ShareSheet({
                     {trip.is_shared ? "כל מי שיש לו את הקישור יכול לצפות" : "הטיול פרטי"}
                   </div>
                 </div>
-                <Switch checked={trip.is_shared} onChange={toggle} disabled={busy} label="שיתוף פעיל" />
+                <Switch checked={trip.is_shared} onChange={toggle} disabled={busy || (locked && !trip.is_shared)} label="שיתוף פעיל" />
               </div>
               {trip.is_shared && url && (
                 <>
@@ -131,7 +136,7 @@ export function ShareSheet({
             </p>
           </section>
 
-          {trip.is_shared && url && (
+          {trip.is_shared && url && !locked && (
             <section>
               <InsetGroup>
                 <div className="flex min-h-14 items-center gap-3 px-4 py-2.5">

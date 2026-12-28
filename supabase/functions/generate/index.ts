@@ -37,6 +37,7 @@ import {
   scanHoldUsd,
   tooManyLengthRefusals,
 } from "./cost-hold.ts";
+import { AGENT_BLOCKED_ERROR, aiBlocked, isBadTripId } from "../_shared/agent-blocked.ts";
 import { capVerdict } from "../_shared/ai-caps.ts";
 import { GENERATE_MAX_BODY_BYTES, readJsonCapped } from "../_shared/body-limit.ts";
 import { paidCallBudgetMs } from "../_shared/deadline.ts";
@@ -636,6 +637,22 @@ Deno.serve(async (req) => {
     // simply skipped over the cap, and the request still answers { ok: true }
     // with a null photo / the untranslated query, never a 429.
     const isAnonymous = auth.user.is_anonymous === true;
+
+    // The agent's pilot ended without a subscription (034). Before every kind, scans without a
+    // trip included, and before any hold or paid call.
+    if (isBadTripId(body.trip_id)) {
+      return new Response(JSON.stringify({ error: "invalid_trip_id", ok: false, items: [] }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    if (await aiBlocked(supabase, body.trip_id)) {
+      return new Response(JSON.stringify({ error: AGENT_BLOCKED_ERROR, ok: false, items: [] }), {
+        status: 403,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
     // Demo sessions never send documents to the model: scans are costly
     // vision calls and would mean a stranger's passport photo reaching us.
     if (isAnonymous && (body.kind === "passports" || body.kind === "voucher" || body.kind === "agenda")) {

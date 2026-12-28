@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, ChevronRight, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import type { AgentRun, InstallMetricsRow, StaleKnowledgeChunk } from "@/lib/types";
+import type { AgentRun, DemoOpensRow, InstallMetricsRow, StaleKnowledgeChunk } from "@/lib/types";
 import { Badge, Card, EmptyState, FullSpinner } from "@/components/ui";
 import { LinkChip } from "@/components/MapLink";
 
@@ -28,6 +28,8 @@ const KIND_LABEL: Record<string, string> = {
 
 // Window for the install / push section (admin_install_metrics, migration 027).
 const INSTALL_WINDOW_DAYS = 30;
+// Window for the sample-trip opens (admin_demo_opens, migration 033).
+const DEMO_WINDOW_DAYS = 90;
 
 const PLATFORM_LABEL: Record<InstallMetricsRow["platform"], string> = {
   ios: "iPhone / iPad",
@@ -37,6 +39,9 @@ const PLATFORM_LABEL: Record<InstallMetricsRow["platform"], string> = {
 };
 
 const pct = (value: number | null) => (value === null ? "—" : `${Number(value).toFixed(0)}%`);
+
+const openedAt = (iso: string) =>
+  new Date(iso).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
 function startOfTodayIso(): string {
   const d = new Date();
@@ -49,12 +54,13 @@ export default function AdminMonitoringPage() {
   const [runs, setRuns] = useState<AgentRun[]>([]);
   const [staleChunks, setStaleChunks] = useState<StaleKnowledgeChunk[]>([]);
   const [installRows, setInstallRows] = useState<InstallMetricsRow[] | null>(null);
+  const [demoRows, setDemoRows] = useState<DemoOpensRow[] | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const [{ data: runsData }, { data: staleData }, { data: installData, error: installError }] = await Promise.all([
+      const [{ data: runsData }, { data: staleData }, { data: installData, error: installError }, { data: demoData, error: demoError }] = await Promise.all([
         supabase
           .from("agent_runs")
           .select("*")
@@ -63,12 +69,15 @@ export default function AdminMonitoringPage() {
           .limit(500),
         supabase.rpc("stale_knowledge_chunks", { threshold_months: STALE_THRESHOLD_MONTHS }),
         supabase.rpc("admin_install_metrics", { p_days: INSTALL_WINDOW_DAYS }),
+        supabase.rpc("admin_demo_opens", { p_days: DEMO_WINDOW_DAYS }),
       ]);
       if (!active) return;
       setRuns((runsData as AgentRun[]) ?? []);
       setStaleChunks((staleData as StaleKnowledgeChunk[]) ?? []);
       if (installError) console.error(installError);
       setInstallRows(installError ? null : ((installData as InstallMetricsRow[]) ?? []));
+      if (demoError) console.error(demoError);
+      setDemoRows(demoError ? null : ((demoData as DemoOpensRow[]) ?? []));
       setLoading(false);
     })();
     return () => {
@@ -115,6 +124,40 @@ export default function AdminMonitoringPage() {
           </p>
         </Card>
       )}
+
+      <Card className="mb-4 p-4">
+        <h2 className="mb-1 font-bold">פתיחות הדוגמה לפי קישור</h2>
+        <p className="mb-3 text-xs text-muted-foreground">
+          {DEMO_WINDOW_DAYS} הימים האחרונים. לכל סוכנות שולחים קישור עם קוד משלה, באותיות אנגליות, ספרות ומקפים:{" "}
+          <bdi dir="ltr" className="[overflow-wrap:anywhere]">
+            /sample-trip?src=wave1-agency
+          </bdi>
+        </p>
+        {demoRows === null ? (
+          <p className="text-sm text-destructive">לא הצלחנו לטעון את הפתיחות.</p>
+        ) : demoRows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">עוד לא נרשמו פתיחות.</p>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {demoRows.map((r) => (
+              <div key={r.source} className="flex items-center justify-between gap-3 border-b border-border pb-2.5 text-sm last:border-0 last:pb-0">
+                <div className="min-w-0">
+                  <div className="truncate font-medium">
+                    {r.source === "direct" ? "בלי קוד" : <bdi dir="ltr">{r.source}</bdi>}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    ראשונה {openedAt(r.first_opened_at)} · אחרונה {openedAt(r.last_opened_at)}
+                  </div>
+                </div>
+                <span className="shrink-0 font-semibold tabular-nums">{r.opens === 1 ? "פתיחה אחת" : `${r.opens} פתיחות`}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          נספרת פתיחה אחת לכל לשונית בדפדפן. לא נשמר מי פתח, ולכן גם בדיקה שלכם או מי שקיבל את הקישור בהעברה נספרים.
+        </p>
+      </Card>
 
       <Card className="mb-4 p-4">
         <h2 className="mb-1 font-bold">מקור הידע · דורש רענון</h2>

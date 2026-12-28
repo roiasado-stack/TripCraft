@@ -38,6 +38,7 @@ const CreditsPage = lazy(() => import("@/routes/LegalPages").then((m) => ({ defa
 const AccessibilityPage = lazy(() => import("@/routes/LegalPages").then((m) => ({ default: m.AccessibilityPage })));
 const TripLayout = lazy(() => import("@/routes/trip/TripLayout"));
 const SampleTripPage = lazy(() => import("@/routes/SampleTripPage"));
+const SampleDocumentPage = lazy(() => import("@/routes/SampleDocumentPage"));
 const TripCreatedPage = lazy(() => import("@/routes/trip/TripCreatedPage"));
 const HomeTab = lazy(() => import("@/routes/trip/HomeTab"));
 const PeopleTab = lazy(() => import("@/routes/trip/PeopleTab"));
@@ -81,6 +82,7 @@ export default function App() {
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/agents" element={<LandingPage agentsPage />} />
                 <Route path="/sample-trip" element={<SampleTripPage />} />
+                <Route path="/sample-trip/document" element={<SampleDocumentPage />} />
                 <Route path="/share/:slug" element={<SharePage />} />
                 <Route path="/join/:token" element={<JoinPage />} />
                 <Route path="/terms" element={<TermsPage />} />
