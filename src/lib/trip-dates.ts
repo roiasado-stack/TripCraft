@@ -119,3 +119,13 @@ export function localDateString(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+/** Exact age on `onDate` (YYYY-MM-DD, falls back to today) for a YYYY-MM-DD birth date. */
+export function ageOn(birth: string, onDate: string): number | null {
+  const ref = /^\d{4}-\d{2}-\d{2}$/.test(onDate) ? onDate : localDateString(new Date());
+  const [by, bm, bd] = birth.split("-").map(Number);
+  const [ry, rm, rd] = ref.split("-").map(Number);
+  let age = ry - by;
+  if (rm < bm || (rm === bm && rd < bd)) age -= 1;
+  return age >= 0 && age <= 120 ? age : null;
+}

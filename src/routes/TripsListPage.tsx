@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Clock, Plus, Settings, Sparkles, Wand2 } from "lucide-react";
+import { Clock, PencilLine, Plus, Settings, Sparkles, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -12,9 +12,10 @@ import type { MemberRole, Trip, TripRole } from "@/lib/types";
 import { Button, EmptyState, FullSpinner, GroupedList, ListRow } from "@/components/ui";
 import { TripCard } from "@/components/TripCard";
 import { parseLocalDate, tripPhase, type TripPhase } from "@/lib/trip-dates";
+import { draftDestination, loadTripDraft } from "@/lib/trip-draft-store";
 
 export default function TripsListPage() {
-  const { profile, user } = useAuth();
+  const { profile, user, isAnonymous } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -25,6 +26,8 @@ export default function TripsListPage() {
   // A private account owns one trip (migration 029): say so instead of opening the wizard.
   const { quota, reload: reloadQuota } = useTripQuota();
   const full = atTripLimit(quota);
+  // A new trip they started and didn't finish, on this device (#169). Not before the quota is known.
+  const draft = user && !isAnonymous && quota !== undefined && !full ? loadTripDraft(user.id) : null;
 
   const seedDemo = async () => {
     if (!user) return;
@@ -136,6 +139,17 @@ export default function TripsListPage() {
             leading={<Clock className="size-5 text-primary" />}
             title={pendingCount === 1 ? "הזמנה אחת ממתינה" : `${pendingCount} הזמנות ממתינות`}
             subtitle="לאישור של בעל הטיול"
+          />
+        </GroupedList>
+      )}
+
+      {!loading && draft && (
+        <GroupedList className="mb-6">
+          <ListRow
+            to="/new"
+            leading={<PencilLine className="size-5 text-primary" />}
+            title="המשך את הטיול שהתחלת"
+            subtitle={draftDestination(draft) || "הפרטים שמילאת נשמרו במכשיר הזה"}
           />
         </GroupedList>
       )}

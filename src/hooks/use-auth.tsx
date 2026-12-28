@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { dropBrowserSubscription, releaseForeignSubscription, unsubscribeOnSignOut } from "@/lib/push";
 import { recordAppOpen } from "@/lib/install-metrics";
+import { clearTripDrafts, purgeTripDrafts } from "@/lib/trip-draft-store";
 import type { AppRole, Profile } from "@/lib/types";
 
 type AuthState = {
@@ -167,6 +168,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (pushUserId) void recordAppOpen(pushUserId);
   }, [pushUserId]);
 
+  // An unfinished new trip kept on this device (#169): expired ones go on every app open, another
+  // account's as soon as someone else signs in. An expired login keeps the user's own: that is
+  // exactly when they come back days later.
+  const activeUserId = session?.user?.id ?? null;
+  useEffect(() => {
+    if (!loading) purgeTripDrafts(activeUserId);
+  }, [loading, activeUserId]);
+
   const value: AuthState = {
     session,
     user: session?.user ?? null,
@@ -223,6 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { session: current } } = await supabase.auth.getSession();
       if (!current?.user?.is_anonymous) await unsubscribeOnSignOut();
       await supabase.auth.signOut();
+      clearTripDrafts();
       clearProfileAndRoles();
     },
   };

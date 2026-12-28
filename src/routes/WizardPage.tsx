@@ -1,11 +1,11 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CircleAlert, CircleCheck, Plus, ScanLine, Ticket, Trash2, Users, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Button, Card, Checkbox, Chip, Field, FullSpinner, Input, Label, Segmented, Spinner } from "@/components/ui";
 import { ImportParticipants } from "@/components/ImportParticipants";
-import { ImportBookings, personKey, type BookingsImportResult } from "@/components/ImportBookings";
+import { ImportBookings, personKey, type BookingsImportResult, type ScanSnapshot } from "@/components/ImportBookings";
 import { ImportVoucher, type VoucherResult } from "@/components/ImportVoucher";
 import { generateContent, generateItinerary } from "@/lib/ai";
 import { insertTripWithDrafts, uploadSourceDocs } from "@/lib/create-trip";
@@ -39,13 +39,20 @@ import {
   tripDuration,
 } from "@/lib/trip-options";
 import { DateInput, DateTimeInput } from "@/components/DateInput";
+import { draftDestination, loadTripDraft, removeTripDraft, saveTripDraft } from "@/lib/trip-draft-store";
 
 type TaskStatus = "running" | "done" | "failed";
 type BuildState = { suggestions: TaskStatus | null; itinerary: TaskStatus | null; docs: TaskStatus | null };
 
 const STEPS = ["יעד", "משתתפים", "לוגיסטיקה", "סיכום"];
 
+/** Keyed by account: another user signing in (e.g. in another tab) never inherits this one's trip. */
 export default function WizardPage() {
+  const { user } = useAuth();
+  return <Wizard key={user?.id ?? "none"} />;
+}
+
+function Wizard() {
   const { user, isAgent, isAnonymous } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -81,6 +88,54 @@ export default function WizardPage() {
   const [flights, setFlights] = useState<FlightDraft[]>([]);
   const [stays, setStays] = useState<StayDraft[]>([]);
   const [transfers, setTransfers] = useState<TransferDraft[]>([]);
+
+  // An unfinished trip from an earlier visit (#169), on this device only. While it waits for the
+  // user's choice nothing is saved, so it can't be overwritten. Demo visitors: never stored.
+  const draftUserId = user && !isAnonymous ? user.id : null;
+  const [pendingDraft, setPendingDraft] = useState(() => (draftUserId ? loadTripDraft(draftUserId) : null));
+  /** Scanned bookings not confirmed yet; ImportBookings owns them and reports every change. */
+  const [scan, setScan] = useState<ScanSnapshot | null>(null);
+  const [restoredScan, setRestoredScan] = useState<ScanSnapshot | null>(null);
+  const created = useRef(false);
+
+  useEffect(() => {
+    if (!draftUserId || pendingDraft || created.current) return;
+    saveTripDraft(draftUserId, {
+      step, destination, title, startDate, endDate, tripType, budget, guideName, guidePhone, autoGenerate,
+      participants, flights, stays, transfers, scan,
+    });
+  }, [
+    draftUserId, pendingDraft, step, destination, title, startDate, endDate, tripType, budget, guideName,
+    guidePhone, autoGenerate, participants, flights, stays, transfers, scan,
+  ]);
+
+  const resumeDraft = () => {
+    const d = pendingDraft;
+    if (!d) return;
+    setStep(d.step);
+    setDestination(d.destination);
+    setTitle(d.title);
+    setStartDate(d.startDate);
+    setEndDate(d.endDate);
+    setTripType(d.tripType);
+    setBudget(d.budget);
+    setGuideName(d.guideName);
+    setGuidePhone(d.guidePhone);
+    setAutoGenerate(d.autoGenerate);
+    setParticipants(d.participants);
+    setFlights(d.flights);
+    setStays(d.stays);
+    setTransfers(d.transfers);
+    setScan(d.scan);
+    setRestoredScan(d.scan);
+    // A scan that was never confirmed goes straight back to where the user was.
+    if (d.scan) setBookingsOpen(true);
+    setPendingDraft(null);
+  };
+  const discardDraft = () => {
+    if (draftUserId) removeTripDraft(draftUserId);
+    setPendingDraft(null);
+  };
 
   const duration = useMemo(() => tripDuration(startDate, endDate), [startDate, endDate]);
   const effectiveTitle = title.trim() || (destination.trim() ? `טיול ל${destination.trim()}` : "");
@@ -120,6 +175,9 @@ export default function WizardPage() {
         stays,
         transfers,
       });
+
+      created.current = true;
+      if (draftUserId) removeTripDraft(draftUserId);
 
       // ---- The trip exists from here on. Nothing below may throw: a failure
       // must never land in the catch below and invite a second "create". ----
@@ -275,6 +333,41 @@ export default function WizardPage() {
     );
   }
 
+  if (pendingDraft) {
+    const dest = draftDestination(pendingDraft);
+    return (
+      <div className="mx-auto min-h-screen max-w-lg px-4 pt-4">
+        <div className="mb-4 flex items-center">
+          <button
+            onClick={() => navigate("/")}
+            className="-ms-2 grid size-11 place-items-center rounded-full text-primary transition-colors active:bg-muted/70"
+            aria-label="חזרה"
+          >
+            <ArrowRight className="size-6" />
+          </button>
+        </div>
+        <h1 className="type-large-title mb-4 px-1 [overflow-wrap:anywhere]">
+          {dest ? `להמשיך את הטיול ל${dest}?` : "להמשיך את הטיול שהתחלת?"}
+        </h1>
+        <Card className="flex flex-col gap-2 text-sm">
+          <p>שמרנו במכשיר הזה את מה שכבר מילאת או סרקת, ואפשר להמשיך מאותו מקום.</p>
+          <p className="text-muted-foreground">
+            לא שמרנו קבצים, קודי הזמנה, מושבים, קישורים והערות. אפשר להוסיף אותם שוב בטיול.
+          </p>
+        </Card>
+        <div className="mt-6 flex flex-col gap-2">
+          <Button size="lg" className="pressable w-full" onClick={resumeDraft}>
+            להמשיך
+          </Button>
+          <Button size="lg" variant="ghost" className="w-full" onClick={discardDraft}>
+            להתחיל מחדש
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">התחלה מחדש מוחקת את מה שנשמר.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto min-h-screen max-w-lg px-4 pb-28 pt-4">
       {/* top bar */}
@@ -317,6 +410,7 @@ export default function WizardPage() {
             tripType, setTripType, budget, setBudget, duration,
             isAgent, guideName, setGuideName, guidePhone, setGuidePhone,
           }}
+          scanWaiting={scan !== null}
           onImportBookings={() => {
             track("click_upload_booking", { location: "wizard_bookings" });
             setBookingsOpen(true);
@@ -359,7 +453,13 @@ export default function WizardPage() {
         />
       )}
 
-      <ImportBookings open={bookingsOpen} onClose={() => setBookingsOpen(false)} onConfirm={onBookingsConfirm} />
+      <ImportBookings
+        open={bookingsOpen}
+        onClose={() => setBookingsOpen(false)}
+        onConfirm={onBookingsConfirm}
+        initialScan={restoredScan}
+        onScanChange={setScan}
+      />
 
       <ImportParticipants
         open={bulkOpen}
@@ -440,6 +540,8 @@ function StepBasics(p: {
   setGuideName: (v: string) => void;
   guidePhone: string;
   setGuidePhone: (v: string) => void;
+  /** Scanned bookings are waiting for the user's check. */
+  scanWaiting: boolean;
   onImportBookings: () => void;
 }) {
   return (
@@ -458,9 +560,11 @@ function StepBasics(p: {
           <Ticket className="size-5" />
         </div>
         <div className="flex-1">
-          <div className="font-bold">יש לך כבר הזמנות?</div>
+          <div className="font-bold">{p.scanWaiting ? "ההזמנות שסרקת מחכות לבדיקה" : "יש לך כבר הזמנות?"}</div>
           <div className="text-xs text-muted-foreground">
-            העלה כרטיסי טיסה / אישור מלון / השכרת רכב ונמלא הכל אוטומטית — יעד, תאריכים, נוסעים ולוגיסטיקה
+            {p.scanWaiting
+              ? "בדיקה קצרה, ונמלא מהן את הטיול"
+              : "העלה כרטיסי טיסה / אישור מלון / השכרת רכב ונמלא הכל אוטומטית — יעד, תאריכים, נוסעים ולוגיסטיקה"}
           </div>
         </div>
       </button>
