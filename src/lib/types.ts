@@ -11,6 +11,9 @@ export interface Profile {
   agency_name: string | null;
   agency_logo_url: string | null;
   agency_color: string | null;
+  /** The large banner on the public page and its slogan (migration 035). */
+  agency_banner: boolean;
+  agency_slogan: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -119,7 +122,14 @@ export interface SharedTripPayload {
    * (`<owner uuid>/<file>`) of a PNG/JPEG/WebP up to 1 MB in the owner's own
    * agency-logos folder, or null — never a URL; the page builds it with getPublicUrl.
    */
-  agency: { name: string | null; color: string | null; logo_path: string | null } | null;
+  agency: {
+    name: string | null;
+    color: string | null;
+    logo_path: string | null;
+    /** The large banner and its slogan (035); absent from an older database's payload. */
+    banner?: boolean;
+    slogan?: string | null;
+  } | null;
   /** Since 028 also the arrival, the ticket's wall-clock times and the airports' zones (all optional: an old payload lacks them). */
   flights: (Pick<Flight, "id" | "from_airport" | "to_airport" | "airline" | "flight_number" | "depart_at"> &
     Partial<Pick<Flight, "arrive_at" | "depart_local" | "arrive_local" | "from_tz" | "to_tz">>)[];

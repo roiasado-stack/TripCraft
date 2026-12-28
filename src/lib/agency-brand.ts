@@ -82,3 +82,31 @@ export function fitWithin(width: number, height: number, max = LOGO_MAX_SIDE): {
   const scale = Math.min(1, max / Math.max(width, height));
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
+
+/** Longest slogan (035: profiles_agency_slogan_check). */
+export const SLOGAN_MAX = 60;
+
+/** What the agent typed, ready to save: one line, no invisible or direction characters; null when empty. */
+export function cleanSlogan(text: string): string | null {
+  const clean = text
+    .replace(/\s+/g, " ")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "")
+    .trim();
+  return clean || null;
+}
+
+/**
+ * True when a cleaned slogan passes the table's check (035). Strangers read it
+ * under the agency's logo and nobody approves it, so: short, and no link, email
+ * or phone number. NFKC turns full-width lookalikes into the real characters.
+ */
+export function isAgencySlogan(slogan: string): boolean {
+  const plain = slogan.normalize("NFKC");
+  return (
+    slogan.length > 0 &&
+    Array.from(slogan).length <= SLOGAN_MAX &&
+    cleanSlogan(slogan) === slogan &&
+    !/@|:\/\/|www\.|[0-9a-z\u0590-\u05ff]\.[a-z\u0590-\u05ff]{2}/i.test(plain) &&
+    plain.replace(/[^0-9\u0660-\u0669\u06f0-\u06f9]/g, "").length < 7
+  );
+}
