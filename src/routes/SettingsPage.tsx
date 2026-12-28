@@ -113,7 +113,9 @@ export default function SettingsPage() {
     // Until the profile has loaded the fields hold defaults, not what's stored.
     if (!user || !rolesReady || !profile) return;
     const slogan = cleanSlogan(agencySlogan);
-    if (isAgent && slogan && !isAgencySlogan(slogan)) {
+    const sloganOk = !slogan || isAgencySlogan(slogan);
+    // With the banner off the field is hidden, so a bad slogan is left unsaved instead of blocking the rest.
+    if (isAgent && agencyBanner && !sloganOk) {
       toast.error(`הסלוגן יכול להכיל עד ${SLOGAN_MAX} תווים, בלי קישור, מייל או מספר טלפון`);
       return;
     }
@@ -123,7 +125,7 @@ export default function SettingsPage() {
       .from("profiles")
       .update(
         isAgent
-          ? { full_name: fullName.trim() || null, agency_color: agencyColor, agency_banner: agencyBanner, agency_slogan: slogan }
+          ? { full_name: fullName.trim() || null, agency_color: agencyColor, agency_banner: agencyBanner, ...(sloganOk && { agency_slogan: slogan }) }
           : { full_name: fullName.trim() || null },
       )
       .eq("id", user.id);
@@ -133,7 +135,7 @@ export default function SettingsPage() {
       return;
     }
     await refreshProfile();
-    if (isAgent) setAgencySlogan(slogan ?? "");
+    if (isAgent && sloganOk) setAgencySlogan(slogan ?? "");
     setSaving(false);
     toast.success("נשמר ✓");
   };

@@ -89,8 +89,10 @@ export const SLOGAN_MAX = 60;
 /** What the agent typed, ready to save: one line, no invisible or direction characters; null when empty. */
 export function cleanSlogan(text: string): string | null {
   const clean = text
-    .replace(/\s+/g, " ")
+    .replace(/\s/g, " ")
     .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "")
+    .replace(/[\u034f\u115f\u1160\u180b-\u180f\u2800\u3164\uffa0\ufff9-\ufffb\u{e0000}-\u{e0fff}]/gu, "")
+    .replace(/ +/g, " ")
     .trim();
   return clean || null;
 }
@@ -107,6 +109,7 @@ export function isAgencySlogan(slogan: string): boolean {
     Array.from(slogan).length <= SLOGAN_MAX &&
     cleanSlogan(slogan) === slogan &&
     !/@|:\/\/|www\.|[0-9a-z\u0590-\u05ff]\.[a-z\u0590-\u05ff]{2}/i.test(plain) &&
+    !/[^\s.][.\u3002][^\s.0-9]{2}/.test(plain) &&
     plain.replace(/[^0-9\u0660-\u0669\u06f0-\u06f9]/g, "").length < 7
   );
 }

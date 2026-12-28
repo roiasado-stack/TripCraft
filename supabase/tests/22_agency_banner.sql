@@ -75,6 +75,23 @@ SELECT pg_temp.check('anon: a suspended agent''s brochure has no banner or sloga
   AND public.get_shared_trip('bannersusp-0123456789')::text NOT LIKE '%Suspended Slogan%');
 RESET ROLE;
 
+-- A pending agent, and a demo user holding the agent role: nothing is published.
+INSERT INTO public.user_roles (user_id, role) VALUES
+  (pg_temp.id('pending'), 'agent'), (pg_temp.id('demo'), 'agent') ON CONFLICT DO NOTHING;
+INSERT INTO public.agent_accounts (user_id, status, agency_name) VALUES (pg_temp.id('pending'), 'pending', 'Pending Travel');
+INSERT INTO public.profiles (id) VALUES (pg_temp.id('pending')), (pg_temp.id('demo')) ON CONFLICT (id) DO NOTHING;
+UPDATE public.profiles SET agency_banner = true, agency_slogan = 'Hidden Slogan'
+WHERE id IN (pg_temp.id('pending'), pg_temp.id('demo'));
+INSERT INTO public.trips (user_id, title, destination, is_shared, share_slug) VALUES
+  (pg_temp.id('pending'), 'Pending trip', 'Oslo', true, 'bannerpend-0123456789');
+UPDATE public.trips SET is_shared = true, share_slug = 'bannerdemo-0123456789' WHERE id = pg_temp.id('demo_trip');
+SELECT pg_temp.login_anon();
+SELECT pg_temp.check('anon: no agency or slogan on the brochure of a non-active agent: ' || s,
+  jsonb_typeof(public.get_shared_trip(s) -> 'agency') = 'null'
+  AND public.get_shared_trip(s)::text NOT LIKE '%Hidden Slogan%')
+FROM unnest(ARRAY['bannerpend-0123456789', 'bannerdemo-0123456789']) AS s;
+RESET ROLE;
+
 -- What a slogan may hold --------------------------------------------------------------------
 CREATE TEMP TABLE slogan_case (ok BOOLEAN, slogan TEXT) ON COMMIT DROP;
 INSERT INTO slogan_case VALUES
@@ -96,7 +113,18 @@ INSERT INTO slogan_case VALUES
   (false, '０５０１２３４５６７'),
   (false, '٠٥٠١٢٣٤٥٦٧'),
   (false, U&'abc\202Edef'),
-  (false, U&'zero\200Bwidth');
+  (false, U&'zero\200Bwidth'),
+  (true,  U&'\2764\FE0F חופשות'),
+  (true,  'דירוג 4.95'),
+  (false, U&'evil\FE0F.com'),
+  (false, U&'evil.\FE0Fcom'),
+  (false, U&'evil\034F.com'),
+  (false, U&'evil\+0E0061.com'),
+  (false, U&'caff\00E9.com'),
+  (false, U&'evil.\0441\043E\043C'),
+  (false, U&'evil\3002com'),
+  (false, U&'\3164'),
+  (false, U&'\2800');
 GRANT SELECT ON slogan_case TO authenticated;
 SELECT pg_temp.login(pg_temp.id('banner_agent'));
 SELECT pg_temp.check((CASE WHEN ok THEN 'agent: slogan accepted: ' ELSE 'agent: slogan refused: ' END) || left(slogan, 30),

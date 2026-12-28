@@ -26,7 +26,11 @@ ALTER TABLE public.profiles ADD CONSTRAINT profiles_agency_slogan_check CHECK (
     agency_slogan = btrim(agency_slogan)
     AND char_length(agency_slogan) BETWEEN 1 AND 60
     AND agency_slogan !~ U&'[\0001-\001F\007F-\009F\00AD\061C\200B-\200F\2028-\202E\2060-\206F\FEFF]'
+    -- characters that look like nothing (U+FE0F is left alone: ordinary emoji use it)
+    AND agency_slogan !~ U&'[\034F\115F\1160\180B-\180F\2800\3164\FFA0\FFF9-\FFFB\+0E0000-\+0E0FFF]'
     AND normalize(agency_slogan, NFKC) !~* U&'@|://|www[.]|[0-9a-z\0590-\05FF][.][a-z\0590-\05FF]{2}'
+    -- the same for any alphabet: a dot glued between two words
+    AND normalize(agency_slogan, NFKC) !~ U&'[^[:space:].][.\3002][^[:space:].0-9]{2}'
     AND length(regexp_replace(normalize(agency_slogan, NFKC), U&'[^0-9\0660-\0669\06F0-\06F9]', '', 'g')) < 7
   )
 );
