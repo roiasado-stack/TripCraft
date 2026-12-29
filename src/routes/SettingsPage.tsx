@@ -210,14 +210,14 @@ export default function SettingsPage() {
             <AgencyLogoField />
             <div className={fieldRow}>
               <div className="min-w-0 flex-1 py-2.5">
-                <div className="type-body">באנר גדול בדף הלקוח</div>
+                <div className="type-body">באנר גדול ללקוחות</div>
                 <div className="type-footnote text-muted-foreground">
                   {bannerLogo
-                    ? "מתאים ללוגו שכולל את שם הסוכנות, כי בבאנר השם לא מופיע בנפרד"
+                    ? "יופיע בדף השיתוף, במסך ההצטרפות ובמסך הבית של הטיול. מתאים ללוגו שכולל את שם הסוכנות, כי השם לא מופיע בנפרד"
                     : "הבאנר יופיע אחרי שתעלו לוגו"}
                 </div>
               </div>
-              <Switch checked={agencyBanner} onChange={() => setAgencyBanner((on) => !on)} label="באנר גדול בדף הלקוח" />
+              <Switch checked={agencyBanner} onChange={() => setAgencyBanner((on) => !on)} label="באנר גדול ללקוחות" />
             </div>
             {agencyBanner && (
               <label className={fieldRow}>

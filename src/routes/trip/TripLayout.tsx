@@ -6,7 +6,7 @@ import { joinPushLanding } from "@/lib/join-requests";
 import { CalendarDays, CheckSquare, FileText, Home, MapPinned } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
-import type { Participant, Trip, TripRole } from "@/lib/types";
+import type { Participant, SharedTripPayload, Trip, TripRole } from "@/lib/types";
 import { Button, FullSpinner } from "@/components/ui";
 import { ShareSheet } from "@/components/ShareSheet";
 import { BreakUiToggle } from "@/components/BreakUiToggle";
@@ -17,6 +17,8 @@ export type TripContext = {
   /** Caller's role on this trip — gate controls with `can()` from @/lib/permissions. */
   role: TripRole;
   participants: Participant[];
+  /** The owner's agency, only while its banner is on (036); shown on the home screen. */
+  agency: SharedTripPayload["agency"];
   reloadParticipants: () => Promise<void>;
   /** Re-read the trip row after writing to it (e.g. the hero photo). */
   reloadTrip: () => Promise<void>;
@@ -46,6 +48,7 @@ export default function TripLayout() {
   // `role` is what the screens may edit with; the share sheet needs who the user really is.
   const [realRole, setRealRole] = useState<TripRole | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
+  const [agency, setAgency] = useState<SharedTripPayload["agency"]>(null);
   const [state, setState] = useState<"loading" | "ready" | "notfound">("loading");
   const [shareOpen, setShareOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,10 +75,11 @@ export default function TripLayout() {
       if (!tripId || !user) return;
       // RLS returns the trip to its owner and active members only (migration
       // 015); the role decides which controls each screen shows.
-      const [{ data, error }, { data: tripRole }, { data: tripLocked }] = await Promise.all([
+      const [{ data, error }, { data: tripRole }, { data: tripLocked }, { data: tripAgency }] = await Promise.all([
         supabase.from("trips").select("*").eq("id", tripId).maybeSingle(),
         supabase.rpc("trip_role", { _trip_id: tripId }),
         supabase.rpc("trip_locked", { _trip_id: tripId }),
+        supabase.rpc("trip_agency_banner", { _trip_id: tripId }),
       ]);
       if (error || !data || !tripRole) {
         setState("notfound");
@@ -83,6 +87,7 @@ export default function TripLayout() {
       }
       setTrip(data as Trip);
       setLocked(tripLocked === true);
+      setAgency((tripAgency as SharedTripPayload["agency"]) ?? null);
       setRealRole(tripRole as TripRole);
       setRole(roleOnScreen(tripRole as TripRole, tripLocked === true));
       await reloadParticipants();
@@ -125,6 +130,7 @@ export default function TripLayout() {
     trip,
     role,
     participants,
+    agency,
     reloadParticipants,
     reloadTrip,
     openShare: () => setShareOpen(true),
