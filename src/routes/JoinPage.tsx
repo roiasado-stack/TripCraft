@@ -4,12 +4,13 @@ import { Clock, LogIn, UserX } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import type { MemberRole } from "@/lib/types";
+import type { MemberRole, SharedTripPayload } from "@/lib/types";
 import { stepAfterWaitingCheck, stepForMemberStatus, type WaitingCheckStep } from "@/lib/join-waiting";
 import { ROLE_HINTS, ROLE_LABELS } from "@/lib/permissions";
 import { formatHeb } from "@/lib/trip-options";
 import { Flag } from "@/components/Flag";
 import { BrandLogo } from "@/components/BrandLogo";
+import { TripAgencyBanner } from "@/components/TripAgencyBanner";
 import { Button, FullSpinner } from "@/components/ui";
 
 type Preview = {
@@ -23,6 +24,8 @@ type Preview = {
   grants_lead?: boolean;
   /** Masked address the personal link is locked to, e.g. da***@gmail.com. */
   lead_email_hint?: string | null;
+  /** Only while the agency's banner is on (migration 036). */
+  agency?: SharedTripPayload["agency"];
 };
 
 /**
@@ -185,7 +188,8 @@ export default function JoinPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pb-16 pt-6">
       <BrandLogo />
-      <div className="mt-8">
+      <TripAgencyBanner agency={preview?.agency} className="mt-6" />
+      <div className={preview?.agency?.banner ? "mt-4" : "mt-8"}>
         {!preview ? (
           <div className="rounded-3xl bg-card p-6 text-center text-card-foreground">
             <div className="text-5xl">🔒</div>

@@ -99,6 +99,7 @@ export default function AgencyTripLayout() {
     trip,
     role,
     participants,
+    agency: null, // the agent's own workspace; the banner is for the trip's home screen
     reloadParticipants,
     reloadTrip,
     // The agency screen has its own send panel; the traveller share sheet isn't part of it.
