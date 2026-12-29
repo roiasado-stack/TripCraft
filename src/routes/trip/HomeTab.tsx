@@ -8,6 +8,7 @@ import type { Flight, ItineraryItem, Stay } from "@/lib/types";
 import { useTrip } from "./TripLayout";
 import { can } from "@/lib/permissions";
 import { TripHeader } from "@/components/TripHeader";
+import { TripAgencyBanner } from "@/components/TripAgencyBanner";
 import { TripUpdates } from "@/components/TripUpdates";
 import { PhotoAlbumCard } from "@/components/PhotoAlbumCard";
 import { GuideCard } from "@/components/GuideCard";
@@ -41,7 +42,7 @@ import { ImageCredit } from "@/components/MediaCard";
 import { DateInput } from "@/components/DateInput";
 
 export default function HomeTab() {
-  const { trip, role, participants, openShare, reloadTrip } = useTrip();
+  const { trip, role, participants, agency, openShare, reloadTrip } = useTrip();
   const [flights, setFlights] = useState<Flight[]>([]);
   const [stays, setStays] = useState<Stay[]>([]);
   const [today, setToday] = useState<ItineraryItem[]>([]);
@@ -194,6 +195,7 @@ export default function HomeTab() {
   return (
     <div className="px-4">
       <TripHeader trip={trip} onShare={openShare} />
+      <TripAgencyBanner agency={agency} compact className="mb-3" />
 
       {/* Hero: where and when, in one calm statement */}
       <section
