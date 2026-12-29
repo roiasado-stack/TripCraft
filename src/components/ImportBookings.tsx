@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Clock, FilePlus, Loader2, PencilLine, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { mapInvokeError, scanErrorMessage } from "@/lib/ai";
@@ -22,6 +22,8 @@ import {
   type VoucherHotelData,
 } from "@/components/ImportVoucher";
 import { DateInput } from "@/components/DateInput";
+import { ageOn } from "@/lib/trip-dates";
+import { withoutBirthDate } from "@/lib/trip-draft-store";
 
 // An agency trip easily has 10+ files (each traveller's own tickets, domestic
 // flights, one voucher per hotel). 8 cut real trips short (2026-11-15). Scans
@@ -32,10 +34,12 @@ const CONCURRENCY = 3;
 export type PassengerType = "adult" | "child" | "infant";
 
 /** One traveller as the `voucher` extraction returns it (already sanitized server-side). */
-type ScannedPassenger = {
+export type ScannedPassenger = {
   name: string;
   type: PassengerType | null;
   birth_date: string | null;
+  /** Only on a restored scan (trip-draft-store): the age, kept instead of the birth date. */
+  age?: number | null;
   preferences: string[];
 };
 
@@ -43,7 +47,7 @@ type ScannedPassenger = {
  *  bookings that share the SAME `sourceFile` object — consumers must upload
  *  each distinct File once (WizardPage.afterCreate de-duplicates by identity),
  *  never once per booking. */
-export type ImportedBooking = { docType: VoucherDocType; data: VoucherData; sourceFile: File };
+export type ImportedBooking = { docType: VoucherDocType; data: VoucherData; sourceFile: File | null };
 /** Same shape the passport scan hands the wizard, plus the detected passenger type. */
 export type BookingTraveller = ParsedParticipant & { type: PassengerType | null };
 export type BookingsImportResult = {
@@ -65,9 +69,10 @@ type ScannedBooking = {
   /** Removed by the user in the review view — kept so keys stay stable. */
   removed: boolean;
 };
-type ScanItem = {
+export type ScanItem = {
   id: number;
-  file: File;
+  /** null on a restored scan: files are not kept on the device. */
+  file: File | null;
   status: ScanStatus;
   /** One per flight segment for a flight file; exactly one for hotel/car. */
   bookings: ScannedBooking[];
@@ -78,14 +83,32 @@ type ScanItem = {
 };
 
 const liveBookings = (it: ScanItem) => it.bookings.filter((b) => !b.removed);
-type TravellerDraft = {
+export type TravellerDraft = {
   /** Normalized name, fixed at first sight — used for de-duplication only. */
   key: string;
   name: string;
   type: PassengerType | null;
   birth_date: string | null;
+  /** As in ScannedPassenger. */
+  age?: number | null;
   preferences: string[];
 };
+/** The scan and its review before they are confirmed, so the wizard can keep them. */
+export type ScanSnapshot = {
+  view: "scan" | "review";
+  items: ScanItem[];
+  destination: string;
+  startDate: string;
+  endDate: string;
+  touched: { destination: boolean; dates: boolean };
+  travellers: TravellerDraft[];
+  dismissed: string[];
+  merged: number[];
+};
+
+/** A traveller's age: from the printed birth date, or as restored without one. */
+const travellerAge = (t: TravellerDraft, onDate: string): number | null =>
+  t.birth_date ? ageOn(t.birth_date, onDate) : (t.age ?? null);
 
 /**
  * Case-, whitespace-, punctuation-, diacritic- and word-order-insensitive key
@@ -104,22 +127,6 @@ export function personKey(name: string): string {
     .filter(Boolean)
     .sort()
     .join(" ");
-}
-
-function todayIso(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-/** Exact age on `onDate` (YYYY-MM-DD, falls back to today) for a YYYY-MM-DD birth date. */
-function ageOn(birth: string, onDate: string): number | null {
-  const ref = /^\d{4}-\d{2}-\d{2}$/.test(onDate) ? onDate : todayIso();
-  const [by, bm, bd] = birth.split("-").map(Number);
-  const [ry, rm, rd] = ref.split("-").map(Number);
-  let age = ry - by;
-  if (rm < bm || (rm === bm && rd < bd)) age -= 1;
-  return age >= 0 && age <= 120 ? age : null;
 }
 
 const TYPE_LABEL: Record<PassengerType, string> = { adult: "מבוגר", child: "ילד", infant: "תינוק" };
@@ -184,6 +191,7 @@ function mergeTravellers(prev: TravellerDraft[], incoming: ScannedPassenger[], d
     if (existing) {
       if (!existing.type && p.type) existing.type = p.type;
       if (!existing.birth_date && p.birth_date) existing.birth_date = p.birth_date;
+      if (existing.age == null && p.age != null) existing.age = p.age;
       existing.preferences = [...new Set([...existing.preferences, ...p.preferences])];
     } else {
       out.push({
@@ -191,6 +199,7 @@ function mergeTravellers(prev: TravellerDraft[], incoming: ScannedPassenger[], d
         name: p.name,
         type: p.type,
         birth_date: p.birth_date,
+        age: p.age,
         preferences: [...new Set(p.preferences)],
       });
     }
@@ -256,6 +265,8 @@ export function ImportBookings({
   onConfirm,
   context = "wizard",
   onManual,
+  initialScan = null,
+  onScanChange,
 }: {
   open: boolean;
   onClose: () => void;
@@ -266,29 +277,64 @@ export function ImportBookings({
   onConfirm: (result: BookingsImportResult) => void;
   /** The way out when no file was recognised: close the scan and fill the trip in by hand. */
   onManual?: () => void;
+  /** A scan kept from an earlier visit, read once on mount. */
+  initialScan?: ScanSnapshot | null;
+  /** Reports the unconfirmed scan as it changes (null when there is none). With it, closing the
+   *  modal keeps the results; without it (the agent flow), closing clears them. */
+  onScanChange?: (scan: ScanSnapshot | null) => void;
 }) {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const nextId = useRef(1);
+  const nextId = useRef(Math.max(0, ...(initialScan?.items.map((i) => i.id) ?? [])) + 1);
   // Bumped on reset so a scan still in flight from a closed session can't
   // flip the `scanning` flag of a new one.
   const session = useRef(0);
 
-  const [view, setView] = useState<"scan" | "review">("scan");
-  const [items, setItems] = useState<ScanItem[]>([]);
+  const [view, setView] = useState<"scan" | "review">(initialScan?.view ?? "scan");
+  const [items, setItems] = useState<ScanItem[]>(initialScan?.items ?? []);
   const [scanning, setScanning] = useState(false);
   // Files from the last pick that didn't fit under MAX_FILES. Shown in the
   // modal until the next pick: a toast vanished before anyone read it.
   const [overLimit, setOverLimit] = useState<string[]>([]);
 
   // review state
-  const [destination, setDestination] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [touched, setTouched] = useState({ destination: false, dates: false });
-  const [travellers, setTravellers] = useState<TravellerDraft[]>([]);
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
-  const [merged, setMerged] = useState<Set<number>>(new Set());
+  const [destination, setDestination] = useState(initialScan?.destination ?? "");
+  const [startDate, setStartDate] = useState(initialScan?.startDate ?? "");
+  const [endDate, setEndDate] = useState(initialScan?.endDate ?? "");
+  const [touched, setTouched] = useState(initialScan?.touched ?? { destination: false, dates: false });
+  const [travellers, setTravellers] = useState<TravellerDraft[]>(initialScan?.travellers ?? []);
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set(initialScan?.dismissed));
+  const [merged, setMerged] = useState<Set<number>>(new Set(initialScan?.merged));
+
+  // Leaving the screen ends the session too: no "scanned" toast for results nobody will see.
+  useEffect(
+    () => () => {
+      session.current += 1;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!onScanChange) return;
+    const done = items.filter((i) => i.status === "done");
+    if (!done.length) {
+      onScanChange(null);
+      return;
+    }
+    // Birth dates stay in this component's memory: only the age goes out.
+    const scanStart = startDate || pickDates(done).start;
+    onScanChange({
+      view,
+      items: done.map((i) => ({ ...i, passengers: i.passengers.map((p) => withoutBirthDate(p, scanStart)) })),
+      destination: destination || pickDestination(done),
+      startDate,
+      endDate,
+      touched,
+      travellers: travellers.map((t) => withoutBirthDate(t, scanStart)),
+      dismissed: [...dismissed],
+      merged: [...merged],
+    });
+  }, [onScanChange, view, items, destination, startDate, endDate, touched, travellers, dismissed, merged]);
 
   const reset = () => {
     session.current += 1;
@@ -304,9 +350,16 @@ export function ImportBookings({
     setDismissed(new Set());
     setMerged(new Set());
   };
-  const close = () => {
+  const finish = () => {
     reset();
     onClose();
+  };
+  /** Every scan costs an AI call: where the caller keeps the scan, closing by accident doesn't lose it. */
+  const close = () => {
+    if (onScanChange && (scanning || items.some((i) => i.status === "done"))) {
+      if (scanning) toast.error("הסריקה עדיין רצה. כדאי להישאר במסך הזה עד שתסתיים.");
+      onClose();
+    } else finish();
   };
 
   const patchItem = (id: number, patch: Partial<ScanItem>) =>
@@ -314,7 +367,7 @@ export function ImportBookings({
 
   /** One file = one `voucher` call = one document, which may hold several
    *  bookings of any types (flight segments, hotels, cars). Never throws. */
-  const scanOne = async (item: ScanItem): Promise<{ recognized: boolean; error?: string }> => {
+  const scanOne = async (item: ScanItem & { file: File }): Promise<{ recognized: boolean; error?: string }> => {
     patchItem(item.id, { status: "scanning" });
     try {
       const image = await readScanFile(item.file);
@@ -361,7 +414,7 @@ export function ImportBookings({
     const room = Math.max(MAX_FILES - items.length, 0);
     setOverLimit(picked.slice(room).map((f) => f.name));
     if (room === 0) return;
-    const batch: ScanItem[] = picked.slice(0, room).map((file) => ({
+    const batch: (ScanItem & { file: File })[] = picked.slice(0, room).map((file) => ({
       id: nextId.current++,
       file,
       status: "pending",
@@ -467,7 +520,7 @@ export function ImportBookings({
         // Exact age only from a printed birth date; an infant marker alone is
         // enough for the 0-3 range. Adults/children without a birth date stay
         // unset — a child (2-11) spans several ranges, so any pick would be a guess.
-        const age = t.birth_date ? ageOn(t.birth_date, startDate) : null;
+        const age = travellerAge(t, startDate);
         return {
           name: t.name.trim(),
           age,
@@ -491,7 +544,7 @@ export function ImportBookings({
       })),
       itinerary: activeItinerary,
     });
-    close();
+    finish();
   };
 
   const statusLine = (it: ScanItem) => {
@@ -572,7 +625,7 @@ export function ImportBookings({
                     <div className="grid size-7 shrink-0 place-items-center">{s.icon}</div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold" dir="auto">
-                        {it.file.name}
+                        {it.file?.name ?? `מסמך ${it.id} מהפעם הקודמת`}
                       </div>
                       <div className={cn("text-xs font-medium", s.tone)}>{removed ? "הוסר" : s.text}</div>
                     </div>
@@ -627,7 +680,7 @@ export function ImportBookings({
           <div className="rounded-2xl bg-primary-soft p-3 text-sm font-semibold text-secondary-foreground">
             {context === "agent"
               ? "זה מה שזיהינו. אפשר לתקן — שום דבר לא נשמר עד שתלחצו \"יצירת הטיול\" במסך הבא."
-              : "זה מה שזיהינו. אפשר לתקן — שום דבר לא נשמר עד שתלחץ \"יצירת הטיול\" באשף."}
+              : "זה מה שזיהינו. אפשר לתקן. הטיול ייווצר רק כשתלחץ \"יצירת הטיול\" באשף."}
           </div>
           {skipped > 0 && (
             <div className="flex gap-2 rounded-2xl bg-destructive/10 p-3 text-xs text-destructive">
@@ -687,7 +740,7 @@ export function ImportBookings({
               </p>
             ) : (
               travellers.map((t) => {
-                const age = t.birth_date ? ageOn(t.birth_date, startDate) : null;
+                const age = travellerAge(t, startDate);
                 return (
                   <div key={t.key} className="flex flex-col gap-1 rounded-2xl border border-border p-2">
                     <div className="flex items-center gap-2">
@@ -750,7 +803,9 @@ export function ImportBookings({
               </Card>
             )}
             <p className="text-xs text-muted-foreground">
-              {context === "agent"
+              {active.some((i) => !i.file)
+                ? "קודי הזמנה, מושבים וקבצים מהפעם הקודמת לא נשמרו. אפשר להוסיף אותם בטיול."
+                : context === "agent"
                 ? "פרטים מלאים (מושבים, טרמינלים, אסמכתאות) נשמרים בטיול, ואפשר לערוך אותם שם."
                 : "פרטים מלאים (מושבים, טרמינלים, אסמכתאות) יופיעו לעריכה בשלב הלוגיסטיקה."}
             </p>
