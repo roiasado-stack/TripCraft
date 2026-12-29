@@ -40,7 +40,8 @@ INSERT INTO public.trips (user_id, title, destination, is_shared, share_slug) VA
 SELECT pg_temp.login_anon();
 SELECT pg_temp.check('anon: an active agent''s brochure carries name, colour and logo',
   public.get_shared_trip('brand-slug-0123456789') -> 'agency'
-  = jsonb_build_object('name', 'Brand Travel', 'color', '#1a2B3c', 'logo_path', '00000000-0000-0000-0000-0000000000c5/logo-1.png'));
+  = jsonb_build_object('name', 'Brand Travel', 'color', '#1a2B3c', 'banner', false, 'slogan', null,
+    'logo_path', '00000000-0000-0000-0000-0000000000c5/logo-1.png'));
 SELECT pg_temp.check('anon: a non-agent owner''s brochure has no agency (profile fields ignored)',
   jsonb_typeof(public.get_shared_trip('test-slug-0123456789') -> 'agency') = 'null');
 SELECT pg_temp.check('anon: a suspended agent''s brochure has no agency',
@@ -62,7 +63,7 @@ WHERE id = pg_temp.id('brand_agent');
 SELECT pg_temp.login_anon();
 SELECT pg_temp.check('anon: a non-#rrggbb colour and another agent''s logo come back null',
   public.get_shared_trip('brand-slug-0123456789') -> 'agency'
-  = jsonb_build_object('name', 'Brand Travel', 'color', null, 'logo_path', null));
+  = jsonb_build_object('name', 'Brand Travel', 'color', null, 'banner', false, 'slogan', null, 'logo_path', null));
 RESET ROLE;
 UPDATE public.profiles SET agency_logo_url = 'https://evil.example/pixel.gif?/agency-logos/00000000-0000-0000-0000-0000000000c5/logo-1.png'
 WHERE id = pg_temp.id('brand_agent');

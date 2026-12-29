@@ -9,8 +9,9 @@ import { AGENT_PRICE, AGENT_PRICE_VAT, PILOT_DAYS, PILOT_END_TERMS } from "@/lib
 import { Button, Field, GroupedList, Input, ListRow, Modal, Switch } from "@/components/ui";
 import { DOCS_BUCKET } from "@/lib/documents";
 import { deleteAccountAndTripFiles } from "@/lib/delete-trip";
-import { AGENCY_LOGO_BUCKET } from "@/lib/agency-brand";
-import { AgencyLogoField } from "@/components/AgencyLogoField";
+import { AGENCY_LOGO_BUCKET, SLOGAN_MAX, cleanSlogan, isAgencyLogoUrl, isAgencySlogan, safeAgencyColor } from "@/lib/agency-brand";
+import { AgencyBanner } from "@/components/AgencyBanner";
+import { AgencyLogoField, agencyLogoPrefix } from "@/components/AgencyLogoField";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { LegalLinks } from "@/components/LegalLinks";
 import type { AgentAccount } from "@/lib/types";
@@ -24,6 +25,8 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [agencyColor, setAgencyColor] = useState(profile?.agency_color ?? "#12b3b0");
+  const [agencyBanner, setAgencyBanner] = useState(profile?.agency_banner ?? false);
+  const [agencySlogan, setAgencySlogan] = useState(profile?.agency_slogan ?? "");
   // The brochure shows the name the admin approved (agent_accounts, migration 023), read-only here.
   const [approvedAgency, setApprovedAgency] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -34,6 +37,8 @@ export default function SettingsPage() {
     if (!profile) return;
     setFullName(profile.full_name ?? "");
     setAgencyColor(profile.agency_color ?? "#12b3b0");
+    setAgencyBanner(profile.agency_banner ?? false);
+    setAgencySlogan(profile.agency_slogan ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
 
@@ -107,11 +112,22 @@ export default function SettingsPage() {
   const saveProfile = async () => {
     // Until the profile has loaded the fields hold defaults, not what's stored.
     if (!user || !rolesReady || !profile) return;
+    const slogan = cleanSlogan(agencySlogan);
+    const sloganOk = !slogan || isAgencySlogan(slogan);
+    // With the banner off the field is hidden, so a bad slogan is left unsaved instead of blocking the rest.
+    if (isAgent && agencyBanner && !sloganOk) {
+      toast.error(`הסלוגן יכול להכיל עד ${SLOGAN_MAX} תווים, בלי קישור, מייל או מספר טלפון`);
+      return;
+    }
     setSaving(true);
     // Only the fields this form edits. agency_name isn't one: the brochure uses the approved name.
     const { error } = await supabase
       .from("profiles")
-      .update(isAgent ? { full_name: fullName.trim() || null, agency_color: agencyColor } : { full_name: fullName.trim() || null })
+      .update(
+        isAgent
+          ? { full_name: fullName.trim() || null, agency_color: agencyColor, agency_banner: agencyBanner, ...(sloganOk && { agency_slogan: slogan }) }
+          : { full_name: fullName.trim() || null },
+      )
       .eq("id", user.id);
     if (error) {
       setSaving(false);
@@ -119,11 +135,14 @@ export default function SettingsPage() {
       return;
     }
     await refreshProfile();
+    if (isAgent && sloganOk) setAgencySlogan(slogan ?? "");
     setSaving(false);
     toast.success("נשמר ✓");
   };
 
   const roleLabel = roles.includes("admin") ? "מנהל" : roles.includes("agent") ? "סוכן נסיעות" : "מטייל";
+
+  const bannerLogo = isAgencyLogoUrl(profile?.agency_logo_url, agencyLogoPrefix()) ? profile?.agency_logo_url : null;
 
   const fieldRow = "flex min-h-12 items-center gap-3 px-4";
   const fieldInput = "type-body min-w-0 flex-1 bg-transparent py-3 outline-none placeholder:text-muted-foreground";
@@ -189,10 +208,45 @@ export default function SettingsPage() {
               />
             </label>
             <AgencyLogoField />
+            <div className={fieldRow}>
+              <div className="min-w-0 flex-1 py-2.5">
+                <div className="type-body">באנר גדול בדף הלקוח</div>
+                <div className="type-footnote text-muted-foreground">
+                  {bannerLogo
+                    ? "מתאים ללוגו שכולל את שם הסוכנות, כי בבאנר השם לא מופיע בנפרד"
+                    : "הבאנר יופיע אחרי שתעלו לוגו"}
+                </div>
+              </div>
+              <Switch checked={agencyBanner} onChange={() => setAgencyBanner((on) => !on)} label="באנר גדול בדף הלקוח" />
+            </div>
+            {agencyBanner && (
+              <label className={fieldRow}>
+                <span className="type-body w-24 shrink-0">סלוגן</span>
+                <input
+                  value={agencySlogan}
+                  onChange={(e) => setAgencySlogan(e.target.value)}
+                  maxLength={SLOGAN_MAX}
+                  dir="auto"
+                  placeholder="משפט קצר מתחת ללוגו"
+                  className={fieldInput}
+                />
+              </label>
+            )}
           </GroupedList>
         )}
+        {isAgent && agencyBanner && bannerLogo && (
+          <div className="-mt-2">
+            <p className="type-footnote mb-2 px-4 text-muted-foreground">כך זה ייראה אצל הלקוח</p>
+            <AgencyBanner
+              logo={bannerLogo}
+              name={approvedAgency}
+              slogan={cleanSlogan(agencySlogan)}
+              color={safeAgencyColor(agencyColor) ?? undefined}
+            />
+          </div>
+        )}
         {isAgent && (
-          <p className="type-footnote -mt-4 px-4 text-muted-foreground">השם, הצבע והלוגו יופיעו בדף הטיול הציבורי שתשלחו ללקוחות, וכל מי שמחזיק בקישור יראה אותם. הלוגו נשמר מיד, והצבע נשמר בכפתור "שמירת פרופיל".</p>
+          <p className="type-footnote -mt-2 px-4 text-muted-foreground">השם, הצבע, הלוגו והסלוגן יופיעו בדף הטיול הציבורי שתשלחו ללקוחות, וכל מי שמחזיק בקישור יראה אותם. הלוגו נשמר מיד. הצבע, הבאנר והסלוגן נשמרים בכפתור "שמירת פרופיל".</p>
         )}
 
         <Button className="w-full" size="lg" loading={saving} disabled={!rolesReady || !profile} onClick={saveProfile}>
