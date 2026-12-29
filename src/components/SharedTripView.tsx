@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Car, FileDown, Plane, Route } from "lucide-react";
 import type { SharedTripPayload } from "@/lib/types";
 import { Button, GroupedList } from "@/components/ui";
+import { AgencyBanner } from "@/components/AgencyBanner";
 import { TripUpdates } from "@/components/TripUpdates";
 import { PhotoAlbumCard } from "@/components/PhotoAlbumCard";
 import { GuideCard } from "@/components/GuideCard";
@@ -69,7 +70,9 @@ export function SharedTripView({
       {/* agency header */}
       {/* The agency's own colour is a stripe, never a text background: any
           colour an agent picks keeps the name readable in both modes. */}
-      {isAgencyPage && (
+      {agency?.banner && agencyLogo ? (
+        <AgencyBanner logo={agencyLogo} name={agencyName} slogan={agency.slogan ?? null} color={accent} className="mt-4 print:mt-0" />
+      ) : isAgencyPage && (
         <div
           className="mt-4 flex items-center gap-3 rounded-2xl border-s-4 border-primary bg-card px-4 py-3 text-card-foreground shadow-soft print:mt-0 print:break-inside-avoid"
           style={accent ? { borderInlineStartColor: accent } : undefined}

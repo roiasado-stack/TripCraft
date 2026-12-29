@@ -240,6 +240,7 @@ for (const f of migs) {
     ["--primary", "--card"], ["--primary", "--background"], ["--primary", "--primary-soft"], ["--primary", "--muted"], ["--foreground", "--muted"], ["--primary-foreground", "--primary"],
     ["--accent", "--card"], ["--accent", "--background"], ["--accent", "--accent-soft"], ["--accent-foreground", "--accent"],
     ["--destructive", "--card"], ["--destructive", "--muted"], ["--destructive-foreground", "--destructive"], ["--sun-foreground", "--sun"],
+    ["--banner-foreground", "--banner"],
     ["--tile-foreground", "--tile", 3], ["--tile-accent-foreground", "--tile-accent", 3],
     // Error boxes: text-destructive on bg-destructive/10 (import dialogs, the agent).
     ["--destructive", { tint: "--destructive", alpha: 0.1, over: "--card" }],

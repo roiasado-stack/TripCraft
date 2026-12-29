@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   LOGO_CARD_MAX_BYTES,
+  SLOGAN_MAX,
+  cleanSlogan,
   fitWithin,
   imageMimeOf,
+  isAgencySlogan,
   isAgencyLogoPath,
   isAgencyLogoUrl,
   logoEncoding,
@@ -131,5 +134,30 @@ describe("logo encoding for the WhatsApp card", () => {
     expect(imageMimeOf("https://x/a/logo-1.webp")).toBe("image/webp");
     expect(imageMimeOf("https://upload.wikimedia.org/x/Photo.jpeg?width=800")).toBe("image/jpeg");
     expect(imageMimeOf("https://x/a/icon")).toBeNull();
+  });
+});
+
+// The same cases as supabase/tests/22_agency_banner.sql: the table has the final say.
+describe("slogan", () => {
+  it("cleans what the agent typed into one line", () => {
+    expect(cleanSlogan("  Luxury\n Travel  ")).toBe("Luxury Travel");
+    expect(cleanSlogan("abc\u202edef\u200b")).toBe("abcdef");
+    expect(cleanSlogan("a \u200b b")).toBe("a b");
+    expect(cleanSlogan(" \u200f ")).toBeNull();
+    expect(cleanSlogan("\u3164")).toBeNull();
+  });
+  it("accepts ordinary slogans", () => {
+    for (const ok of ["Luxury Travel & Experiences", "חופשות יוקרה וחוויות", "מטיילים איתכם מאז 1998. בכל העולם!", "\u2764\ufe0f חופשות", "דירוג 4.95", "א".repeat(SLOGAN_MAX)]) {
+      expect(isAgencySlogan(ok), ok).toBe(true);
+    }
+  });
+  it("refuses links, emails, phone numbers and long text", () => {
+    for (const bad of [
+      "א".repeat(SLOGAN_MAX + 1), "", " leading space", "two\nlines", "book at evil.example", "WWW.evil", "https://x", "טיול.קום",
+      "evil．com", "me@agency", "me＠agency", "050-123-4567", "０５０１２３４５６７", "٠٥٠١٢٣٤٥٦٧", "abc\u202edef", "zero\u200bwidth",
+      "evil\ufe0f.com", "evil.\ufe0fcom", "evil\u034f.com", "evil\u{e0061}.com", "caff\u00e9.com", "evil.\u0441\u043e\u043c", "evil\u3002com", "\u3164", "\u2800",
+    ]) {
+      expect(isAgencySlogan(bad), bad).toBe(false);
+    }
   });
 });
