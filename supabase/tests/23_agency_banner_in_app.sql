@@ -70,6 +70,20 @@ SELECT pg_temp.check('ordinary user: no agency on their join page, and the rest 
   AND invite_preview('test-invite-token') ->> 'title' = 'Test trip');
 RESET ROLE;
 
+-- Pilot ended: links stay open for 60 days, then the join page returns nothing (034) ---------
+UPDATE public.agent_accounts SET terms = 'pilot', pilot_ends_on = public.israel_today() - 1 WHERE user_id = pg_temp.id('inapp_agent');
+SELECT pg_temp.login_anon();
+SELECT pg_temp.check('pilot just ended: an open link still shows the agency',
+  invite_preview('inapp-token') #>> '{agency,name}' = 'Banner Travel');
+RESET ROLE;
+UPDATE public.agent_accounts SET pilot_ends_on = public.israel_today() - 61 WHERE user_id = pg_temp.id('inapp_agent');
+SELECT pg_temp.login_anon();
+SELECT pg_temp.check('links closed after the pilot: no preview and no agency', invite_preview('inapp-token') IS NULL);
+SELECT pg_temp.login(pg_temp.id('viewer'));
+SELECT pg_temp.check('pilot ended: an existing member still sees the banner',
+  trip_agency_banner(pg_temp.id('inapp_trip')) ->> 'name' = 'Banner Travel');
+RESET ROLE;
+
 -- Suspended --------------------------------------------------------------------------------
 UPDATE public.agent_accounts SET status = 'suspended' WHERE user_id = pg_temp.id('inapp_agent');
 SELECT pg_temp.login(pg_temp.id('viewer'));

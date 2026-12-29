@@ -189,7 +189,7 @@ export default function JoinPage() {
     <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pb-16 pt-6">
       <BrandLogo />
       <TripAgencyBanner agency={preview?.agency} className="mt-6" />
-      <div className={preview?.agency?.banner ? "mt-4" : "mt-8"}>
+      <div className={preview?.agency?.banner && preview.agency.logo_path ? "mt-4" : "mt-8"}>
         {!preview ? (
           <div className="rounded-3xl bg-card p-6 text-center text-card-foreground">
             <div className="text-5xl">🔒</div>
