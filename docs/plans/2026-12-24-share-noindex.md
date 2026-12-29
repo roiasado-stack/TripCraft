@@ -10,7 +10,8 @@ Approved by Roi in the management hub on 2026-12-23. Static config only: no data
 **Non-goals**
 - Blocking `/share` in robots.txt: Google would then never see the noindex.
 - Indexing the Rome demo as an exception. It can be added later.
-- `/join/*` links, which are outside what was approved.
+
+**Added 2026-12-29 (#166, approved 2026-12-27):** `/join/*` invite links get the same noindex. An invite shows the trip name and dates, and a group link lets people join.
 
 **Acceptance criteria**
 1. `/share/<slug>` has the noindex header and keeps its title, `og:*` tags and security headers (the WhatsApp card is unchanged).

@@ -26,6 +26,14 @@ describe("search indexing", () => {
     expect(headerValues("/share/0b98dbbc42b1cdba8f", "Link")).toEqual([]);
   });
 
+  it("keeps invite links out of search, with the security headers intact", () => {
+    for (const path of ["/join/0b98dbbc42b1cdba8f", "/join/0b98dbbc42b1cdba8f/"]) {
+      expect(headerValues(path, "X-Robots-Tag"), path).toEqual(["noindex"]);
+      expect(headerValues(path, "Link"), path).toEqual([]);
+      expect(headerValues(path, "Content-Security-Policy"), path).toHaveLength(1);
+    }
+  });
+
   it("leaves the public pages indexable, each with its own canonical address", () => {
     for (const page of PUBLIC_PAGES) {
       expect(headerValues(page, "X-Robots-Tag"), page).toEqual([]);

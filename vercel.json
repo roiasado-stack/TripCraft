@@ -18,7 +18,7 @@
       ]
     },
     {
-      "source": "/(share|api/share-og)/(.*)",
+      "source": "/(share|join|api/share-og)/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     { "source": "/", "headers": [{ "key": "Link", "value": "<https://tripcraft.co.il/>; rel=\"canonical\"" }] },
